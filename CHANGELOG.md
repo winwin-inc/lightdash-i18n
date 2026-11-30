@@ -24,6 +24,16 @@
 -   **部署配套（k8s-config）**：内部站 prod 已预接 4 个非密键（`UMAMI_COLLECT_TOKEN` 待运维经
     SopsSecret 补齐后 rollout restart 生效）；对外站 prod 配置待加
 -   **文档**：`docs/ops/umami-analytics.md`（方案与口径）、`docs/ops/umami-analytics-k8s-config.md`（部署交接）
+-   **修登录后偶发跳 msy-x-cli 授权页（对外体验）**：登录页把回跳地址存
+    `localStorage['redirectUrl']` 只写不清、不校验，CLI 设备码登录留下的
+    `/api/v1/oauth/authorize` 会在之后无参数登录（如登出后的
+    `/login?reauthenticate=true`）被重放；改为只接受站内页面路径且读取即一次性
+    消费，CLI 当次登录不受影响（回跳由后端 session `returnTo` 承载）
+-   **OIDC 回调失败可观测性**：失败日志补 hostname / session 是否含 pending 授权请求 /
+    returnTo / query 关键字段，线上可区分「state 丢失」与「IdP 拒绝」
+-   **工程**：修复 `pnpm -F backend typecheck` 的 TS5069（typecheck 配置
+    `incremental: true`，无运行时影响）；msy-x-cli 0.3.0/0.3.1（授权早期失败不崩进程、
+    回调监听错误路径与站点锁文件名加固）
 
 ## v2.8.2 (2026-11-26)
 
