@@ -780,25 +780,6 @@ export default class SchedulerTask {
                                 filters: getFiltersForTab(tabUuid),
                                 tileUuid,
                             });
-                            const leadingColumns =
-                                await this.getExportFilterColumnsForTile({
-                                    filters: tileFilters,
-                                    exploreCache,
-                                    timezone:
-                                        this.lightdashConfig.query.timezone,
-                                    locale: csvOptions?.locale,
-                                    account,
-                                    projectUuid,
-                                    tableName: chart.tableName,
-                                    metricQuery: chart.metricQuery,
-                                    // 图表自己已经导出的列：命中同字段的筛选器不再重复加列
-                                    exportedFieldIds: getExportedFieldIds({
-                                        metricQuery: chart.metricQuery,
-                                        hiddenFields: getHiddenTableFields(
-                                            chart.chartConfig,
-                                        ),
-                                    }),
-                                });
                             const chartLimit = getSchedulerCsvLimit(csvOptions);
                             const query =
                                 await this.asyncQueryService.executeAsyncDashboardChartQuery(
@@ -817,6 +798,30 @@ export default class SchedulerTask {
                                         limit: chartLimit,
                                     },
                                 );
+                            // 筛选列只写「查询实际应用了」的筛选器：
+                            // appliedDashboardFilters 是查询侧按图表 explore 的表
+                            // 收敛后的结果（页面上同样不联动的筛选器不会出现在这里）。
+                            // 用它而不是 tile 收敛的 tileFilters，避免输出与数据不符的
+                            // 常量列（例：时间=近3个月 但数据横跨全部月份）。
+                            const leadingColumns =
+                                await this.getExportFilterColumnsForTile({
+                                    filters: query.appliedDashboardFilters,
+                                    exploreCache,
+                                    timezone:
+                                        this.lightdashConfig.query.timezone,
+                                    locale: csvOptions?.locale,
+                                    account,
+                                    projectUuid,
+                                    tableName: chart.tableName,
+                                    metricQuery: chart.metricQuery,
+                                    // 图表自己已经导出的列：命中同字段的筛选器不再重复加列
+                                    exportedFieldIds: getExportedFieldIds({
+                                        metricQuery: chart.metricQuery,
+                                        hiddenFields: getHiddenTableFields(
+                                            chart.chartConfig,
+                                        ),
+                                    }),
+                                });
                             const downloadResult =
                                 await this.asyncQueryService.downloadSyncQueryResults(
                                     {

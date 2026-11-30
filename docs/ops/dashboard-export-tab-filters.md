@@ -85,9 +85,13 @@ DownloadAsyncQueryResultsPayload.leadingColumns?: ExportFilterColumn[];
 
 ### 3.2 筛选器常量列写入产物
 
-- 在拿到该 tile 的生效筛选器后计算一次列：
+- 在拿到该 tile 的查询结果后，用**查询实际应用了的筛选器**算一次列（2026-11 调整：
+  XLSX 链路改用 `executeAsyncDashboardChartQuery` 返回的 `appliedDashboardFilters`，
+  而不是 tile 收敛的 `tileFilters`——筛选器目标字段不在图表 explore 里时查询侧会静默
+  丢弃该筛选器，若仍写列会出现「时间=近3个月」与全量月份数据同表的矛盾列；
+  CSV 链路本就用同一份收敛结果给查询和写列，无需调整）：
   ```ts
-  getExportFilterColumns({ filters: tileFilters, itemMap })  // itemMap 来自 explore
+  getExportFilterColumns({ filters: query.appliedDashboardFilters, itemMap })  // itemMap 来自 explore
   ```
   XLSX 路径（`SchedulerTask.getNotificationPageData`）里 explore 通过
   `this.projectService.getExplore(account, projectUuid, chart.tableName)` 获取，按 tableName 用 Map 缓存；
@@ -203,7 +207,7 @@ CSV 一键导出也补了并发限流（3）与同样的额度/进度，避免�
 |---|---|
 | Tab 筛选器合并 / tile 收敛 / 列生成（含同名列去重） | `packages/common/src/utils/dashboardExportFilters.ts` |
 | 导出按「全局 + Tab」合并、按 tile 收敛；`tabFilters` 缺省时按看板保存值合并 | `SchedulerTask.getNotificationPageData`、`CsvService.getCsvsForDashboard` 的 `getFiltersForTab` |
-| 筛选器常量列：XLSX 前置到 sheet 最左（透视表首行列名、其余行取值），CSV 前置到行首 | `ExcelService.streamJsonlToExcelFile` / `downloadAsyncPivotTableXlsx`、`CsvService.writeRowsToFile → streamObjectRowsToFile`、`PivotTableService.prependLeadingColumns` |
+| 筛选器常量列：XLSX 前置到 sheet 最左（透视表首行列名、其余行取值），CSV 前置到行首；**只写查询实际应用了的筛选器**（XLSX 用 `query.appliedDashboardFilters`） | `SchedulerTask.exportChartTile`、`ExcelService.streamJsonlToExcelFile` / `downloadAsyncPivotTableXlsx`、`CsvService.writeRowsToFile → streamObjectRowsToFile`、`PivotTableService.prependLeadingColumns` |
 | `leadingColumns` 随下载链路透传（含透视 CSV / 透视 XLSX） | `AsyncQueryService.downloadAsyncQueryResults` / `downloadSyncQueryResults`、`ExcelService`、`PivotTableService` |
 | 布局收口：布局字段与 `zip` / `workbook` 分支整体删除，产物固定「每 Tab 一个 xlsx → zip」 | `SchedulerTask.exportContent` / `getNotificationPageData` / `buildPerTabWorkbookCsvUrls`、`DashboardService.scheduleExportContent`、`common/src/types/scheduler.ts` |
 | 前端布局选项移除，`tabFilters` 随 CSV / XLSX 请求带上 | `DashboardExportModal.tsx`、`SchedulerForm.tsx`、`useDashboard.ts`、`dashboardRouter.ts` |
@@ -231,6 +235,11 @@ CSV 一键导出也补了并发限流（3）与同样的额度/进度，避免�
 
 ## 6. 已知取舍（实现口径）
 
+- **筛选器常量列只反映「实际生效」的筛选器**（2026-11 客户反馈 TOP15 趋势图后调整）：
+  时间筛选器等目标字段不在某图 explore 里时，页面与导出查询都不联动（Lightdash 按表名收敛后
+  静默丢弃），XLSX 导出改为用 `appliedDashboardFilters` 写列，未生效的筛选器不再输出列；
+  该图上真实生效的筛选器（例：各级类目）照常输出。客户截图里旧版导出在 22 个月全量数据旁
+  写出「时间=近3个月」常量列即此问题。
 - 透视 XLSX 用多行表头 + 合并单元格（透视维度名一行、各级透视值、指标标签），行维度名纵向合并；
   透视 CSV 用单行表头（透视值 ` - ` 指标 label）。前置筛选器列在两种格式里都在最左侧、第 1 行写列名，
   因此数据列顺序一致（列位对齐）。
