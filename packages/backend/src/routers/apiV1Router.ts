@@ -150,7 +150,26 @@ apiV1Router.get(lightdashConfig.auth.oidc.callbackPath, (req, res, next) =>
         failWithError: true,
     })(req, res, (err: unknown) => {
         if (err) {
-            console.error('oidc callback error', err);
+            // 区分「回调时 session 里没有 pending 授权请求（state/nonce 丢失）」与
+            // 「IdP 拒绝（invalid_token 等）」：前者多由跨 host 会话不共享或 session
+            // 过期引起，后者需查 IdP 侧日志
+            const sessionKeys = req.session ? Object.keys(req.session) : [];
+            console.error('oidc callback error', {
+                error:
+                    err instanceof Error
+                        ? `${err.name}: ${err.message}`
+                        : String(err),
+                hostname: req.hostname,
+                hasPendingAuthRequest: sessionKeys.some((key) =>
+                    key.startsWith('oidc:'),
+                ),
+                hasReturnTo: typeof req.session?.oauth?.returnTo === 'string',
+                query: {
+                    hasState: typeof req.query.state === 'string',
+                    hasCode: typeof req.query.code === 'string',
+                    error: req.query.error ?? null,
+                },
+            });
             return res.redirect(getOidcRedirectURL(false)(req));
         }
         return next();
