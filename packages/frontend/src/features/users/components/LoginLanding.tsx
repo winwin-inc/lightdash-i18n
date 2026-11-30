@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FC } from 'react';
+import { useCallback, useEffect, useRef, useState, type FC } from 'react';
 
 import {
     getEmailSchema,
@@ -43,8 +43,10 @@ import {
     useLoginWithEmailMutation,
     type LoginParams,
 } from '../hooks/useLogin';
-
-const LOCAL_STORAGE_KEY = 'redirectUrl';
+import {
+    consumeStoredLoginRedirect,
+    storeLoginRedirect,
+} from '../utils/loginRedirectStorage';
 
 const Login: FC<{}> = () => {
     const { health } = useApp();
@@ -82,8 +84,8 @@ const Login: FC<{}> = () => {
     const redirectUrl = location.state?.from
         ? `${location.state.from.pathname}${location.state.from.search}`
         : redirectParam
-          ? redirectParam
-          : '/';
+        ? redirectParam
+        : '/';
 
     // If OIDC is enabled and force redirect is enabled, check if the user is authenticated
     const isOidcForceRedirect =
@@ -92,24 +94,33 @@ const Login: FC<{}> = () => {
         oidcOptions.forceRedirect &&
         !health.data?.isAuthenticated;
 
+    // 回跳兜底值一次性消费：只接受站内页面路径，防止 CLI 设备码登录留下的
+    // /api/v1/oauth/authorize 等陈旧地址被重放到普通登录流程
+    const storedLoginRedirectRef = useRef<string | null>(undefined);
+    if (storedLoginRedirectRef.current === undefined) {
+        storedLoginRedirectRef.current = consumeStoredLoginRedirect();
+    }
+
     if (isOidcForceRedirect) {
         const validRedirectUrl =
             redirectUrl && redirectUrl !== '/' ? redirectUrl : null;
 
         const forceRedirectUrl =
             validRedirectUrl ||
-            localStorage.getItem(LOCAL_STORAGE_KEY) ||
+            storedLoginRedirectRef.current ||
             window.location.href;
 
+        // API 路径（OAuth 授权页等）不落 localStorage：它只需要当次跳转生效，
+        // 回跳由后端 session returnTo 负责，持久化会在之后被重放
         if (validRedirectUrl) {
-            localStorage.setItem(LOCAL_STORAGE_KEY, validRedirectUrl);
+            storeLoginRedirect(validRedirectUrl);
         }
 
         window.location.href = `/api/v1${
             oidcOptions.loginPath.startsWith('/') ? '' : '/'
-        }${oidcOptions.loginPath}?redirect=${encodeURIComponent(forceRedirectUrl)}${
-            reauthenticateParam ? '&reauthenticate=true' : ''
-        }`;
+        }${oidcOptions.loginPath}?redirect=${encodeURIComponent(
+            forceRedirectUrl,
+        )}${reauthenticateParam ? '&reauthenticate=true' : ''}`;
     }
 
     const form = useForm<LoginParams>({
