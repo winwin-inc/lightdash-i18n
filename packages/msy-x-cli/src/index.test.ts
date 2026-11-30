@@ -31,6 +31,21 @@ const skipIfNotBuilt = (t: { skip: (msg?: string) => void }): boolean => {
     return false;
 };
 
+const runWithEnv = (args: string[], env: NodeJS.ProcessEnv) => {
+    const result = spawnSync(process.execPath, [DIST, ...args], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: { ...process.env, ...env },
+    });
+    return {
+        code: result.status,
+        stdout: result.stdout ?? '',
+        stderr: result.stderr ?? '',
+    };
+};
+
+const isolatedConfig = path.join(__dirname, '..', '.tmp-contract.yaml');
+
 test('裸执行打印帮助并退 0', (t) => {
     if (skipIfNotBuilt(t)) return;
     const { code, stdout } = run([]);
@@ -96,4 +111,31 @@ test('auth status 未登录也退 0 且首键是 logged_in（连接器正则依�
     assert.equal(Object.keys(parsed)[0], 'logged_in');
     assert.equal(parsed.logged_in, false);
     assert.match(result.stdout, /"logged_in"\s*:\s*false/);
+});
+
+test('auth login 对不可达站点：exit 6 + stderr 单行 JSON（悬空拒绝不崩溃，守护退出码契约）', (t) => {
+    if (skipIfNotBuilt(t)) return;
+    const { code, stderr } = runWithEnv(
+        [
+            '--site',
+            'http://127.0.0.1:9/api/v1/mcp',
+            'auth',
+            'login',
+            '--no-browser',
+            '--timeout',
+            '2000',
+        ],
+        { MSY_X_CONFIG: isolatedConfig },
+    );
+
+    // 修复前：DCR 失败 → finally close() reject 无人 await 的 codePromise
+    // → unhandledRejection 以 exit 1 + 堆栈覆盖契约（0.3.0 修复，此用例防回归）
+    assert.equal(code, 6, `应为 NETWORK(6)，实际 ${code}；stderr: ${stderr}`);
+    const lines = stderr.trim().split('\n');
+    assert.equal(lines.length, 1, `stderr 应为单行 JSON：${stderr}`);
+    const parsed = JSON.parse(lines[0]) as {
+        error: { code: string; message: string };
+    };
+    assert.equal(parsed.error.code, 'NETWORK');
+    assert.match(parsed.error.message, /动态注册客户端失败/);
 });

@@ -18,6 +18,34 @@ const sleep = (ms: number): Promise<void> =>
         setTimeout(resolve, ms);
     });
 
+test('lockPathOf 对 --site <URL> 不产生路径分隔符（既有 bug 回归）', () => {
+    const env: EnvVars = { MSY_X_CONFIG: '/tmp/msy-lock-test/config.yaml' };
+
+    // 修复前：站点名直接拼进锁文件名，URL 里的 `://`、`/` 使路径指向
+    // 不存在的子目录，开锁必 ENOENT → SERVER_ERROR
+    const urlLock = lockPathOf(env, 'http://127.0.0.1:9/api/v1/mcp');
+    const base = path.basename(urlLock);
+    assert.match(base, /^refresh\./);
+    assert.match(base, /\.lock$/);
+    assert.doesNotMatch(base, /[:/]/, `锁文件名不应含路径分隔符：${base}`);
+    // 同一站点名幂等；不同站点名不互相覆盖
+    assert.equal(lockPathOf(env, 'http://127.0.0.1:9/api/v1/mcp'), urlLock);
+    assert.notEqual(
+        lockPathOf(env, 'http://127.0.0.1:9/api/v2/mcp'),
+        urlLock,
+    );
+
+    // 内置站点名不受影响
+    assert.equal(
+        lockPathOf(env, 'x'),
+        path.join('/tmp/msy-lock-test', 'refresh.x.lock'),
+    );
+    assert.equal(
+        lockPathOf(env, 'inner'),
+        path.join('/tmp/msy-lock-test', 'refresh.inner.lock'),
+    );
+});
+
 test('withSiteLock：临界区串行，不会有两个临界区重叠', async () => {
     const { env } = await makeTempEnv();
     let running = 0;

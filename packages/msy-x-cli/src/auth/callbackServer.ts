@@ -50,6 +50,7 @@ export const startCallbackServer = ({
     new Promise<CallbackServerHandle>((resolve, reject) => {
         let settled = false;
         let closeRequested = false;
+        let listening = false;
         let timer: NodeJS.Timeout | null = null;
         let codePromise: Promise<string> | null = null;
 
@@ -165,18 +166,35 @@ export const startCallbackServer = ({
             reallyClose();
         };
 
-        server.once('error', (error: Error) => {
-            reject(
-                new CliError({
-                    code: 'CONFIG',
-                    message: `无法启动本机回调监听：${error.message}`,
-                    hint: '检查本机 127.0.0.1 端口占用情况后重试',
-                    cause: error,
-                }),
-            );
+        server.on('error', (error: Error) => {
+            // listen 完成前出错（端口占用等）：外层 promise 还没 resolve，正常 reject
+            if (!listening) {
+                reject(
+                    new CliError({
+                        code: 'CONFIG',
+                        message: `无法启动本机回调监听：${error.message}`,
+                        hint: '检查本机 127.0.0.1 端口占用情况后重试',
+                        cause: error,
+                    }),
+                );
+                return;
+            }
+            // listen 之后才出错：外层 promise 已 resolve，reject 是 no-op，
+            // 让 waitForCode 立即按授权失败收场，而不是干等到 300s 超时。
+            // 用 on 而非 once：后续 error 不再变成无监听器的 uncaught 崩溃
+            // （那会以 exit 1 + 堆栈覆盖退出码契约）。
+            settle({
+                error: authRequired(
+                    `本机回调监听异常，授权等待中断：${error.message}`,
+                ),
+            });
+            if (server.listening) {
+                reallyClose();
+            }
         });
 
         server.listen(0, '127.0.0.1', () => {
+            listening = true;
             const address = server.address() as AddressInfo;
             const redirectUri = `http://127.0.0.1:${address.port}/callback`;
 

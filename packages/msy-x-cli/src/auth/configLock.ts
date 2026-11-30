@@ -32,8 +32,24 @@ export const sleep = (ms: number): Promise<void> =>
         setTimeout(resolve, ms);
     });
 
+/**
+ * 站点名做锁文件名安全化：内置名（x/inner）原样保留；`--site <URL>` 这类
+ * 含 `://`、`/` 的名字会带路径分隔符，join 后指向不存在的子目录，开锁必
+ * ENOENT（历史 bug：`auth logout --site http://…` 报 SERVER_ERROR）。
+ * 非安全字符按码点转义（`_3a_` 形式），保证不同站点名映射结果不互相覆盖。
+ */
+const safeSiteSegment = (siteName: string): string =>
+    siteName.replace(/[^A-Za-z0-9._-]+/g, (segment) =>
+        Array.from(segment)
+            .map((char) => `_${char.codePointAt(0)!.toString(16)}_`)
+            .join(''),
+    );
+
 export const lockPathOf = (env: EnvVars, siteName: string): string =>
-    path.join(getConfigDir(env), `${LOCK_FILE_NAME_PREFIX}.${siteName}.lock`);
+    path.join(
+        getConfigDir(env),
+        `${LOCK_FILE_NAME_PREFIX}.${safeSiteSegment(siteName)}.lock`,
+    );
 
 /** 尝试 O_EXCL 创建锁文件；返回 true=拿到锁，false=被别的进程持有 */
 export const tryAcquireLock = async (lockPath: string): Promise<boolean> => {
