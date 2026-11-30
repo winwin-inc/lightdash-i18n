@@ -7,6 +7,24 @@
 > -   自 **v2.0** 起产品主版本独立编号
 
 
+## v2.8.4 (2026-11-30)
+
+> 本版主题：**产品埋点接入自建 Umami 正式上线**（v2.8.2-test.1 预发验证通过后合并）。
+> 同时包含 v2.8.3 未单独记段的内容：msy-x-cli 0.2.8（发请求前预刷新过期凭证）。
+
+-   **埋点：接入公司自建 Umami（PV/UV + 业务事件）**
+    -   自托管已硬关官方遥测，数据只发内网 `collect.*` → Umami；后端配置 `UMAMI_COLLECT_*`
+        （端点/project/token 齐全且 `ENABLED` 为真）才启用，**默认零外发**，`health` 把配置下发给前端
+    -   前端：一次导航只发 1 个请求（`page_view` + `$AppViewScreen` 一包双发），`profile_set` 低频单发；
+        未登录页也上报（`anon:<installId>`），凭据类路由一律模板化不进埋点
+    -   后端：16 个事件白名单镜像（看板/图表 view、查询、导出、MCP、登录、权限与高危操作等）+
+        后端 `profile_set`（每用户每月 1 条，写服务端会话属性）；画像未就绪时不发
+    -   MCP 调用可区分客户端：`mcp_tool_call` 记录 `mcp_client`（`X-Lightdash-Client` 头优先）；
+        msy-x-cli 侧发头改动待随 0.2.9 发布生效，此前旧 CLI 记为 `unknown`
+-   **部署配套（k8s-config）**：内部站 prod 已预接 4 个非密键（`UMAMI_COLLECT_TOKEN` 待运维经
+    SopsSecret 补齐后 rollout restart 生效）；对外站 prod 配置待加
+-   **文档**：`docs/ops/umami-analytics.md`（方案与口径）、`docs/ops/umami-analytics-k8s-config.md`（部署交接）
+
 ## v2.8.2 (2026-11-26)
 
 -   **修 OAuth 令牌自省（`/api/v1/oauth/introspect`）的 `iat` 偏差（对外有变化）**
