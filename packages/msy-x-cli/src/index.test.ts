@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
@@ -35,6 +36,8 @@ const runWithEnv = (args: string[], env: NodeJS.ProcessEnv) => {
     const result = spawnSync(process.execPath, [DIST, ...args], {
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'pipe'],
+        // 防 127.0.0.1:9（discard）意外可达时挂死测试进程：失败优于 hang
+        timeout: 20_000,
         env: { ...process.env, ...env },
     });
     return {
@@ -44,7 +47,8 @@ const runWithEnv = (args: string[], env: NodeJS.ProcessEnv) => {
     };
 };
 
-const isolatedConfig = path.join(__dirname, '..', '.tmp-contract.yaml');
+// 隔离配置放系统临时目录：不落在包目录（避免 chmod 0700 副作用与未 ignore 的残留）
+const isolatedConfig = path.join(os.tmpdir(), `msy-x-contract-${process.pid}.yaml`);
 
 test('裸执行打印帮助并退 0', (t) => {
     if (skipIfNotBuilt(t)) return;
@@ -137,5 +141,10 @@ test('auth login 对不可达站点：exit 6 + stderr 单行 JSON（悬空拒绝
         error: { code: string; message: string };
     };
     assert.equal(parsed.error.code, 'NETWORK');
-    assert.match(parsed.error.message, /动态注册客户端失败/);
+    // 文案兼容两条失败路径：正常走 DCR（动态注册失败）；
+    // WSL 无浏览器时降级扫码（申请设备码失败）。退出码与 code 不变
+    assert.match(parsed.error.message, /动态注册客户端失败|申请设备码失败/);
+    t.after(() => {
+        rmSync(isolatedConfig, { force: true });
+    });
 });
