@@ -184,6 +184,11 @@ export const startCallbackServer = ({
                 resolveCode = res;
                 rejectCode = rej;
             });
+            // 提前挂一个空 rejection handler：若失败发生在 waitForCode() 被
+            // await 之前（oauth.ts 里 DCR/authorize/saveCodeVerifier 折错 →
+            // finally close()），没有等待者的 reject 不能变成 unhandledRejection
+            // 把进程打崩（会覆盖退出码契约）；真正 await 的调用方仍会收到错误。
+            codePromise.catch(() => {});
             // close() 在 promise 建立前被调用的极端情形：补发终态
             if (closeRequested) {
                 settle({ error: authRequired('本机回调监听已关闭') });

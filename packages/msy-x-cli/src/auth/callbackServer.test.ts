@@ -100,6 +100,40 @@ test('close() 幂等且让未决的 waitForCode 失败收场', async () => {
     await assert.rejects(() => fetch(server.redirectUri));
 });
 
+test('close() 先于 waitForCode（DCR/authorize 失败进 finally）不产生 unhandledRejection', async () => {
+    // oauth.ts 的失败路径：DCR/startAuthorization/saveCodeVerifier 抛错 →
+    // finally 里 close()，此时 waitForCode 还从未被 await。修复前这里的
+    // rejection 没有 handler，进程以 exit 1 + 堆栈崩溃，覆盖退出码契约。
+    const unhandled: unknown[] = [];
+    const listener = (reason: unknown): void => {
+        unhandled.push(reason);
+    };
+    process.on('unhandledRejection', listener);
+    try {
+        const server = await startCallbackServer({
+            expectedState: 's',
+            timeoutMs: 60_000,
+        });
+        server.close(); // 模拟 finally：全程没有 await waitForCode()
+
+        // 让事件循环跑几轮，确认没有未处理拒绝冒出来
+        await waitFor(50);
+        assert.equal(
+            unhandled.length,
+            0,
+            `出现未处理拒绝：${String(unhandled[0])}`,
+        );
+
+        // 稍后再取 waitForCode 仍按契约收到 AUTH_REQUIRED（错误不被吞掉）
+        await assert.rejects(
+            () => server.waitForCode(),
+            (error: unknown) => isAuthRequired(error),
+        );
+    } finally {
+        process.off('unhandledRejection', listener);
+    }
+});
+
 test('无 code/error 的预取请求（favicon）不打断等待', async () => {
     const server = await startCallbackServer({ expectedState: 's9' });
     const pre = await fetch(server.redirectUri);
