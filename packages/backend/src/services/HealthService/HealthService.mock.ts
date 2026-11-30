@@ -80,6 +80,13 @@ export const BaseResponse: HealthState = {
         dataPlaneUrl: '',
         writeKey: '',
     },
+    umami: {
+        enabled: false,
+        endpoint: null,
+        project: null,
+        token: null,
+        environment: 'default',
+    },
     sentry: {
         environment: '',
         frontend: {
