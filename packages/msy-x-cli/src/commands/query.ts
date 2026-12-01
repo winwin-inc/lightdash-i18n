@@ -1,4 +1,5 @@
 import { CliError } from '../cli/errors';
+import { parseJsonObjectFlag } from '../cli/flags';
 import type {
     CommandBuildInput,
     CommandSpec,
@@ -100,24 +101,12 @@ const parseFiltersJsonObject = (
 ): Record<string, unknown> | null => {
     const raw = readStringOption(value);
     if (raw === null) return null;
-    let parsed: unknown;
-    try {
-        parsed = JSON.parse(raw);
-    } catch (error) {
-        throw new CliError({
-            code: 'USAGE',
-            message: `${flag} 不是合法 JSON`,
-            hint: '传入完整 filters 对象，例如 \'{"dimensions":[{"fieldId":"period","operator":"equals","values":["2026Q2"]}],"metrics":[]}\'',
-            cause: error,
-        });
-    }
-    if (!isRecord(parsed)) {
-        throw new CliError({
-            code: 'USAGE',
-            message: `${flag} 必须是 JSON 对象`,
-        });
-    }
-    return parsed;
+    return parseJsonObjectFlag(
+        raw,
+        flag,
+        `${flag} 不是合法 JSON`,
+        '传入完整 filters 对象，例如 \'{"dimensions":[{"fieldId":"period","operator":"equals","values":["2026Q2"]}],"metrics":[]}\'',
+    );
 };
 const parseLimit = (value: unknown): number | null => {
     const raw = readStringOption(value);
