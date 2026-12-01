@@ -49,4 +49,10 @@ export type UmamiConfig = {
     dedupeSeconds: number;
     /** query_executed 采样率（0–1）；1 = 不采样。缺省/非法值 1，越界 clamp */
     sampleRate: number;
+    /**
+     * SITE_URL：后端 track 事件补 `$url` 用（只给 origin，不带路径）。
+     * 适配层从 `$url` 取 hostname；缺失或相对路径会被 Umami 按 http://localhost 解析，
+     * 整个站点的会话 hostname 全是 localhost（2026-12-01 实测）。
+     */
+    siteUrl: string;
 };

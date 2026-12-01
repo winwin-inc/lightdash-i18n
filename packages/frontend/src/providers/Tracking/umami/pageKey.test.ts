@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toPageEvent } from './pageKey';
+import { absoluteUrl, toPageEvent } from './pageKey';
 
 const P = '11111111-2222-4333-8444-555566667777';
 const D = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeffff0000';
@@ -388,5 +388,22 @@ describe('toPageEvent', () => {
         const { route } = toPageEvent(`/some-new-page/${token}`);
         expect(route).toBe('/some-new-page/:id');
         expect(route).not.toContain(token);
+    });
+});
+
+describe('absoluteUrl', () => {
+    it('模板路径 → origin + 路径的绝对 URL（hostname 由适配层从 $url 取）', () => {
+        expect(absoluteUrl('/projects/:projectUuid/dashboards')).toBe(
+            `${window.location.origin}/projects/:projectUuid/dashboards`,
+        );
+        expect(absoluteUrl('/projects/:projectUuid/dashboards')).toMatch(
+            /^https?:\/\/[^/]+\//,
+        );
+    });
+
+    it('缺前导斜杠时补上；路径本身不改写、不读 location.pathname', () => {
+        expect(absoluteUrl('home')).toBe(`${window.location.origin}/home`);
+        // 不带任何路径信息时只剩 origin，也不会去取真实 pathname
+        expect(absoluteUrl('')).toBe(`${window.location.origin}/`);
     });
 });

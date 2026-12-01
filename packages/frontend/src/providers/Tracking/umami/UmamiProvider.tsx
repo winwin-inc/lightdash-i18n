@@ -20,7 +20,11 @@ import {
 } from 'react';
 import { useLocation } from 'react-router';
 import useApp from '../../App/useApp';
-import { toPageEvent, type UmamiPageEvent } from './pageKey';
+import {
+    absoluteUrl,
+    toPageEvent,
+    type UmamiPageEvent,
+} from './pageKey';
 import { getPageTitle } from './pageTitle';
 import { buildProfilePacket, fingerprint } from './profile';
 import { getInstallId, getSessionId } from './session';
@@ -170,8 +174,10 @@ const UmamiProviderMain: FC<PropsWithChildren> = ({ children }) => {
             settings_section: pageEvent.settings_section,
             is_embed: pageEvent.is_embed,
             is_authenticated: userData !== undefined,
-            // 模板路径：绝不用 location.pathname，避免把 reset/invite 的 nanoid 凭据写进埋点
-            $url: pageEvent.route,
+            // 模板路径：绝不用 location.pathname，避免把 reset/invite 的 nanoid 凭据写进埋点。
+            // 必须是绝对 URL（origin + 模板路径）：适配层从 $url 取 hostname，相对路径会被
+            // Umami 按 http://localhost 解析，整站会话 hostname 全成 localhost（2026-12-01 实测）
+            $url: absoluteUrl(pageEvent.route),
             $title: getPageTitle(pageEvent.page),
             $event_session_id: sessionId,
         });
@@ -195,7 +201,7 @@ const UmamiProviderMain: FC<PropsWithChildren> = ({ children }) => {
             lib,
             identities,
             properties: compact({
-                $url: pageEvent.route,
+                $url: absoluteUrl(pageEvent.route),
                 $title: getPageTitle(pageEvent.page),
             }),
         };

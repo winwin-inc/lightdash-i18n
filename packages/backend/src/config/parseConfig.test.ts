@@ -648,6 +648,7 @@ describe('umami config', () => {
             environment: LightdashMode.DEFAULT, // environment 缺省取 mode
             dedupeSeconds: 300, // 缺省 300s
             sampleRate: 1, // 缺省不采样
+            siteUrl: 'http://localhost:8080', // 来自 SITE_URL（测试环境未设，取缺省）
         });
     });
 

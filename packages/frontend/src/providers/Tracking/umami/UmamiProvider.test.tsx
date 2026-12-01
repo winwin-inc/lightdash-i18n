@@ -260,6 +260,13 @@ describe('UmamiProvider page_view 幂等（语义页标识，不再用 location.
         expect(secondPageView.properties.page).toBe('dashboard');
         expect(secondPageView.properties.dashboard_id).toBe(DASHBOARD_ID);
         expect(secondPageView.properties.project_id).toBe(PROJECT_ID);
+        // $url 必须是绝对 URL（origin + 模板路径），适配层据此取 hostname；相对路径会落成 localhost
+        expect(secondPageView.properties.$url).toBe(
+            `${window.location.origin}${secondPageView.properties.route}`,
+        );
+        expect(batches[1][1].properties.$url).toBe(
+            secondPageView.properties.$url,
+        );
         expect(batches[0][0].properties.page).toBe('project_home');
     });
 

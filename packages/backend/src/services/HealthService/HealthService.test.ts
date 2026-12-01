@@ -111,6 +111,7 @@ describe('health', () => {
                     environment: 'production',
                     dedupeSeconds: 300,
                     sampleRate: 1,
+                    siteUrl: 'https://x.example.com',
                 },
             },
             migrationModel: migrationModel as unknown as MigrationModel,

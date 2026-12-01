@@ -126,7 +126,7 @@ Node    node-fetch(data_list)         ├→ collect.banmahui.cn/api/gp?project&
 
 | 事件 | 属性 |
 |---|---|
-| `page_view` | 公共属性 + `page`、`route`、`project_id`、`dashboard_id`、`chart_id`、`space_id`、`settings_section`、`is_embed`、`is_authenticated`、`$url`(=模板路径，绝不含真实 id/凭据)、`$title`(中文页名)、`$event_session_id`；**已不发 `$url_path`**（与 `$url` 重复）和 `env` |
+| `page_view` | 公共属性 + `page`、`route`、`project_id`、`dashboard_id`、`chart_id`、`space_id`、`settings_section`、`is_embed`、`is_authenticated`、`$url`（= **`location.origin` + 模板路径**，绝对 URL；路径绝不含真实 id/凭据）、`$title`(中文页名)、`$event_session_id`；**已不发 `$url_path`**（与 `$url` 重复）和 `env` |
 | `$AppViewScreen` | 仅 `$url` / `$title`（落成 pageview 行） |
 | `profile_set` | 见 §4.3 |
 
@@ -235,8 +235,8 @@ Umami 没有 i18n 层，看板里只展示 `data_key` / `string_value` 原文。
 
 | 位置 | 内容 |
 |---|---|
-| `packages/backend/src/config/parseConfig.ts` | 新增 `umami` 段：`enabled` / `endpoint` / `project` / `token` / `environment`，读 `UMAMI_COLLECT_*`，**缺一项即关闭**（默认零外发） |
-| `packages/backend/src/analytics/umami/` | `payload.ts`（组装 + utf8 base64 + urlencode，纯函数）、`UmamiAnalytics.ts`（内存队列，2s 或 20 条 flush `data_list`，上限 200，timeout 3s，失败只 debug）、`mapping.ts`（白名单映射 + `pickProps`）、`requestContext.ts`（AsyncLocalStorage 记录 `client`/`path`） |
+| `packages/backend/src/config/parseConfig.ts` | 新增 `umami` 段：`enabled` / `endpoint` / `project` / `token` / `environment` / `siteUrl`（= `SITE_URL`），读 `UMAMI_COLLECT_*`，**缺一项即关闭**（默认零外发） |
+| `packages/backend/src/analytics/umami/` | `payload.ts`（组装 + utf8 base64 + urlencode，纯函数）、`UmamiAnalytics.ts`（内存队列，2s 或 20 条 flush `data_list`，上限 200，timeout 3s，失败只 debug；track 事件补 `$url=SITE_URL`）、`mapping.ts`（白名单映射 + `pickProps`）、`requestContext.ts`（AsyncLocalStorage 记录 `client`/`path`） |
 | `packages/backend/src/analytics/LightdashAnalytics.ts` | `track()` **在 `if (!writeKey) return` 之前**先转发给 umami（Rudder 逻辑一行不改）；`distinct_id` 解析链见下。`identify()` 同样镜像一条后端 `profile_set`（登录即可读人，见 §4.3） |
 | `App.ts` / `SchedulerApp.ts` | 构造 `UmamiAnalytics` 注入；ALS 中间件紧邻现有 `req.services = ...`；`App.ts` 里 analytics 先于 models 创建，用 `setUserResolver()` 懒注入 |
 | `HealthService` + `packages/common` `HealthState` | 下发 `umami: { enabled, endpoint, project, token, environment }` 给前端（`environment` 给 `profile_set.env` 用） |
@@ -244,6 +244,13 @@ Umami 没有 i18n 层，看板里只展示 `data_key` / `string_value` 原文。
 
 **布尔属性一律转字符串** `'true'`/`'false'`（Umami 的 `event_data` 只列 string/number，
 直接发 boolean 会让该键筛不出来）——前后端一致，在 `pickProperties` 里统一处理。
+
+**`$url` 必须是绝对 URL（hostname 的唯一来源）**：适配层 `mapper.py` 只做
+`hostname = urlparse($url).hostname`，不读 Origin/Referer/Host；缺失或相对路径时
+Umami `api/send` 以 `https://localhost` 为基准解析，落库 `hostname='localhost'`
+（2026-12-01 全站会话 hostname 都是 localhost 的根因）。前端发
+`location.origin + 模板路径`；后端 track 事件补 `$url=SITE_URL`（只有 origin，不带 `req.path`——
+路径里可能有 reset/invite 的 nanoid 凭据）。`profile_set` 不带 `$url`。
 
 **`mcp_tool_call.mcp_client` 只认请求头** `X-Lightdash-Client`：`McpServer` 是服务单例，
 无状态 transport 下 `getClientVersion()` 可能是别的会话 initialize 留下的，会把 A 的调用记成 B 的客户端；

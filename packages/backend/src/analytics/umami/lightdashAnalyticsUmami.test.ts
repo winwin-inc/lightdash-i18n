@@ -25,6 +25,7 @@ describe('LightdashAnalytics → Umami wiring', () => {
             environment: 'production',
             dedupeSeconds: 0, // 不去重，wiring 测试只验证映射
             sampleRate: 1,
+            siteUrl: 'https://x.example.com',
         });
         return umami;
     };

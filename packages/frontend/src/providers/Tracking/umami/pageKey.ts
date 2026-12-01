@@ -5,6 +5,17 @@
  * route 是模板路径（uuid 段替换成 :projectUuid 等），绝不携带 uuid。
  */
 
+/**
+ * 模板路径 → 绝对 URL：只取 window.location.origin + 模板 route，绝不碰 pathname/search。
+ * Umami / 适配层从 `$url` 取 hostname；相对路径会被 Umami 按 http://localhost 解析，
+ * 整站会话 hostname 全成 localhost（2026-12-01 collect.dev 实测）。
+ */
+export const absoluteUrl = (route: string): string => {
+    const origin =
+        typeof window !== 'undefined' ? window.location.origin : '';
+    return `${origin}${route.startsWith('/') ? route : `/${route}`}`;
+};
+
 export type UmamiPageEvent = {
     page: string;
     route: string;

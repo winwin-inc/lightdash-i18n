@@ -15,6 +15,7 @@ const enabledConfig = (): UmamiConfig => ({
     environment: 'production',
     dedupeSeconds: 300,
     sampleRate: 1,
+    siteUrl: 'https://x.example.com',
 });
 
 const makeEvent = (i: number) => ({
@@ -83,6 +84,50 @@ describe('UmamiAnalytics', () => {
             'application/x-www-form-urlencoded',
         );
         expect(options.body).toMatch(/^data_list=.+&gzip=0$/);
+    });
+
+    it('track 事件补 $url=SITE_URL（适配层据此取 hostname；缺失/相对路径会被 Umami 当 localhost）', async () => {
+        const umami = new UmamiAnalytics(enabledConfig());
+        umami.track(makeEvent(1));
+        // 调用点显式给了 $url 的原样保留
+        umami.track({
+            event: 'dashboard_view',
+            distinctId: 'user-2',
+            properties: { $url: 'https://custom.example.com/dashboards' },
+        });
+        await umami.flush();
+        const wire = parseWire(fetchMock.mock.calls[0][1].body);
+        // 不注入 resolver → 画像为空 → 不会补 profile_set，只有 2 条 track
+        expect(wire).toHaveLength(2);
+        expect(wire.map((e) => e.type)).toEqual(['track', 'track']);
+        const [first, second] = wire;
+        expect(first?.properties).toMatchObject({
+            $url: 'https://x.example.com',
+        });
+        expect(second?.properties).toMatchObject({
+            $url: 'https://custom.example.com/dashboards',
+        });
+    });
+
+    it('profile_set 不带 $url（适配层靠 type 翻成 identify，不需要 url）', async () => {
+        const uuid = '0f47e88c-6e59-4f2f-a1e2-381bfa2d34b1';
+        const umami = new UmamiAnalytics(enabledConfig());
+        umami.primeProfile(uuid, {
+            email: 'p@b.com',
+            name: '王五',
+            orgId: 'org-9',
+            orgName: 'P组织',
+        });
+        umami.track({
+            event: 'dashboard_view',
+            distinctId: uuid,
+            properties: {},
+        });
+        await umami.flush();
+        const wire = parseWire(fetchMock.mock.calls[0][1].body);
+        const profile = wire.find((e) => e.type === 'profile_set');
+        expect(profile).toBeDefined();
+        expect(profile?.properties).not.toHaveProperty('$url');
     });
 
     it('emits one backend profile_set per user per month (sensors profile semantics)', async () => {
@@ -508,7 +553,11 @@ describe('UmamiAnalytics', () => {
             await umami.flush();
             const wire = parseWire(fetchMock.mock.calls[0][1].body);
             expect(wire).toHaveLength(1);
-            expect(wire[0].properties).toEqual({ user_uuid: uuid });
+            // $url 由 withSiteUrl 统一补（SITE_URL），不属于画像字段
+            expect(wire[0].properties).toEqual({
+                $url: 'https://x.example.com',
+                user_uuid: uuid,
+            });
         });
 
         it('primeProfile warms the cache for the next ALS-less event', async () => {

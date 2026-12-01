@@ -443,8 +443,12 @@ const parseUmamiSampleRate = (): number => {
  * UMAMI_COLLECT_ENABLED 为真值（true/1/yes，大小写不敏感）才启用；
  * 否则 enabled=false、零外发。环境变量未注入 / 空串均视为未配置。
  * environment 缺省取 mode（只用于将来的 profile_set，track 事件不写 env）。
+ * siteUrl 来自 SITE_URL：后端 track 事件补 `$url`（只给 origin），见 UmamiAnalytics.withSiteUrl。
  */
-export const parseUmamiConfig = (mode: LightdashMode): UmamiConfig => {
+export const parseUmamiConfig = (
+    mode: LightdashMode,
+    siteUrl: string,
+): UmamiConfig => {
     const endpoint = isEnvValueSet('UMAMI_COLLECT_ENDPOINT');
     const project = isEnvValueSet('UMAMI_COLLECT_PROJECT');
     const token = isEnvValueSet('UMAMI_COLLECT_TOKEN');
@@ -464,6 +468,7 @@ export const parseUmamiConfig = (mode: LightdashMode): UmamiConfig => {
         environment: isEnvValueSet('UMAMI_COLLECT_ENVIRONMENT') ?? mode,
         dedupeSeconds: parseUmamiDedupeSeconds(),
         sampleRate: parseUmamiSampleRate(),
+        siteUrl,
     };
 };
 
@@ -1948,7 +1953,7 @@ export const parseConfig = (): LightdashConfig => {
             writeKey: undefined,
             dataPlaneUrl: undefined,
         },
-        umami: parseUmamiConfig(mode),
+        umami: parseUmamiConfig(mode, siteUrl),
         sentry: {
             backend: {
                 dsn: process.env.SENTRY_BE_DSN || process.env.SENTRY_DSN || '',

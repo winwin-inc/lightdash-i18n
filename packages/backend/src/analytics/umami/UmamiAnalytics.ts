@@ -97,6 +97,19 @@ export class UmamiAnalytics {
         }
     }
 
+    /**
+     * track 事件补 `$url` = SITE_URL（只有 origin，不带路径）。
+     * 适配层从 `$url` 取 hostname，缺失/相对路径会被 Umami 按 http://localhost 解析，
+     * 会话 hostname 全成 localhost。不带 req.path 是刻意的：路径里可能有 reset/invite
+     * 的 nanoid 凭据，和前端 `$url` 只用模板路径同一口径。调用点已显式给的 `$url` 原样保留。
+     */
+    private withSiteUrl(event: UmamiEvent): UmamiEvent {
+        if (event.kind === 'profile') return event;
+        const properties = event.properties ?? {};
+        if (typeof properties.$url === 'string') return event;
+        return { ...event, properties: { $url: this.config.siteUrl, ...properties } };
+    }
+
     /** 入队一条事件；同步、永不抛错。命中画像时补充 user_email 等属性 */
     track(event: UmamiEvent): void {
         if (!this.config.enabled) {
@@ -107,7 +120,7 @@ export class UmamiAnalytics {
             if (this.isSampledOut(event) || this.isDuplicate(event)) {
                 return;
             }
-            const enriched = this.withUserProfile(event);
+            const enriched = this.withSiteUrl(this.withUserProfile(event));
             this.queue.push(enriched);
             // 队列上限：超限丢最旧
             while (this.queue.length > MAX_QUEUE_SIZE) {

@@ -1,7 +1,39 @@
 # 【问题反馈】collect.dev 适配层 → insight.dev Umami：客户端 IP 间歇性未转交，同一用户会话被随机拆分
 
-> **状态：待适配层维护方排查**（2026-12-01，由 Lightdash 侧提交）
-> 关联：[`umami-analytics-audit.md`](./umami-analytics-audit.md)（埋点数据质量审计）、[`umami-analytics.md`](./umami-analytics.md) §4.3（前后端各一条会话的设计）
+> **状态：已闭环（2026-12-01）**。IP 部分：适配层修复（umami-adapter `16f1ea2`，dev 13:21 部署，
+> 按本文「附」复现步骤验证通过：新增恰好 2 条会话、地区有值）。hostname 部分：根因在
+> Lightdash 侧（`$url` 相对/缺失），本仓已改为绝对 URL，见下「结论」。prod 两侧均未部署。
+> 关联：[`umami-analytics-audit.md`](./umami-analytics-audit.md)（埋点数据质量审计）、[`umami-analytics.md`](./umami-analytics.md) §4.3（前后端各一条会话的设计）、§5.1（`$url` 口径）
+
+## 结论（2026-12-01，代码级核对两侧仓库）
+
+**1. IP 拆会话 —— 适配层修复，Lightdash 侧无需改动。**
+
+- 适配层修复前只读 `X-Forwarded-For` 第一段（`16f1ea2^:adapter/app/main.py:167-169`）；
+  阿里云 CLB 七层对 XFF 是「后插」，链路上任一层（企业代理 / VPN / 出口 SNAT）塞进来的
+  内网地址排在第一段，就被当成了客户端 IP。修复后从右往左跳过可信网段取第一个不可信地址。
+- Lightdash 后端 **不透传任何入站头**：`UmamiAnalytics.ts` 的 `fetch` 只设 `User-Agent` 与
+  `Content-Type`，node-fetch 不会自带 XFF → 后端请求的 XFF 全部由出口链路（CLB/APISIX）构造，
+  适配层问的「后端 node-fetch 是否透传了入站 XFF」答案是否。
+- 浏览器侧第一段出现内网地址，与客户端本地是否经过 HTTP 代理 / VPN 一致（11:17~11:29 与
+  11:43 两个窗口只有客户端网络路径在变），属客户端网络环境，适配层新逻辑已免疫。
+- **prod 部署前必须核对**：umami-adapter `k8s/overlays/prod` 未覆盖 `TRUSTED_PROXY_CIDRS`，
+  会沿用 dev 的 `10.200.0.0/16,172.16.0.0/16`；而 prod APISIX `real-ip` 用的是
+  `172.16.0.0/16,10.141.0.0/16`（k8s-config master）。漏掉某一跳不会报错，会把 SNAT 地址当客户端 IP，
+  等于把同一个 bug 带到 prod。
+
+**2. hostname 全是 localhost —— 不是预发 BASE_URL 问题，是本仓 `$url` 口径问题，已修。**
+
+- 预发 `SITE_URL=https://x.pre.banmahui.cn`（k8s-config `lightdash/lightdash-config.yaml:10`），配置正确。
+- 适配层 `mapper.py:45,54`：`url = $url or "/"`，`hostname = urlparse(url).hostname or ""`，
+  **不读** Origin/Referer/Host；相对路径或缺失时 hostname 为空，Umami `api/send`
+  （v3.5.0 `route.ts:143-149,216`）以 `https://localhost` 为基准解析并落库 `hostname='localhost'`。
+- 本仓此前：前端 `$url` = 模板路径（如 `/projects/:projectUuid/dashboards`，相对），后端 track 事件
+  **完全没有** `$url` → 两边都落成 localhost。
+- 修复：前端 `$url = location.origin + 模板路径`（仍不含 uuid/凭据）；后端 track 事件补
+  `$url = SITE_URL`（只有 origin，不带 `req.path`）；`profile_set` 不带。
+  **经本地代理 / 端口转发以 `http://localhost:xxxx` 访问时 hostname 仍会是 localhost**——那是真实
+  访问域名，验证请直接走 `https://x.pre.banmahui.cn`。
 
 ## 环境
 

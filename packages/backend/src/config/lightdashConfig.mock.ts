@@ -153,6 +153,7 @@ export const lightdashConfigMock: LightdashConfig = {
         environment: LightdashMode.DEFAULT,
         dedupeSeconds: 300,
         sampleRate: 1,
+        siteUrl: 'https://test.lightdash.cloud',
     },
     scheduler: {
         concurrency: 0,
