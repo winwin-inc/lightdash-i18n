@@ -7,6 +7,15 @@
 > -   自 **v2.0** 起产品主版本独立编号
 
 
+## v2.8.6-test.1 (2026-12-01)
+
+> 验证 tag（`v2.8.6-test.1`），本版主题：**埋点 hostname 修正**（Umami 会话 hostname 全为 localhost）。
+
+-   **埋点：`$url` 改为绝对 URL，修复会话 hostname 全是 localhost（对外有变化）**
+    -   根因：前端 `$url` 是模板路径（相对）、后端 track 事件没有 `$url`；适配层只从 `$url` 取 hostname，Umami 以 `https://localhost` 兜底
+    -   前端 `$url = location.origin + 模板路径`（仍不含 uuid / 凭据）；后端 track 事件补 `$url = SITE_URL`（只有 origin）；`profile_set` 不带
+    -   同日 collect.dev 适配层修复了 XFF 取第一段导致的会话随机拆分（Lightdash 侧无需改动）；结论见 `docs/ops/umami-collect-ip-forwarding-issue.md`
+
 ## v2.8.5 (2026-12-01)
 
 > 本版主题：**埋点数据质量修复**（v2.8.4-test.1 预发验证通过）。审计与根因见 `docs/ops/umami-analytics-audit.md`。
