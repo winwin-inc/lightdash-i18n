@@ -31,14 +31,20 @@ export const shellStrippedQuotesHint = (flag: string): string =>
 /**
  * 单引号 JSON（`{'a':1}`）是给程序调用方的 shell-proof 写法：cmd.exe、Node
  * `spawn(.cmd, { shell: true })`、PowerShell 5.1 都不会剥单引号（双引号会）。
- * 只在标准解析失败、且文本“只有单引号没有双引号”时尝试；含撇号的值
- * （`{'name':'O'Neil'}`）转换后不是合法 JSON，仍按非法报错，不会猜。
+ * 只在标准解析失败、且文本“只有单引号没有双引号”时尝试。单引号写法没有转义，
+ * 含 `\'` 的输入直接放弃（否则 `it\'s` 会被“幽灵转换”成 `it"s`，语义变了却无告警）；
+ * 含撇号的值（`{'name':'O'Neil'}`）转换后不是合法 JSON，按非法报错，不会猜。
  */
 const looksLikeSingleQuotedJson = (raw: string): boolean =>
-    !raw.includes('"') && raw.includes("'");
+    !raw.includes('"') && raw.includes("'") && !raw.includes("\\'");
 
 const isJsonObject = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** 单引号写法本身解析失败时的 hint（别再让用户“改写成单引号”） */
+const singleQuotedJsonInvalidHint = (flag: string): string =>
+    `${flag} 是单引号写法的 JSON 但无法解析：单引号写法没有转义，值里不能含撇号（如 O'Neil），`
+    + '也不能有尾逗号等非标准语法；请改用双引号 JSON（--file 传文件，或 PowerShell 用 --% 停止解析）';
 
 /**
  * 命令行 JSON flag → 对象（`--filters-json` / `call --args` 共用）。
@@ -55,21 +61,28 @@ export const parseJsonObjectFlag = (
         parsed = JSON.parse(raw);
     } catch (error) {
         if (looksLikeSingleQuotedJson(raw)) {
+            let converted: unknown;
             try {
-                const converted: unknown = JSON.parse(raw.replace(/'/g, '"'));
-                if (isJsonObject(converted)) return converted;
+                converted = JSON.parse(raw.replace(/'/g, '"'));
             } catch {
-                // 转换后仍不是合法 JSON（如值里带撇号）：按非法报错
+                // 转换后仍不是合法 JSON：落到下面按成因给 hint
+                converted = undefined;
+            }
+            if (isJsonObject(converted)) return converted;
+            if (converted !== undefined) {
+                throw new CliError({
+                    code: 'USAGE',
+                    message: `${flag} 必须是 JSON 对象（不能是数组或标量）`,
+                });
             }
         }
-        throw new CliError({
-            code: 'USAGE',
-            message: invalidMessage,
-            hint: looksLikeShellStrippedQuotes(raw)
-                ? shellStrippedQuotesHint(flag)
-                : example,
-            cause: error,
-        });
+        let hint = example;
+        if (raw.includes("'")) {
+            hint = singleQuotedJsonInvalidHint(flag);
+        } else if (looksLikeShellStrippedQuotes(raw)) {
+            hint = shellStrippedQuotesHint(flag);
+        }
+        throw new CliError({ code: 'USAGE', message: invalidMessage, hint, cause: error });
     }
     if (!isJsonObject(parsed)) {
         throw new CliError({

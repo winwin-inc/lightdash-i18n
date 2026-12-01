@@ -126,6 +126,42 @@ test('parseJsonObjectFlag：转换后仍非法（值里带撇号）或双单引�
     );
 });
 
+test('parseJsonObjectFlag：单引号写法本身非法 → hint 指路双引号/--file，而不是让用户再“改写成单引号”', () => {
+    for (const raw of ["{'name':'O'Neil'}", "{'a':1,}"]) {
+        assert.throws(
+            () => parseJsonObjectFlag(raw, '--filters-json', '--filters-json 不是合法 JSON', 'y'),
+            (error: unknown) => {
+                assert.ok(error instanceof CliError);
+                assert.equal(error.message, '--filters-json 不是合法 JSON');
+                assert.match(error.hint ?? '', /撇号/);
+                assert.match(error.hint ?? '', /双引号/);
+                assert.doesNotMatch(error.hint ?? '', /改写为单引号/);
+                return true;
+            },
+            raw,
+        );
+    }
+});
+
+test('parseJsonObjectFlag：含 \' 的单引号输入不做“幽灵转换”（it\'s 不会变成 it"s）', () => {
+    assert.throws(
+        () => parseJsonObjectFlag("{'a':'it\\'s'}", '--args', 'x', 'y'),
+        (error: unknown) => error instanceof CliError && error.code === 'USAGE',
+    );
+});
+
+test('parseJsonObjectFlag：单引号转换成功但不是对象（如 \'abc\'）→ 报“必须是 JSON 对象”而非“不是合法 JSON”', () => {
+    assert.throws(
+        () => parseJsonObjectFlag("'abc'", '--filters-json', '--filters-json 不是合法 JSON', 'y'),
+        (error: unknown) => {
+            assert.ok(error instanceof CliError);
+            assert.equal(error.code, 'USAGE');
+            assert.equal(error.message, '--filters-json 必须是 JSON 对象（不能是数组或标量）');
+            return true;
+        },
+    );
+});
+
 test('shellStrippedQuotesHint：指路单引号 JSON / --file / --%', () => {
     assert.throws(
         () => parseJsonObjectFlag('{a:1}', '--filters-json', 'x', 'y'),
