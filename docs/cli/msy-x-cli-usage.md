@@ -295,7 +295,7 @@ msy-x call run_semantic_metric_query --file query.json
 | 超时（退 6） | 慢查询：`--timeout 300000`；大结果用 `--out` 落盘 |
 | 结果刷屏 | `--limit` + `--out`；agent 场景优先 `--json` |
 | 表格列被截断 | 单列上限 40 字符；需要全量请用 `--json` 或 `--out` |
-| 结果恰好 N 行、怀疑不全 | 服务端截断：默认 `--limit` 500，且上限还受服务端行数/单元格上限约束（`--limit 5000` 不等于完整）。stderr 会有「结果已截断」告警（`--quiet` 关闭），`--out` / `--csv` 导出的也是截断数据；缩小筛选范围或分批查询 |
+| 结果恰好 N 行、怀疑不全 | 服务端截断：默认 `--limit` 500，且上限还受服务端行数/单元格上限约束（`--limit 5000` 不等于完整）。`query` / `charts run` 在 stderr 有「结果已截断」告警（`--quiet` 关闭），`--out` / `--csv` 导出的也是截断数据；`query flat` / `dashboards run` 没有 `truncated` 字段、不会告警，只能自己核对行数。缩小筛选范围或分批查询 |
 | Windows 下 `--filters-json` 报「不是合法 JSON」、`--metrics` 报「缺少参数值」 | PowerShell 5.1 直接调用、Node `spawn(.cmd, {shell:true})` 会剥掉双引号、丢掉空串参数（参数数组也一样）；`shell:true` 还会拆开带空格的参数、把 `&`/`%` 当 cmd 语法。改写单引号 JSON `{'a':1}`、空值写 `--metrics=`；PowerShell 用 `--%` 停止解析；程序调用直接 spawn node（见 §9）。`--filter` / `--sort` 可重复，每个条件各写一次 |
 
 ---
@@ -304,7 +304,7 @@ msy-x call run_semantic_metric_query --file query.json
 
 1. **非 TTY 默认 JSON**，可直接 `JSON.parse(stdout)`；
 2. 用**退出码**（0/2/3/4/5/6/7）加 stderr 的 `error.code` 做分支，不要匹配中文文案；
-3. 大结果用 `--out`，stdout 只留摘要，避免明细灌进上下文；看 stderr 是否有「结果已截断」，`--out` 不解除行数上限；
+3. 大结果用 `--out`，stdout 只留摘要，避免明细灌进上下文；`query` / `charts run` 看 stderr 是否有「结果已截断」，`--out` 不解除行数上限；
 4. **程序调用不要让参数再经过 cmd.exe 解析**：直接 `spawn(node, [<msy-x-cli>/dist/index.js, ...args])`，参数数组原样到达（空串、`&`、中文、空格路径都无损）。必须走 `.cmd` shim 时用 `spawn(cmd.exe, ['/c', shim, ...args])`，**不要** `{ shell: true }`（剥双引号、丢空串、拆空格参数、执行 `&`）。JSON 参数可用单引号写法 `{'a':1}`，空值写 `--metrics=`。
 
 CLI 连接器使用的就是这份二进制与同一套命令，平台只需五条：`install`、`versionCheck`、`auth login`、`auth status`、`auth logout`（外加 `help`）。

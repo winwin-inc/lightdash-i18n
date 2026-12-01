@@ -152,7 +152,7 @@ msy-x auth logout [--site inner]     # 清除本机凭证（幂等）
 - 多工具命令（目前仅 `info`）：stdout 输出**单个合并 JSON 对象**（键为工具名）；`--out` 把该对象一次写入文件，stdout 只回 `{"written":"<abs>","calls":3,"bytes":N}`。
 - `--out <path>`：完整结果写入文件（JSON/CSV），stdout 只回一条摘要 `{"written":"/abs/path","rows":100,"bytes":5321}`。大结果集建议落盘，避免灌满终端。
 - `--page-size` 上限 100：超过会被本地截断到 100，并在 stderr 告警（`--quiet` 关闭）。
-- 查询结果被服务端截断时 stderr 告警（`--quiet` 关闭）：默认 `--limit 500`，实际上限还受服务端行数与单元格上限约束，`--limit 5000` 不等于完整；`--out` / `--csv` 写出的同样是截断后的数据。
+- 查询结果被服务端截断时 stderr 告警（`--quiet` 关闭）：默认 `--limit 500`，实际上限还受服务端行数与单元格上限约束，`--limit 5000` 不等于完整；`--out` / `--csv` 写出的同样是截断后的数据。只有服务端返回 `truncated` 字段的工具会告警（`query`、`charts run`）；`query flat` / `dashboards run` 没有该字段，不告警。
 - JSON 错误统一为单行：`{"error":{"code":"AUTH_REQUIRED","message":"…","hint":"运行 msy-x auth login 重新登录"}}`。`code` 是稳定英文串（供程序分支），`message`/`hint` 为中文（供人读）。
 
 ## 退出码
