@@ -226,3 +226,20 @@ test('pickTruncation：structuredContent 优先；无 rowCount → null；无 tr
     assert.equal(pickTruncation(toolResult({ content: [{ type: 'text', text: 'plain text' }] })), null);
     assert.equal(pickTruncation(toolResult({ content: [] })), null);
 });
+
+test('pickTruncation：与 pickRows 同源——```json 围栏与 {data:{…}} 嵌套同样识别', () => {
+    const fenced = toolResult({
+        content: [{ type: 'text', text: '```json\n{"rows":[],"rowCount":500,"truncated":true}\n```' }],
+    });
+    assert.equal(pickRows(fenced).source, 'fenced-json');
+    assert.deepEqual(pickTruncation(fenced), { truncated: true, rowCount: 500 });
+
+    const nested = toolResult({
+        content: [{ type: 'text', text: '{"data":{"rowCount":3,"truncated":true}}' }],
+    });
+    assert.deepEqual(pickTruncation(nested), { truncated: true, rowCount: 3 });
+    assert.equal(
+        pickTruncation(toolResult({ content: [{ type: 'text', text: '{"data":{"rows":[]}}' }] })),
+        null,
+    );
+});
