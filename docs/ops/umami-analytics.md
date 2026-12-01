@@ -111,7 +111,7 @@ Node    node-fetch(data_list)         ├→ collect.banmahui.cn/api/gp?project&
 
 | 属性 | 取值 | 来源 | 谁带 |
 |---|---|---|---|
-| `user_email` | 邮箱 | 前端 `user.email`；后端 ALS `req.user` → LRU 查 `UserModel` | **全部**事件 |
+| `user_email` | 邮箱 | 前端 `user.email`；后端 **ALS `req.user` 优先**（`withUserProfile` 三级：ALS > LRU > 不写），无 ALS 的路径（PAT / scheduler）回落 LRU（TTL 60min，登录时预热） | **全部**事件 |
 | `org_id` | 组织 uuid | 同上 | **全部**事件 |
 | `client` | `web` / `lightdash-cli` / `lightdash-cli-ci` / `mcp` / `scheduler` / `api` / `headless` | 前端固定 `web`；后端 ALS（读 `Lightdash-Request-Method`）+ 路径 | **全部**事件 |
 | `user_name` / `org_name` | 显示名 / 组织中文名 | 同上 | 仅低频事件（高频组见 §7.1） |
@@ -224,8 +224,8 @@ Umami 没有 i18n 层，看板里只展示 `data_key` / `string_value` 原文。
 | 层级 | 是否埋 | 键 |
 |---|---|---|
 | 看板页面 | ✅ | `dashboard_id` + `dashboard_slug` + `dashboard_name` + `space_id/name` |
-| 图表独立页（`/saved/:uuid`、SQL 图表页） | ✅ | `chart_id` + `chart_slug` + `chart_name` + `chart_kind` |
-| 看板内单个 tile | ❌ | 用 `query_executed.chart_id` 覆盖（量是看板页的 10–50 倍） |
+| 图表独立页（`/saved/:uuid`、SQL 图表页） | ✅ | `chart_id` + `chart_slug` + `chart_name` + `chart_kind`。**实现入口**：`SavedChartService.get()` 默认**不** track，只有 `savedChartRouter` 收到 `X-Lightdash-Chart-Page: 1`（前端 `SavedExplorer` 经 `useSavedQuery({ isChartPage: true })` 发出）才打开。MCP / 无头截图 `/minimal/...` / 弹窗 / 数据应用复用同一方法但不发头 → 不计 |
+| 看板内单个 tile | ❌ | 用 `query_executed.chart_id` 覆盖（量是看板页的 10–50 倍）。tile 渲染也走 `GET /saved/:uuid` 但不发头。`dashboard.view` 同理：`DashboardService.getByIdOrSlug()` 默认 track，MCP 工具调用传 `{ trackView: false }` |
 
 `slug` 仅项目内唯一、`uuid` 全局唯一，两个都发：uuid 用于 join 主数据，slug 用于人眼对号与排障。
 
@@ -274,7 +274,10 @@ orgId（靠 ALS）；`pat_created` 的 userId 在 `properties` 里；`user.logge
    同一人一天算成两个实体（dapeng 踩过：匿名 `distinct_id` 先发 → Sessions 出现 2–3 条）。
    注意 `isAuthenticated=true` 但 `account` 不是注册用户时，`useUser` 的 query 会被禁用而永远
    loading → 用一次 1.5s 超时把它当作 settled，否则整段会话发不出 PV。
-2. 幂等：以 `location.key` 为键，同一 key 不重发。
+2. 幂等：以**语义页标识**为键（`toPageEvent` 的 `page|route|ids` 拼接），相同不重发。
+   **不能用 `location.key`**——React Router 对任何导航（含 replace 到相同 URL）都生成新 key，
+   而看板 / explore / 指标目录挂载时会 replace 同步 URL 参数，曾导致每个看板 PV 翻倍
+   （见 [`umami-analytics-audit.md`](./umami-analytics-audit.md) §1）。门控 `canSend` 必须先于幂等判断。
 3. 布尔属性转字符串 `'true'`/`'false'`。
 4. 挂载在 `App.tsx` 中 `TrackingProvider` 外层/同级（不依赖 Rudder 是否启用）。
 5. `umami/` 目录**不得 import** `TrackingProvider` / `rudder-sdk`（本机 jsdom 缺 `localStorage`，
