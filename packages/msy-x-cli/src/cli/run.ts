@@ -4,9 +4,10 @@ import { CliError } from './errors';
 import { writeMultiResult, writeResult } from './output';
 import { ensureFreshCredentials } from '../auth/refresh';
 import { readConfig } from '../config/store';
-import { setVerbose, verboseLog } from '../lib/logger';
+import { setVerbose, logWarn, verboseLog } from '../lib/logger';
 import { executeToolCall, summarizeArgs } from '../mcp/callTool';
 import { createMcpClient } from '../mcp/client';
+import { pickTruncation } from '../render/detect';
 import type { CommandContext, McpClient, ToolCall, ToolResult } from '../types';
 
 /**
@@ -38,6 +39,26 @@ export type RunToolCommandOptions = {
 
 const closeQuietly = (client: McpClient): Promise<void> =>
     client.close().catch(() => undefined);
+
+/**
+ * 查询类结果被服务端截断时 stderr 告警（--quiet 关闭，与 --page-size 截断告警同一约定）：
+ * 默认 limit 500、且 effectiveLimit 还受服务端行数/单元格上限约束，`--out` 只是把
+ * 截断后的行写盘、不解除上限——不提示的话很容易把截断结果当成完整结论。
+ */
+const warnIfTruncated = (
+    tool: string,
+    result: ToolResult,
+    ctx: CommandContext,
+): void => {
+    if (ctx.options.quiet) return;
+    const info = pickTruncation(result);
+    if (info === null || !info.truncated) return;
+    const count = info.rowCount === null ? '' : `（返回 ${info.rowCount} 行已达上限）`;
+    logWarn(
+        `${tool} 结果已截断${count}，不是完整结果；--out / --csv 导出的同样是截断后的数据。`
+        + '请缩小筛选范围、分批查询，或核对 --limit 与服务端上限',
+    );
+};
 
 export const runToolCommand = async (
     calls: ToolCall | ToolCall[],
@@ -134,6 +155,7 @@ export const runToolCommand = async (
                 runOptions?.transformResult !== undefined
                     ? runOptions.transformResult(result)
                     : result;
+            warnIfTruncated(call.tool, finalResult, ctx);
             const renderCtx: CommandContext = { ...ctx, credentials };
             if (multi) {
                 collected.push({ tool: call.tool, result: finalResult });

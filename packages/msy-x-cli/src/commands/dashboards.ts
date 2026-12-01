@@ -1,5 +1,5 @@
 import { CliError } from '../cli/errors';
-import type { CommandBuildInput, CommandSpec, ToolCall, ToolResult } from '../types';
+import type { CommandBuildInput, OptionValue, CommandSpec, ToolCall, ToolResult } from '../types';
 
 /**
  * `msy-x dashboards`（设计稿 §6.2，v2 真实入参）：
@@ -46,7 +46,7 @@ const requireQuery = (query: string | undefined): string => {
 };
 
 const parsePositiveInt = (
-    raw: string | boolean | undefined,
+    raw: OptionValue,
     flag: string,
 ): number | null => {
     if (raw === undefined || raw === false) return null;
@@ -60,18 +60,18 @@ const parsePositiveInt = (
     return value;
 };
 
-const parsePageSize = (raw: string | boolean | undefined): number | null => {
+const parsePageSize = (raw: OptionValue): number | null => {
     const value = parsePositiveInt(raw, '--page-size');
     return value === null ? null : Math.min(value, MAX_PAGE_SIZE);
 };
 
-const parseLimit = (raw: string | boolean | undefined): number | null => {
+const parseLimit = (raw: OptionValue): number | null => {
     const value = parsePositiveInt(raw, '--limit');
     return value;
 };
 
 const parseValueFormat = (
-    raw: string | boolean | undefined,
+    raw: OptionValue,
 ): 'raw' | 'formatted' | null => {
     if (raw === undefined || raw === false || raw === '') return null;
     if (raw !== 'raw' && raw !== 'formatted') {

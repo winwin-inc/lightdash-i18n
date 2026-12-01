@@ -1,5 +1,5 @@
 import { CliError } from '../cli/errors';
-import type { CommandBuildInput, CommandSpec, ToolCall } from '../types';
+import type { CommandBuildInput, OptionValue, CommandSpec, ToolCall } from '../types';
 
 /**
  * `msy-x search <query>`：关键词搜索。无 `--type` 走 `find_content` 混合搜索，
@@ -31,7 +31,7 @@ const requireQuery = (query: string | undefined): string => {
 };
 
 const parsePositiveInt = (
-    raw: string | boolean | undefined,
+    raw: OptionValue,
     flag: string,
 ): number | null => {
     if (raw === undefined || raw === false) {
@@ -48,7 +48,7 @@ const parsePositiveInt = (
 };
 
 /** pageSize 合法域 1..100：低于 1 报 USAGE，超过 100 本地截断到 100（不发请求前消化） */
-const parsePageSize = (raw: string | boolean | undefined): number | null => {
+const parsePageSize = (raw: OptionValue): number | null => {
     const value = parsePositiveInt(raw, '--page-size');
     if (value === null) {
         return null;
@@ -56,7 +56,7 @@ const parsePageSize = (raw: string | boolean | undefined): number | null => {
     return Math.min(value, MAX_PAGE_SIZE);
 };
 
-const searchToolOfType = (type: string | boolean | undefined): string => {
+const searchToolOfType = (type: OptionValue): string => {
     if (type === undefined || type === false || type === '') {
         return 'find_content';
     }

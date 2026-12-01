@@ -132,12 +132,19 @@ export type CommandOptionSpec = {
     flags: string;
     description: string;
     defaultValue?: string;
+    /**
+     * 可重复选项（`--filter a=1 --filter b=2`）：挂载层用 collector 让 commander 收集为
+     * string[]。不声明时 commander 对重复 flag **只保留最后一个值**（静默丢条件）。
+     */
+    repeatable?: boolean;
 };
 
-/** build 的入参：位置参数 + 选项 + 全局上下文，全部已归一化为字符串 */
+/** build 的入参：位置参数 + 选项 + 全局上下文；string[] 仅出现在 repeatable 选项上 */
+export type OptionValue = string | string[] | boolean | undefined;
+
 export type CommandBuildInput = {
     args: Record<string, string | undefined>;
-    options: Record<string, string | boolean | undefined>;
+    options: Record<string, OptionValue>;
     projectUuid: string | null;
 };
 

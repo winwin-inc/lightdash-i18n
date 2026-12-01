@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pickRows, pickText } from './detect';
+import { pickRows, pickText, pickTruncation } from './detect';
 import type { ToolResult } from '../types';
 
 const fixture = (name: string): string =>
@@ -202,4 +202,44 @@ test('pickText 拼接多个 text 块并跳过非 text 块', () => {
         ],
     });
     assert.equal(pickText(result), '{"a":1}');
+});
+
+/* 截断标记：服务端 jsonToolResult 把 payload 放在 content text（非 structuredContent），两处都要认 */
+
+test('pickTruncation：content text JSON 里的 truncated/rowCount', () => {
+    const result = toolResult({
+        content: [{ type: 'text', text: '{"rows":[],"rowCount":500,"truncated":true}' }],
+    });
+    assert.deepEqual(pickTruncation(result), { truncated: true, rowCount: 500 });
+});
+
+test('pickTruncation：structuredContent 优先；无 rowCount → null；无 truncated 字段 → null', () => {
+    assert.deepEqual(
+        pickTruncation({
+            structuredContent: { rows: [], truncated: false },
+            content: [{ type: 'text', text: '{"truncated":true}' }],
+            isError: false,
+        }),
+        { truncated: false, rowCount: null },
+    );
+    assert.equal(pickTruncation(toolResult({ content: [{ type: 'text', text: '{"rows":[]}' }] })), null);
+    assert.equal(pickTruncation(toolResult({ content: [{ type: 'text', text: 'plain text' }] })), null);
+    assert.equal(pickTruncation(toolResult({ content: [] })), null);
+});
+
+test('pickTruncation：与 pickRows 同源——```json 围栏与 {data:{…}} 嵌套同样识别', () => {
+    const fenced = toolResult({
+        content: [{ type: 'text', text: '```json\n{"rows":[],"rowCount":500,"truncated":true}\n```' }],
+    });
+    assert.equal(pickRows(fenced).source, 'fenced-json');
+    assert.deepEqual(pickTruncation(fenced), { truncated: true, rowCount: 500 });
+
+    const nested = toolResult({
+        content: [{ type: 'text', text: '{"data":{"rowCount":3,"truncated":true}}' }],
+    });
+    assert.deepEqual(pickTruncation(nested), { truncated: true, rowCount: 3 });
+    assert.equal(
+        pickTruncation(toolResult({ content: [{ type: 'text', text: '{"data":{"rows":[]}}' }] })),
+        null,
+    );
 });

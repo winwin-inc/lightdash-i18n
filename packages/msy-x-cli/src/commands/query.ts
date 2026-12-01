@@ -1,4 +1,5 @@
 import { CliError } from '../cli/errors';
+import { parseJsonObjectFlag } from '../cli/flags';
 import type {
     CommandBuildInput,
     CommandSpec,
@@ -54,7 +55,7 @@ const parseFieldList = (value: unknown, flag: string): string[] => {
     return items;
 };
 
-/** 可重复 option（commander 收集为 string[]）归一化 */
+/** 可重复 option（挂载层按 CommandOptionSpec.repeatable 收集为 string[]）归一化 */
 const readRepeatable = (value: unknown): string[] => {
     if (value === undefined || value === false) return [];
     if (typeof value === 'string') return value === '' ? [] : [value];
@@ -100,24 +101,12 @@ const parseFiltersJsonObject = (
 ): Record<string, unknown> | null => {
     const raw = readStringOption(value);
     if (raw === null) return null;
-    let parsed: unknown;
-    try {
-        parsed = JSON.parse(raw);
-    } catch (error) {
-        throw new CliError({
-            code: 'USAGE',
-            message: `${flag} 不是合法 JSON`,
-            hint: '传入完整 filters 对象，例如 \'{"dimensions":[{"fieldId":"period","operator":"equals","values":["2026Q2"]}],"metrics":[]}\'',
-            cause: error,
-        });
-    }
-    if (!isRecord(parsed)) {
-        throw new CliError({
-            code: 'USAGE',
-            message: `${flag} 必须是 JSON 对象`,
-        });
-    }
-    return parsed;
+    return parseJsonObjectFlag(
+        raw,
+        flag,
+        `${flag} 不是合法 JSON`,
+        '传入完整 filters 对象，例如 \'{"dimensions":[{"fieldId":"period","operator":"equals","values":["2026Q2"]}],"metrics":[]}\'',
+    );
 };
 const parseLimit = (value: unknown): number | null => {
     const raw = readStringOption(value);
@@ -525,6 +514,7 @@ export const queryCommands: CommandSpec[] = [
             {
                 flags: '--filter <fieldId=value>',
                 description: '维度等值过滤，可重复，多值逗号分隔（operator=equals）',
+                repeatable: true,
             },
             {
                 flags: '--filters-json <json>',
@@ -596,6 +586,7 @@ export const queryCommands: CommandSpec[] = [
             {
                 flags: '--sort <fieldId:asc|desc>',
                 description: '排序，可重复，缺省 asc',
+                repeatable: true,
             },
             {
                 flags: '--filters-json <json>',

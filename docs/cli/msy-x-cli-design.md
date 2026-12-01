@@ -313,6 +313,9 @@ CLI                                 服务端
 
 - 维度/指标逗号分隔、可重复：`--dimensions cls_4,mon --metrics total_amount`。
 - 语义查询过滤：`--filter fieldId=value`（可重复、多值 `a,b`）→ `filters.dimensions: [{ fieldId, operator: 'equals', values: [...] }]`；复杂条件用 `--filters-json`。
+- 可重复选项（`query --filter`、`query flat --sort`）由挂载层收集为 `string[]`，每个条件各写一次 flag；非可重复选项重复写只保留最后一个。
+- 必填值选项漏写值（如 `--metrics --filter x=y`、`--project --json`）时，挂载层识别「值是任一已注册 flag（所有命令 + 全局 + help/version 的并集）」直接报 `USAGE`（退 2），不会把下一个选项当成值继续查数；全局 `<value>` 选项同样装配。空值写 `--opt=`（`--file -` 等以 `-` 开头但不是已知 flag 的值不受影响）。
+- JSON flag（`--filters-json`、`call --args`）除标准双引号 JSON 外，接受单引号写法 `{'a':1}`（cmd.exe / Node `spawn(.cmd, {shell:true})` / PowerShell 5.1 都不会剥单引号，但会剥双引号）；单引号写法没有转义，值里含撇号或 `\'` 的输入不转换、按非法报错。标准解析失败时按成因给 hint：双引号被 shell 剥掉（有对象结构却无任何引号）→ 指路单引号写法 / `--file` / `--%`；单引号写法本身非法 → 指路双引号 / `--file`。不做有损猜测。
 - `query flat` 的每条过滤规则必须带 `fieldType` + `fieldFilterType`（服务端 schema 要求），CLI 无法从 `fieldId=value` 推出，因此该命令**不支持** `--filter`，只能 `--filters-json`。
 - `query --file` 是唯一做本地翻译的入口：`metricQuery.{exploreName,dimensions,metrics,limit}` 直接映射；`metricQuery.filters.dimensions.and[].target.fieldId/operator/values` 映射为扁平 `filters.dimensions[]`；`sorts` / `tableCalculations` / `customDimensions` 等对端不支持的字段会被丢弃并在 stderr 告警。
 - `--page-size` 上限 100，超出本地截断并在 stderr 告警（`--quiet` 关闭）。
@@ -458,7 +461,7 @@ CLI                                 服务端
 ### 11.2 超时与体量
 
 - 单次工具调用默认 60s，`--timeout` 上限 600s；超时退 `6` 并提示「查询可能仍在服务端执行」。
-- 默认 `--limit 500`，实际上限以服务端配置为准（CLI 不自行截断数据）。
+- 默认 `--limit 500`，实际上限以服务端配置为准（CLI 不自行截断数据）；服务端返回 `truncated: true` 时 stderr 告警（`--quiet` 关闭），`--out` / `--csv` 导出的同样是截断后的数据。只有带 `truncated` 字段的工具会告警（`query` → run_semantic_metric_query、`charts run` → run_saved_chart）；`query flat` / `dashboards run` 的返回没有该字段。
 - 大结果建议 `--out`：明细落盘、stdout 只回摘要，避免灌满终端或模型上下文。
 
 ### 11.3 安全

@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { CliError } from '../cli/errors';
+import { parseJsonObjectFlag } from '../cli/flags';
 import { readStdinIfPiped } from '../lib/stdin';
 import { runToolCommand } from '../cli/run';
 import type { CommandContext, CommandSpec, ToolCall } from '../types';
@@ -54,9 +55,6 @@ export type RunCallInput = {
     ctx: CommandContext;
 };
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
-
 /** 读取 --file 指定的 JSON 文本；'-' 仅非 TTY */
 const readArgsFile = async (file: string): Promise<string> => {
     if (file.trim() === '-') {
@@ -88,29 +86,13 @@ const readArgsFile = async (file: string): Promise<string> => {
     }
 };
 
-const parseArgsJson = (
-    text: string,
-    flag: string,
-): Record<string, unknown> => {
-    let parsed: unknown;
-    try {
-        parsed = JSON.parse(text);
-    } catch (error) {
-        throw new CliError({
-            code: 'USAGE',
-            message: `${flag} 内容不是合法 JSON`,
-            hint: "工具入参必须是 JSON 对象，例 '{\"table\":\"orders\"}'",
-            cause: error,
-        });
-    }
-    if (!isRecord(parsed)) {
-        throw new CliError({
-            code: 'USAGE',
-            message: `${flag} 内容必须是 JSON 对象（不能是数组或标量）`,
-        });
-    }
-    return parsed;
-};
+const parseArgsJson = (text: string, flag: string): Record<string, unknown> =>
+    parseJsonObjectFlag(
+        text,
+        flag,
+        `${flag} 内容不是合法 JSON`,
+        "工具入参必须是 JSON 对象，例 '{\"table\":\"orders\"}'",
+    );
 
 export const runCallCommand = async ({
     tool,

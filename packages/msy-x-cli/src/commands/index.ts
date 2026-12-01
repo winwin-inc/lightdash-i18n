@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { Option } from 'commander';
 import type { Command } from 'commander';
 import { CliError } from '../cli/errors';
 import { readNoBrowser } from '../cli/flags';
@@ -16,7 +17,9 @@ import type {
     CliConfig,
     CommandBuildInput,
     CommandContext,
+    CommandOptionSpec,
     CommandSpec,
+    OptionValue,
     SiteProfile,
 } from '../types';
 import { runAuthCommand, authCommands } from './auth';
@@ -92,6 +95,55 @@ const longFlagOf = (flags: string): string | null => {
         .split(/[ ,]+/)
         .find((token) => token.startsWith('--'));
     return long === undefined ? null : long;
+};
+
+/** '-e, --explore <name>' → ['-e', '--explore']；'--json' → ['--json'] */
+const flagTokensOf = (flags: string): string[] =>
+    flags.split(/[ ,]+/).filter((token) => token.startsWith('-'));
+
+/** 挂载层 parseArg 的运行时形态：非 repeatable 回原值，repeatable 累加为数组 */
+export type OptionParser = (
+    value: string,
+    previous: OptionValue,
+) => string | string[];
+
+/**
+ * 必填值 / 可重复选项的 commander parseArg（挂载层统一装配，各命令文件不重复写）：
+ *
+ * - **缺值保护**：`--metrics --filter x=y` 这类漏写值时，commander 默认把下一个选项
+ *   当成值（本例 metrics 变成 ["--filter"]，后面的 x=y 还会被静默吞掉），带着变形
+ *   参数继续查数。这里识别“值是本命令已注册的另一个 flag”直接报 USAGE；
+ *   只认已知 flag，不按 `-` 前缀一刀切，避免误伤 `--file -`、`--search "-x"` 等合法值。
+ * - **重复收集**：commander 默认对重复 flag 只留最后一个值，声明 repeatable 的选项
+ *   在此收集为 string[]，由各 build 用 readRepeatable 归一化。
+ *
+ * 抛 CliError（非 InvalidArgumentError）：commander 原样上抛，main 转 USAGE / exit 2。
+ */
+export const makeOptionParser = (
+    option: CommandOptionSpec,
+    knownFlagTokens: Set<string>,
+): OptionParser | null => {
+    if (option.repeatable === true && option.defaultValue !== undefined) {
+        // collector 首值时 previous 是字符串默认值，会被丢弃且形状不一致（类型层未互斥，这里兼底）
+        throw new Error(
+            `CommandOptionSpec 不支持 repeatable 与 defaultValue 同时设置：${option.flags}`,
+        );
+    }
+    const requiresValue = option.flags.includes('<');
+    if (!requiresValue && option.repeatable !== true) return null;
+    const long = longFlagOf(option.flags) ?? option.flags;
+    return (value, previous) => {
+        const bare = value.split('=')[0];
+        if (knownFlagTokens.has(value) || knownFlagTokens.has(bare)) {
+            throw new CliError({
+                code: 'USAGE',
+                message: `${long} 缺少参数值：把下一个选项 "${value}" 当成了值`,
+                hint: `请在 ${long} 后面紧跟它的值（空值写 ${long}=，部分 shell 会丢掉空字符串参数）；如果本来就想省略这个选项，直接去掉 ${long}`,
+            });
+        }
+        if (option.repeatable !== true) return value;
+        return [...(Array.isArray(previous) ? previous : []), value];
+    };
 };
 
 const str = (value: unknown): string | null => {
@@ -271,6 +323,8 @@ const runQueryFile = async (
     const conflicting = QUERY_FLAG_KEYS.filter((key) => {
         const value = opts[key];
         if (value === undefined || value === false) return false;
+        // repeatable 选项未传时为 undefined；空数组同样视为未设置
+        if (Array.isArray(value)) return value.length > 0;
         if (typeof value === 'string') return value.trim() !== '';
         return true;
     });
@@ -413,8 +467,8 @@ const dispatch = async (
 
     const input: CommandBuildInput = {
         args: positional,
-        // 运行时含 commander 收集的数组（可重复 flag 如 --filter），由各 build 自行归一化
-        options: opts as Record<string, string | boolean | undefined>,
+        // 运行时含 commander 收集的数组（repeatable flag 如 --filter），由各 build 自行归一化
+        options: opts as CommandBuildInput['options'],
         projectUuid: ctx.options.projectUuid,
     };
     const calls = spec.build(input);
@@ -499,6 +553,37 @@ const ALL_SPECS: CommandSpec[] = [
 /** 供映射完整性断言：全部已挂载的 CommandSpec */
 export const registeredSpecs = (): CommandSpec[] => [...ALL_SPECS];
 
+/**
+ * 缺值保护要认得的 flag 全集：所有命令的自身选项 + 全局选项 + help/version。
+ * 必须是并集而不是“本命令”：`query -e x --metrics --sort a:asc` 里的 --sort 属于
+ * 兄弟命令 query flat，只认本命令的话 --sort 仍会被当成 metrics 的值、a:asc 被静默丢掉。
+ * 代价仅是“值恰好等于某个 flag 字面量”会误报，比带着变形参数查数轻得多。
+ */
+const ALL_FLAG_TOKENS: Set<string> = new Set<string>([
+    '-h',
+    '--help',
+    '-v',
+    '--version',
+    ...ALL_SPECS.flatMap((spec) => spec.options).flatMap((option) => flagTokensOf(option.flags)),
+    ...GLOBAL_FLAG_SPECS.flatMap((global) => flagTokensOf(global.flags)),
+]);
+
+/** 把选项 spec 挂到 commander 命令上：需要 parseArg 的走 addOption，其余走 option() */
+const attachOption = (command: Command, option: CommandOptionSpec): void => {
+    const parseArg = makeOptionParser(option, ALL_FLAG_TOKENS);
+    if (parseArg !== null) {
+        const commanderOption = new Option(option.flags, option.description);
+        if (option.defaultValue !== undefined) {
+            commanderOption.default(option.defaultValue);
+        }
+        command.addOption(commanderOption.argParser(parseArg));
+    } else if (option.defaultValue !== undefined) {
+        command.option(option.flags, option.description, option.defaultValue);
+    } else {
+        command.option(option.flags, option.description);
+    }
+};
+
 export const registerCommands = (program: Command): void => {
     const root: MountNode = {
         command: program,
@@ -553,13 +638,10 @@ export const registerCommands = (program: Command): void => {
                 command.argument(token, token.replace(/[<[\]>]/g, ''));
             }
             for (const option of spec.options) {
-                if (option.defaultValue !== undefined) {
-                    command.option(option.flags, option.description, option.defaultValue);
-                } else {
-                    command.option(option.flags, option.description);
-                }
+                attachOption(command, option);
             }
-            // 全局选项挂到每个叶子命令（与命令自身选项重名时以命令为准，如 auth login --timeout）
+            // 全局选项挂到每个叶子命令（与命令自身选项重名时以命令为准，如 auth login --timeout）；
+            // 全局 <value> 选项同样装配缺值保护：`--project --json` 不能把 --json 当 projectUuid 发出去
             const ownLongFlags = new Set(
                 spec.options
                     .map((option) => longFlagOf(option.flags))
@@ -568,7 +650,7 @@ export const registerCommands = (program: Command): void => {
             for (const global of GLOBAL_FLAG_SPECS) {
                 const long = longFlagOf(global.flags);
                 if (long === null || !ownLongFlags.has(long)) {
-                    command.option(global.flags, global.description);
+                    attachOption(command, global);
                 }
             }
             command.addHelpText('after', `\n示例:\n  ${spec.example}`);
@@ -590,6 +672,6 @@ export const registerCommands = (program: Command): void => {
     // 根 program 也挂全局选项：允许 `msy-x --dry-run query …` 把全局选项放在子命令前；
     // 值解析时与叶子命令选项合并（ancestorOptsOf）
     for (const global of GLOBAL_FLAG_SPECS) {
-        program.option(global.flags, global.description);
+        attachOption(program, global);
     }
 };

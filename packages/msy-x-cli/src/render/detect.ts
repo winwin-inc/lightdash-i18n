@@ -74,8 +74,23 @@ export const joinText = (result: ToolResult): string =>
         .map((block) => block.text ?? '')
         .join('');
 
+/** JSON.parse 失败返回 undefined（JSON.parse 本身不会产出 undefined，可作哨兵） */
+const tryJsonParse = (text: string): unknown => {
+    try {
+        return JSON.parse(text) as unknown;
+    } catch {
+        return undefined;
+    }
+};
+
 /** xml / 无行场景下供上层原样展示的原始文本（§7.4 第 5 级） */
 export const pickText = (result: ToolResult): string => joinText(result);
+
+export type TruncationInfo = {
+    truncated: boolean;
+    /** 服务端随 truncated 一起返回的 rowCount；缺失为 null */
+    rowCount: number | null;
+};
 
 const fromStructured = (
     structuredContent: unknown,
@@ -110,15 +125,6 @@ const toRowsResult = (
         columns: rows.length > 0 ? collectColumns(rows) : null,
         rows,
     };
-};
-
-/** JSON.parse 失败返回 undefined（JSON.parse 本身不会产出 undefined，可作哨兵） */
-const tryJsonParse = (text: string): unknown => {
-    try {
-        return JSON.parse(text) as unknown;
-    } catch {
-        return undefined;
-    }
 };
 
 /**
@@ -164,6 +170,35 @@ const stripFence = (trimmed: string): string | null => {
 const firstLineOf = (text: string): string => {
     const newline = text.indexOf('\n');
     return newline === -1 ? text : text.slice(0, newline);
+};
+
+/**
+ * 查询类结果（run_semantic_metric_query / run_metric_query / charts run）的截断标记：
+ * 服务端 `truncated = rows.length >= effectiveLimit`，effectiveLimit 受 --limit、
+ * 服务端 maxQueryLimit 与 csvCellsLimit 共同约束，所以 `--limit 5000` 不等于完整。
+ * 与 pickRows 同源探测：structuredContent 优先，否则 content text 的 JSON。
+ * payload 没有 truncated 字段 → null（非查询类结果）。
+ */
+export const pickTruncation = (result: ToolResult): TruncationInfo | null => {
+    const fromPayload = (payload: unknown): TruncationInfo | null => {
+        if (!isRecord(payload)) return null;
+        if (payload.truncated === true || payload.truncated === false) {
+            return {
+                truncated: payload.truncated === true,
+                rowCount: typeof payload.rowCount === 'number' ? payload.rowCount : null,
+            };
+        }
+        // 与 pickRows 的 {data:{rows}} 形状对称
+        return isRecord(payload.data) ? fromPayload(payload.data) : null;
+    };
+    const fromStructuredContent = fromPayload(result.structuredContent);
+    if (fromStructuredContent !== null) return fromStructuredContent;
+
+    // 与 pickRows 同源探测：裸 JSON，或 ```json 围栏包裹的 JSON（二者互斥，无需都试）
+    const trimmed = pickText(result).trim();
+    const text =
+        trimmed.startsWith('{') || trimmed.startsWith('[') ? trimmed : stripFence(trimmed);
+    return text === null ? null : fromPayload(tryJsonParse(text));
 };
 
 /**
