@@ -276,6 +276,7 @@ export const MetricsCatalogPanel: FC<MetricsCatalogPanelProps> = ({
     ]);
 
     useEffect(() => {
+        const currentSearch = new URLSearchParams(window.location.search);
         const queryParams = new URLSearchParams(window.location.search);
 
         if (categories.length > 0) {
@@ -302,7 +303,17 @@ export const MetricsCatalogPanel: FC<MetricsCatalogPanelProps> = ({
             );
         }
 
-        void navigate({ search: queryParams.toString() }, { replace: true });
+        // Only navigate if search params actually changed: an unconditional
+        // replace bumps location.key on every categories/search/sorting change
+        // and re-runs every location-keyed consumer. Both sides go through
+        // URLSearchParams so encoding differences don't produce a false
+        // "changed".
+        const nextSearch = queryParams.toString();
+        if (nextSearch === currentSearch.toString()) {
+            return;
+        }
+
+        void navigate({ search: nextSearch }, { replace: true });
     }, [categories, search, tableSorting, navigate]);
 
     useEffect(

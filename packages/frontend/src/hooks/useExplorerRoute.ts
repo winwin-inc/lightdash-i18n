@@ -11,7 +11,7 @@ import {
     type Metric,
     type MetricQuery,
 } from '@lightdash/common';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     useLocation,
@@ -189,11 +189,23 @@ export const useExplorerRoute = () => {
     const tableName = useExplorerSelector(selectTableName);
     const fromDashboardFromRedux = useExplorerSelector(selectFromDashboard);
     const [searchParams] = useSearchParams();
+    // 当前 location 只在 effect 内经 ref 读取，**不能**进下方 effect 的 deps：
+    // 该 effect 从零重建 URL（只保留 focus/search），若任何外部 search 写入
+    // （如 merge query 的 ?merge=）都能触发重跑，就会把外部参数抹掉。
+    const location = useLocation();
+    const locationRef = useRef(location);
+    locationRef.current = location;
     const fromDashboard =
         fromDashboardFromRedux ?? searchParams.get('fromDashboard');
     // Primitive deps so chart-version URL sync does not loop on searchParams identity
     const focusParam = searchParams.get('focus');
     const tablesSearchParam = searchParams.get('search');
+    // Last URL this effect navigated to. Only *consecutive* navigations to the
+    // identical URL are suppressed: the first navigation to a distinct target is
+    // always issued, because right after mount / a table switch this effect runs
+    // on stale redux state (before ExplorerProvider resets it) and the follow-up
+    // navigation to the real target has to supersede that stale one.
+    const lastNavigatedUrlRef = useRef<string | null>(null);
 
     // Update url params based on pristine state
     // Only sync URL when we're actually on a table page (pathParams.tableId exists)
@@ -216,10 +228,30 @@ export const useExplorerRoute = () => {
             if (tablesSearchParam) {
                 nextParams.set('search', tablesSearchParam);
             }
+            // Navigate only when the URL is not already the target, or when the
+            // target differs from the previous navigation (see lastNavigatedUrlRef).
+            // An unconditional replace bumps location.key and re-runs every
+            // location-keyed consumer on each metricQuery/tableName change. Both
+            // sides go through URLSearchParams so a leading '?' / encoding
+            // differences don't produce a false "changed".
+            const nextSearch = nextParams.toString();
+            const targetUrl = `${nextUrl.pathname}?${nextSearch}`;
+            const { pathname: currentPathname, search: currentSearch } =
+                locationRef.current;
+            const currentUrl = `${currentPathname}?${new URLSearchParams(
+                currentSearch,
+            ).toString()}`;
+            if (
+                targetUrl === currentUrl &&
+                lastNavigatedUrlRef.current === targetUrl
+            ) {
+                return;
+            }
+            lastNavigatedUrlRef.current = targetUrl;
             void navigate(
                 {
                     pathname: nextUrl.pathname,
-                    search: nextParams.toString(),
+                    search: nextSearch,
                 },
                 { replace: true },
             );

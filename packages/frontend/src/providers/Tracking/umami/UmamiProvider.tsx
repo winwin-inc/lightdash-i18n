@@ -5,7 +5,7 @@
  *   零网络，直接渲染 children
  * - 一次导航只发 1 个请求：data_list 装 page_view + $AppViewScreen 两条
  * - 首屏等 user resolve 后再发，避免匿名 distinct_id 产生双份 UV
- * - 幂等：location.key 相同不重发
+ * - 幂等：语义页标识相同不重发（replace/仅 search 变化/tab 切换不重发）
  * - profile_set：用户就绪首帧 + 身份指纹变化时各发一次（单独 data= 一包）
  * - 不 import TrackingProvider / rudder-sdk；所有网络失败静默
  */
@@ -20,7 +20,7 @@ import {
 } from 'react';
 import { useLocation } from 'react-router';
 import useApp from '../../App/useApp';
-import { toPageEvent } from './pageKey';
+import { toPageEvent, type UmamiPageEvent } from './pageKey';
 import { getPageTitle } from './pageTitle';
 import { buildProfilePacket, fingerprint } from './profile';
 import { getInstallId, getSessionId } from './session';
@@ -55,12 +55,29 @@ const compact = (
 const displayName = (user: { firstName: string; lastName: string }): string =>
     `${user.firstName} ${user.lastName}`.trim();
 
+/**
+ * 语义页标识：page_view 的 properties 只由 pathname 经 toPageEvent 派生，
+ * 折叠后各项全同即视为同一页。不能拿 location.key 做幂等键——React Router 对任何
+ * navigation（含 replace 到完全相同 URL）都生成新 key，会把同一语义页整包重发。
+ */
+const toPageId = (pageEvent: UmamiPageEvent): string =>
+    [
+        pageEvent.page,
+        pageEvent.route,
+        pageEvent.project_id,
+        pageEvent.dashboard_id,
+        pageEvent.chart_id,
+        pageEvent.space_id,
+        pageEvent.settings_section,
+        pageEvent.is_embed,
+    ].join('|');
+
 const UmamiProviderMain: FC<PropsWithChildren> = ({ children }) => {
     const { health, user } = useApp();
     const location = useLocation();
 
     const [config, setConfig] = useState<UmamiSendConfig | null>(null);
-    const lastLocationKeyRef = useRef<string | null>(null);
+    const lastPageIdRef = useRef<string | null>(null);
     const lastFingerprintRef = useRef<string | null>(null);
 
     const appVersion = hasText(health.data?.version)
@@ -108,12 +125,15 @@ const UmamiProviderMain: FC<PropsWithChildren> = ({ children }) => {
 
     // 一次导航一条请求：page_view + $AppViewScreen 双发（data_list 2 条）
     useEffect(() => {
+        // 顺序铁律：门控（config / canSend）必须先于幂等判断——
+        // 否则会把"未 resolve 那次"标记成已发，user settle 后永久漏发
         if (config === null || !canSend) return;
-        // 幂等：同一 location.key 不重发
-        if (lastLocationKeyRef.current === location.key) return;
-        lastLocationKeyRef.current = location.key;
-
         const pageEvent = toPageEvent(location.pathname);
+        // 幂等：语义页标识相同不重发（replace 到同 URL / 仅 search 变化 / 同看板切 tab）
+        const pageId = toPageId(pageEvent);
+        if (lastPageIdRef.current === pageId) return;
+        lastPageIdRef.current = pageId;
+
         const installId = getInstallId();
         const sessionId = getSessionId();
         const userData = user.data;
@@ -186,7 +206,6 @@ const UmamiProviderMain: FC<PropsWithChildren> = ({ children }) => {
         canSend,
         config,
         env,
-        location.key,
         location.pathname,
         user.data,
     ]);

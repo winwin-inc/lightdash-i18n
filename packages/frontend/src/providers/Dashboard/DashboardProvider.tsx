@@ -2703,10 +2703,21 @@ const DashboardProvider: React.FC<
             newParams.set('dateZoom', dateZoomGranularity.toLowerCase());
         }
 
+        // Only navigate if search params actually changed (same comparison as
+        // the filters sync below). Unconditional replace bumps location.key on
+        // every mount and re-triggers every location-keyed effect downstream.
+        // Both sides go through URLSearchParams so a leading '?' / encoding
+        // differences don't produce a false "changed".
+        const newSearch = newParams.toString();
+        const currentSearch = new URLSearchParams(search).toString();
+        if (newSearch === currentSearch) {
+            return;
+        }
+
         void navigate(
             {
                 pathname,
-                search: newParams.toString(),
+                search: newSearch,
             },
             { replace: true },
         );
