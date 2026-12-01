@@ -21,7 +21,7 @@ import type {
     ToolCall,
     ToolResult,
 } from '../types';
-import { registeredSpecs, registerCommands } from './index';
+import { makeOptionParser, registeredSpecs, registerCommands } from './index';
 import { buildQueryFileCalls, queryCommands, translateMetricQuery } from './query';
 import { dashboardsCommands, filterDashboardExploreRows } from './dashboards';
 import { chartsCommands } from './charts';
@@ -1099,6 +1099,14 @@ test('挂载端到端：必填值选项缺值 → USAGE 且不产出 dry-run 请
         ['query', '--metrics', '-e', 'example'],
         ['query', '-e', 'example', '--limit', '--json'],
         ['query', '-e', 'example', '--metrics', '--filter=cls_4=即饮茶'],
+        // 全局 <value> 选项（根 program 与叶子两处）同样装配：修复前 --project --json
+        // 会把 "--json" 当 projectUuid 发出去，exit 0
+        ['--project', '--json', 'query', '-e', 'example'],
+        ['--site', '--json', 'query', '-e', 'example'],
+        ['query', '-e', 'example', '--out', '--json'],
+        // 兄弟命令的 flag 也要认得：--sort 属于 query flat，修复前被当成 metrics 的值、
+        // a:asc 被静默丢掉
+        ['query', '-e', 'example', '--metrics', '--sort', 'a:asc'],
     ]) {
         const { stdout, error } = await runProgramOutcome([...argv, '--dry-run']);
         assert.ok(error instanceof CliError, `${argv.join(' ')} 应抛 CliError`);
@@ -1106,6 +1114,36 @@ test('挂载端到端：必填值选项缺值 → USAGE 且不产出 dry-run 请
         assert.equal(error.exitCode, 2);
         assert.match(error.message, /缺少参数值/);
         assert.doesNotMatch(stdout, /\{"tool":/, '缺值时不得产出请求');
+    }
+});
+
+test('挂载端到端：全局选项缺值的报错点名该选项（--project --json → --project 缺少参数值）', async () => {
+    const { error } = await runProgramOutcome([
+        '--site', 'x', '--project', '--json', '--dry-run', 'query', '-e', 'example',
+    ]);
+    assert.ok(error instanceof CliError);
+    assert.match(error.message, /--project 缺少参数值/);
+    assert.match(error.message, /"--json"/);
+    assert.match(error.hint ?? '', /--project=/);
+});
+
+test('挂载层：repeatable 与 defaultValue 同时声明在注册时直接抛错（collector 会丢字符串默认值）', () => {
+    assert.throws(
+        () =>
+            makeOptionParser(
+                { flags: '--x <v>', description: '', repeatable: true, defaultValue: 'D' },
+                new Set(),
+            ),
+        /repeatable 与 defaultValue/,
+    );
+    // 已注册的 spec 没有这种组合（否则 registerCommands 时就会炸）
+    for (const spec of registeredSpecs()) {
+        for (const option of spec.options) {
+            assert.ok(
+                !(option.repeatable === true && option.defaultValue !== undefined),
+                `${spec.name} ${option.flags} repeatable 与 defaultValue 同时设置`,
+            );
+        }
     }
 });
 
