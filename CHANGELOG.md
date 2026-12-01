@@ -7,6 +7,27 @@
 > -   自 **v2.0** 起产品主版本独立编号
 
 
+## v2.8.5 (2026-12-01)
+
+> 本版主题：**埋点数据质量修复**（v2.8.4-test.1 预发验证通过）。审计与根因见 `docs/ops/umami-analytics-audit.md`。
+
+-   **埋点：`page_view` 按语义页去重**
+    -   幂等键从 `location.key` 改为 `toPageEvent` 的语义页标识；React Router 对 replace 到相同 URL 也生成新 key，
+        看板挂载时的 dateZoom 同步 effect 曾导致同一页整包重发（多 tab 看板 3~4 条 PV）
+    -   看板 dateZoom / explore / 指标目录三处无条件 `navigate(replace)` 加"参数有变才导航"；
+        explore 的 location 走 ref 不进 deps，避免抹掉 merge query 的 `?merge=`
+-   **埋点：`chart_view` 仅图表独立页触发**
+    -   `SavedChartService.get()` 默认不 track；只有 `GET /saved/:uuid` 带 `X-Lightdash-Chart-Page: 1`
+        且 `client=web` 时才记。看板 tile / 弹窗 / MCP / 无头截图复用同一方法但不发头 → 不计
+        （此前打开一个看板 = N 条 `chart_view`）
+    -   `dashboard.view` 同理：`getByIdOrSlug()` 默认 track，MCP 工具 / 预检 / 数据应用生成 /
+        定时推送 / 创建回读传 `{ trackView: false }`（此前 MCP 遍历看板曾每秒刷 `dashboard_view`）
+-   **埋点：后端事件接上 ALS 画像**
+    -   `track()` 透传 ALS 已有的 `userEmail/userName/orgName`，`withUserProfile` 优先级 ALS > LRU；
+        此前每用户每 10 分钟首条事件必缺属性，`user_logged_in` 100% 缺 email
+    -   登录时预热 LRU；TTL 10min → 60min，上限 1000 → 5000
+-   **注意**：`saved_chart.view` / `dashboard.view` 也进 Rudder，本版后下游报表量会下降（口径修正，非故障）
+
 ## v2.8.4 (2026-11-30)
 
 > 本版主题：**产品埋点接入自建 Umami 正式上线**（v2.8.2-test.1 预发验证通过后合并）。
