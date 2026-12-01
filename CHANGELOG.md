@@ -7,9 +7,10 @@
 > -   自 **v2.0** 起产品主版本独立编号
 
 
-## v2.8.6-test.1 (2026-12-01)
+## v2.8.6 (2026-12-01)
 
-> 验证 tag（`v2.8.6-test.1`），本版主题：**埋点 hostname 修正**（Umami 会话 hostname 全为 localhost）。
+> 本版主题：**埋点 hostname 修正**（Umami 会话 hostname 全为 localhost）。`v2.8.6-test.1` 预发验证通过
+> （预发复测：浏览器 + 后端会话 hostname 均为 `x.pre.banmahui.cn`，不再拆会话）。另含生成式埋点上报清单与一致性校验（`pnpm docs:umami-catalog` / `check:umami-catalog`）。
 
 -   **埋点：`$url` 改为绝对 URL，修复会话 hostname 全是 localhost（对外有变化）**
     -   根因：前端 `$url` 是模板路径（相对）、后端 track 事件没有 `$url`；适配层只从 `$url` 取 hostname，Umami 以 `https://localhost` 兜底

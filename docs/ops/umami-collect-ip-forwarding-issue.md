@@ -35,6 +35,13 @@
   **经本地代理 / 端口转发以 `http://localhost:xxxx` 访问时 hostname 仍会是 localhost**——那是真实
   访问域名，验证请直接走 `https://x.pre.banmahui.cn`。
 
+**3. 历史错误数据：保留，不删。** 预发复测通过（2026-12-01 16:00 CST 起，浏览器 + 后端会话 hostname 均为
+`x.pre.banmahui.cn`，不再拆会话）。之前的会话 hostname 为 localhost、12-01 11:17~11:29 的 5 条拆分会话，
+事件本身（`page_view` / `dashboard_view` / `query_executed` …）都是真实使用记录，只是会话属性错了；
+Umami 3.5 的 `DELETE /api/websites/{id}/sessions/{sessionId}` 会连带删掉会话下全部事件，不值得。
+分析时按 `hostname != 'localhost'` 或时间边界过滤；若历史 hostname 维度必须正确，让运维在 Umami 库上
+一次性 `UPDATE website_event SET hostname=<站点域名> WHERE website_id=… AND hostname='localhost'`（dev 站与内部站 prod 各自对应自己的域名），比删数据安全。
+
 ## 环境
 
 | 项 | 值 |
