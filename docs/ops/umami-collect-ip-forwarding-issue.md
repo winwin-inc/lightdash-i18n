@@ -1,0 +1,78 @@
+# 【问题反馈】collect.dev 适配层 → insight.dev Umami：客户端 IP 间歇性未转交，同一用户会话被随机拆分
+
+> **状态：待适配层维护方排查**（2026-12-01，由 Lightdash 侧提交）
+> 关联：[`umami-analytics-audit.md`](./umami-analytics-audit.md)（埋点数据质量审计）、[`umami-analytics.md`](./umami-analytics.md) §4.3（前后端各一条会话的设计）
+
+## 环境
+
+| 项 | 值 |
+|---|---|
+| Umami dev | `https://insight.dev.banmahui.cn`，站点 `be597a95-d4d3-4fbc-9613-5de56bf18962`（msy-x-platform） |
+| 上报入口 | `https://collect.dev.banmahui.cn/api/gp`（预发 `UMAMI_COLLECT_ENDPOINT`） |
+| 上报方 | Lightdash 预发（镜像 `2.8.4-test.1`）：浏览器 `fetch` + 后端 `node-fetch`，均为 `application/x-www-form-urlencoded` |
+| 日期 | 2026-12-01（Asia/Shanghai） |
+
+## 现象
+
+**间歇性**。同一用户（`distinctId=c2577615…`）在 **11:17 ~ 11:29** 期间产生的新会话 `country / region / city` 全为 `null`，且被拆成多条——11:29:40 与 11:29:41 相隔 1 秒、同为浏览器、各拆成一条。**11:43 复测恢复正常**：同一用户的事件落回原有会话、地区正常。
+
+正常情况下每人应为 **2 条会话**（浏览器 + 后端各一，设计见 `umami-analytics.md` §4.3）；故障期间变成 **7 条**。
+
+## 证据
+
+今天该站点的会话（按时间）：
+
+| 会话 ID 前缀 | 时间 | 来源 | 地区 | 事件数 | 状态 |
+|---|---|---|---|---|---|
+| `8eb89496` | 08:49 ~ 11:44 | 浏览器 | CN | 15 | 正常会话（含 11:43 复测的 5 条） |
+| `20edc37f` | 11:16 ~ 11:44 | 后端 | CN-ZJ Hangzhou | 55 | 正常会话（含 11:43 复测的 33 条） |
+| `844a0fd5` | 11:17:22 | 后端 | **null** | 8 | 异常拆分 |
+| `7bb7edb5` | 11:17:29 | 后端 | **null** | 2 | 异常拆分 |
+| `f40fa25c` | 11:17:29 | 浏览器 | **null** | 1 | 异常拆分 |
+| `b395d989` | 11:29:40 | 浏览器 | **null** | 1 | 异常拆分 |
+| `588d02b1` | 11:29:41 | 浏览器 | **null** | 1 | 异常拆分（与上一条相隔 1 秒） |
+
+关键观察：
+
+1. 7 条的 `distinctId` 相同（同一人）。
+2. **11:43 复测**：浏览器 5 条 `page_view` 全部落回 `8eb89496`，后端 3 条 `dashboard_view` + 30 条 `query_executed` 全部落回 `20edc37f` → 客户端代码与出口在这段时间内**没有变化**。
+3. 浏览器和后端在 11:17 ~ 11:29 **同时**出现 IP 丢失 → 问题在两者的**共同下游**（适配层 → Umami）。
+4. 11:29:40 / 11:29:41 两条浏览器请求 1 秒内被拆成两个会话，说明 Umami 收到的不是"空 IP"，而是**每次不同的值**——最可能是适配层不同副本各自的 Pod IP 被当成了客户端 IP。
+5. 顺带：所有会话 `hostname` 均为 `localhost`（包括浏览器端），真实域名未传递。
+
+## 已排除（应用侧）
+
+- 上报报文为 sensors 格式，**不含任何 IP 字段**；IP 完全依赖适配层转交。
+- 预发 `UMAMI_COLLECT_ENDPOINT` 指向 `collect.dev.banmahui.cn`，与 insight.dev 配套，配置正确。
+- 前端 `fetch`（`application/x-www-form-urlencoded` + keepalive）与后端 `node-fetch`（同格式）在故障窗口前后请求格式、路径均未变化。
+- 预发 Pod 无 `HTTP_PROXY`，后端 fetch 无自定义 agent / lookup。
+
+## 请排查
+
+1. `collect.dev.banmahui.cn` 适配层**各副本**配置是否一致：是否都把入口给的客户端 IP 透传给 Umami（`X-Forwarded-For` / `X-Real-IP`），还是部分副本把自己 Pod IP 当客户端 IP 送出。
+2. 11:17 ~ 11:29 与 11:43 两个窗口之间，适配层副本是否有变化（扩缩容 / 重启 / 滚动 / 节点漂移）；11:17:20 左右是否有 ingress 重载。
+3. 适配层前面的 ingress / LB 是否稳定透传客户端 IP 到所有副本。
+4. Umami dev 实例是否配置信任适配层的代理头（`trust proxy` / `CLIENT_IP_HEADER`），多副本间是否一致。
+5. 适配层是否把请求中的 `hostname` 传给 Umami（当前全部为 `localhost`）。
+
+## 期望
+
+- 同一用户在同一网络环境下，浏览器 + 后端各只产生 **1 条会话**；
+- 会话 `country / region` 稳定有值，不随请求随机变化；
+- `hostname` 为真实访问域名。
+
+## 对照
+
+prod（`collect.banmahui.cn` → `insight.banmahui.cn`）为独立一套，Lightdash 侧会在正式上线后单独验证；若 prod 与 dev 配置一致，建议一并检查。
+
+## 附：如何复现与验证
+
+1. 在预发登录，连续打开 2~3 个看板、再进列表页（产生浏览器 `page_view` 与后端 `dashboard_view` / `query_executed`）。
+2. 打开 `https://insight.dev.banmahui.cn/teams/50b49146-4de7-4f18-acd4-a2bcdcdd4d84/websites/be597a95-d4d3-4fbc-9613-5de56bf18962/sessions`。
+3. 预期：Sessions 列表只新增 2 行（浏览器 Chrome/Windows + 后端 Linux），且"地区"列有值。若出现"地区"为空的行、或同一来源出现多行，即复现。
+4. 也可用 API 核对单个会话：
+   ```bash
+   curl -s -H "Authorization: Bearer $UMAMI_TOKEN_TEST" \
+     "https://insight.dev.banmahui.cn/api/websites/be597a95-d4d3-4fbc-9613-5de56bf18962/sessions/<sessionId>"
+   # 看 country / region / city / hostname
+   ```
