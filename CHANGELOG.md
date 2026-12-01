@@ -27,6 +27,12 @@
         此前每用户每 10 分钟首条事件必缺属性，`user_logged_in` 100% 缺 email
     -   登录时预热 LRU；TTL 10min → 60min，上限 1000 → 5000
 -   **注意**：`saved_chart.view` / `dashboard.view` 也进 Rudder，本版后下游报表量会下降（口径修正，非故障）
+-   **命令行工具 msy-x-cli 0.3.2（tag `msyx-v0.3.2`）**
+    -   修重复 `--filter` / `query flat --sort` 只保留最后一个（静默缩小查询范围）；必填值选项漏写值
+        （含全局 `--project` / `--out` 等）直接退 2，不再把下一个选项当成值查数
+    -   JSON 参数兼容单引号写法 `{'a':1}`（PowerShell 5.1 / Node `spawn(.cmd, {shell:true})` 会剥双引号、
+        丢空串参数，单引号不受影响）；引号被吞时 hint 指路 `--file` / `--%`；空值写 `--opt=`
+    -   `query` / `charts run` 结果被服务端截断时 stderr 告警（`--quiet` 关闭）
 
 ## v2.8.4 (2026-11-30)
 
