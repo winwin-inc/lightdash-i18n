@@ -1369,7 +1369,10 @@ export class DashboardService
         user: SessionUser,
         dashboardUuidOrSlug: string,
         // Optional project scoping (upstream); ignored until model supports it.
-        _options?: { projectUuid?: string },
+        // `trackView` defaults to true: viewing a dashboard on its own page is a
+        // legitimate `dashboard.view`; MCP tools pass `{ trackView: false }` so
+        // batched traversal is not counted.
+        options?: { projectUuid?: string; trackView?: boolean },
     ): Promise<Dashboard> {
         const dashboardDao = await this.dashboardModel.getByIdOrSlug(
             dashboardUuidOrSlug,
@@ -1433,21 +1436,24 @@ export class DashboardService
             user.userUuid,
         );
 
-        this.analytics.track({
-            event: 'dashboard.view',
-            userId: user.userUuid,
-            properties: {
-                dashboardId: dashboard.uuid,
-                organizationId: dashboard.organizationUuid,
-                projectId: dashboard.projectUuid,
-                parametersCount: Object.keys(dashboard.parameters || {}).length,
-                // Umami：按看板名/slug 筛选与对号（见 docs/ops/umami-analytics.md §4.5）
-                dashboardSlug: dashboard.slug,
-                dashboardName: dashboard.name,
-                spaceUuid: dashboard.spaceUuid,
-                spaceName: dashboard.spaceName,
-            },
-        });
+        if (options?.trackView !== false) {
+            this.analytics.track({
+                event: 'dashboard.view',
+                userId: user.userUuid,
+                properties: {
+                    dashboardId: dashboard.uuid,
+                    organizationId: dashboard.organizationUuid,
+                    projectId: dashboard.projectUuid,
+                    parametersCount: Object.keys(dashboard.parameters || {})
+                        .length,
+                    // Umami：按看板名/slug 筛选与对号（见 docs/ops/umami-analytics.md §4.5）
+                    dashboardSlug: dashboard.slug,
+                    dashboardName: dashboard.name,
+                    spaceUuid: dashboard.spaceUuid,
+                    spaceName: dashboard.spaceName,
+                },
+            });
+        }
 
         return dashboard;
     }
@@ -3125,7 +3131,10 @@ export class DashboardService
 
             await this.update(user, dashboard.uuid, updateFields);
 
-            return await this.getByIdOrSlug(user, dashboard.uuid);
+            // 创建流程内的回读不是浏览
+            return await this.getByIdOrSlug(user, dashboard.uuid, {
+                trackView: false,
+            });
         } catch (error) {
             try {
                 await this.delete(user, dashboard.uuid);

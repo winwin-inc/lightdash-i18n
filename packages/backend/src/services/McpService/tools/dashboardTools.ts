@@ -153,7 +153,7 @@ const readDashboard = async (
         const dashboard = await deps.dashboardService.getByIdOrSlug(
             context.user,
             dashboardUuidOrSlug,
-            { projectUuid },
+            { projectUuid, trackView: false },
         );
 
         if (dashboard.projectUuid !== projectUuid) {

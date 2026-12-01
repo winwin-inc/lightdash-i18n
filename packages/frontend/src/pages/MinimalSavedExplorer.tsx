@@ -82,8 +82,11 @@ const MinimalSavedExplorer: FC = () => {
         savedQueryUuid: string;
     }>();
 
+    // 图表独立页（移动端/窄窗口深链会落到这里）：发 X-Lightdash-Chart-Page 头，
+    // 后端再按 client 排除无头截图（headless），只计真实用户
     const { data, isInitialLoading, isError, error } = useSavedQuery({
         id: savedQueryUuid,
+        isChartPage: true,
     });
 
     if (isInitialLoading) {

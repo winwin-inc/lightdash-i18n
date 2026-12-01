@@ -3141,6 +3141,8 @@ export default class SchedulerTask {
                 const dashboard = await this.dashboardService.getByIdOrSlug(
                     sessionUser,
                     dashboardUuid,
+                    // 定时推送不是看板浏览：client 落 unknown 且无 path，不可筛
+                    { trackView: false },
                 );
                 deliveryUrl = `${this.lightdashConfig.siteUrl}/projects/${dashboard.projectUuid}/dashboards/${dashboardUuid}/view?${schedulerUuidParam}&isSync=true`;
 

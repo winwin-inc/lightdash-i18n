@@ -556,7 +556,8 @@ export function createRequiredDashboardGuard(
             const dashboard = await deps.dashboardService.getByIdOrSlug(
                 user,
                 dashboardUuid,
-                { projectUuid },
+                // MCP 预检读看板不是浏览
+                { projectUuid, trackView: false },
             );
             if (!dashboard.projectUuid) {
                 // 响应形状异常（不是 404）：归 dashboard_context_unavailable

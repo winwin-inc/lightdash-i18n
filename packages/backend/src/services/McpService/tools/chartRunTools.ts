@@ -470,7 +470,7 @@ export const registerChartRunTools = (
                 dashboard = await deps.dashboardService.getByIdOrSlug(
                     context.user,
                     dashboardUuid,
-                    { projectUuid },
+                    { projectUuid, trackView: false },
                 );
 
                 if (dashboard.projectUuid !== projectUuid) {

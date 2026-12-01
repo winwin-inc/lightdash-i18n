@@ -847,11 +847,20 @@ export class SavedChartService
         return access;
     }
 
+    /**
+     * Analytics note: the `saved_chart.view` track is disabled by default.
+     * It only fires when `options.trackView === true`, which is set by
+     * `savedChartRouter` when the request carries the chart-page header
+     * (i.e. the chart is opened on its own page). Dashboard tiles, MCP
+     * tools, headless screenshots and modals all reuse this method but do
+     * NOT set the header, so they are not counted (see
+     * docs/ops/umami-analytics.md §4.5).
+     */
     async get(
         savedChartUuidOrSlug: string,
         account: Account,
         // Optional project scoping (upstream); ignored until model supports it.
-        _options?: { projectUuid?: string },
+        options?: { projectUuid?: string; trackView?: boolean },
     ): Promise<SavedChart> {
         const savedChart = await this.savedChartModel.get(savedChartUuidOrSlug);
         const space = await this.spaceModel.getSpaceSummary(
@@ -865,21 +874,23 @@ export class SavedChartService
             account.isRegisteredUser() ? account.user.id : null,
         );
 
-        this.analytics.trackAccount(account, {
-            event: 'saved_chart.view',
-            properties: {
-                savedChartId: savedChart.uuid,
-                organizationId: savedChart.organizationUuid,
-                projectId: savedChart.projectUuid,
-                parametersCount: Object.keys(savedChart.parameters || {})
-                    .length,
-                // Umami：按图表名/slug 筛选与对号（见 docs/ops/umami-analytics.md §4.5）
-                chartSlug: savedChart.slug,
-                chartName: savedChart.name,
-                chartKind: savedChart.chartConfig.type,
-                spaceUuid: savedChart.spaceUuid,
-            },
-        });
+        if (options?.trackView === true) {
+            this.analytics.trackAccount(account, {
+                event: 'saved_chart.view',
+                properties: {
+                    savedChartId: savedChart.uuid,
+                    organizationId: savedChart.organizationUuid,
+                    projectId: savedChart.projectUuid,
+                    parametersCount: Object.keys(savedChart.parameters || {})
+                        .length,
+                    // Umami：按图表名/slug 筛选与对号（见 docs/ops/umami-analytics.md §4.5）
+                    chartSlug: savedChart.slug,
+                    chartName: savedChart.name,
+                    chartKind: savedChart.chartConfig.type,
+                    spaceUuid: savedChart.spaceUuid,
+                },
+            });
+        }
 
         return {
             ...savedChart,

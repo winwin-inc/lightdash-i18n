@@ -5,19 +5,33 @@ import {
     isAuthenticated,
     unauthorisedInDemo,
 } from '../controllers/authentication';
+import { getUmamiRequestContext } from '../analytics/umami/requestContext';
 
 export const savedChartRouter = express.Router();
+
+// Mirrors `LIGHTDASH_CHART_PAGE_HEADER` in frontend `hooks/useSavedQuery.ts`.
+// Kept local to avoid a cross-package build dependency on @lightdash/common.
+// Only the standalone chart page sends this header, which opts the request
+// into `saved_chart.view` analytics tracking. The header alone is not enough:
+// the request must also come from the web client (ALS `client === 'web'`), so a
+// headless screenshot of the same minimal page (client='headless') is not counted.
+const LIGHTDASH_CHART_PAGE_HEADER = 'X-Lightdash-Chart-Page';
 
 savedChartRouter.get(
     '/:savedQueryUuidOrSlug',
     allowApiKeyAuthentication,
     isAuthenticated,
     async (req, res, next) => {
+        const client = getUmamiRequestContext()?.client;
+        const trackView =
+            req.header(LIGHTDASH_CHART_PAGE_HEADER) === '1' &&
+            client === 'web';
         req.services
             .getSavedChartService()
             .get(
                 getObjectValue(req.params, 'savedQueryUuidOrSlug'),
                 req.account!,
+                { trackView },
             )
             .then((results) => {
                 res.json({

@@ -106,11 +106,22 @@ const updateSavedQuery = async (
     });
 };
 
-export const getSavedQuery = async (id: string): Promise<SavedChart> =>
+// Mirrors `LIGHTDASH_CHART_PAGE_HEADER` in backend `routers/savedChartRouter.ts`.
+// Only the standalone chart page sends this header, which opts the request into
+// `saved_chart.view` analytics tracking on the backend.
+const LIGHTDASH_CHART_PAGE_HEADER = 'X-Lightdash-Chart-Page';
+
+export const getSavedQuery = async (
+    id: string,
+    opts?: { isChartPage?: boolean },
+): Promise<SavedChart> =>
     lightdashApi<SavedChart>({
         url: `/saved/${id}`,
         method: 'GET',
         body: undefined,
+        headers: opts?.isChartPage
+            ? { [LIGHTDASH_CHART_PAGE_HEADER]: '1' }
+            : undefined,
     });
 
 const addVersionSavedQuery = async ({
@@ -137,13 +148,21 @@ const addVersionSavedQuery = async ({
 
 interface Args {
     id?: string;
+    /** True only on the standalone chart page (SavedExplorer); opts the GET
+     * /saved/:uuid request into `saved_chart.view` tracking. Not part of the
+     * queryKey so the same cache entry is shared. */
+    isChartPage?: boolean;
     useQueryOptions?: UseQueryOptions<SavedChart, ApiError>;
 }
 
-export const useSavedQuery = ({ id, useQueryOptions }: Args = {}) =>
+export const useSavedQuery = ({
+    id,
+    isChartPage,
+    useQueryOptions,
+}: Args = {}) =>
     useQuery<SavedChart, ApiError>({
         queryKey: ['saved_query', id],
-        queryFn: () => getSavedQuery(id || ''),
+        queryFn: () => getSavedQuery(id || '', { isChartPage }),
         enabled: id !== undefined,
         retry: false,
         ...useQueryOptions,

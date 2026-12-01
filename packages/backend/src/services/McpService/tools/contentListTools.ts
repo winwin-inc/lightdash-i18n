@@ -366,6 +366,7 @@ export const registerContentListTools = (
             const dashboard = await deps.dashboardService.getByIdOrSlug(
                 context.user,
                 dashboardUuid,
+                { trackView: false },
             );
 
             if (

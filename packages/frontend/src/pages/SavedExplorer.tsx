@@ -55,6 +55,7 @@ const SavedExplorer = () => {
 
     const { data, isInitialLoading, error } = useSavedQuery({
         id: savedQueryUuid,
+        isChartPage: true,
     });
 
     useEffect(() => {

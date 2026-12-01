@@ -5676,7 +5676,8 @@ export class AppGenerateService extends BaseService {
         const dashboard = await this.dashboardService.getByIdOrSlug(
             user,
             dashboardUuidOrSlug,
-            { projectUuid },
+            // 数据应用生成引用解析不是浏览
+            { projectUuid, trackView: false },
         );
         const chartUuids = dashboard.tiles
             .filter(isDashboardChartTileType)
