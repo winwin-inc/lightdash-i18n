@@ -25,9 +25,10 @@
 | [CDN + OSS 改造方案](./ops/cdn-oss-integration-plan.md) | 静态资源上 CDN、上传走 OSS 预签名（完整方案） |
 | [CDN + OSS 执行摘要](./ops/cdn-oss-integration-plan-executive.md) | 同上，给决策/评审看的短版 |
 | [自托管：关闭官方遥测](./ops/self-hosted-disable-official-telemetry.md) | 硬关闭 RudderStack / PostHog 等外发 |
-| [产品埋点：接入 Umami](./ops/umami-analytics.md) | 自建 PV/UV 与业务事件：链路、19 个事件、口径、实现与验收（**待开发**） |
+| [产品埋点：接入 Umami](./ops/umami-analytics.md) | 自建 PV/UV 与业务事件：链路、口径、实现与验收（**已实施**，v2.8.4 起上线；事件/属性/页面码值以生成的上报清单为准） |
+| [Umami 上报清单（生成）](./ops/umami-reporting-catalog.md) | 事件白名单、属性白名单、页面码值、`client` 码值、`profile_set` 键——由 `scripts/gen-umami-catalog.ts` 从代码执行生成，`pnpm check:umami-catalog` 校验一致（**已实施**） |
 | [Umami 埋点数据质量审计](./ops/umami-analytics-audit.md) | 线上数据暴露的问题：`page_view` 成对重复、`chart_view` 被看板 tile 污染、后端事件缺用户属性——根因（文件:行号）与修法（**已实施**，`fix/bugs`） |
-| [collect.dev 适配层 IP 转发问题反馈](./ops/umami-collect-ip-forwarding-issue.md) | 同一用户被拆成多条会话、`country` 间歇性为 null——证据、已排除项、请运维排查的方向（**待适配层排查**） |
+| [collect.dev 适配层 IP 转发问题反馈](./ops/umami-collect-ip-forwarding-issue.md) | 同一用户被拆成多条会话、hostname 全为 localhost——两侧代码级结论与修法（**已闭环**：适配层修 XFF 解析，Lightdash 修 `$url` 绝对 URL） |
 | [埋点环境变量（k8s-config）](./ops/umami-analytics-k8s-config.md) | ConfigMap + SopsSecret 交接单，含 token 处理与回滚（**待配置**） |
 | [OIDC 登录/退出三种方式](./ops/oidc-logout-modes.md) | 本地退出 vs IdP 会话，静默重登怎么避免 |
 | [组织管理员：OIDC 用户开通 API](./ops/org-admin-users-provision.md) | 预开通 + 绑定 `openid_identities`（单个 / 批量） |

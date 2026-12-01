@@ -1,6 +1,6 @@
 # 产品埋点：接入公司 Umami（PV/UV + 业务事件）
 
-> **状态：待上线验证**（分支 `feat/umami-analytics`，验证 tag `v2.8.2-test.1`）。本机自托管 fork 已硬关闭官方遥测（见
+> **状态：已实施**（v2.8.4 起上线；内部站 prod 已启用采集，对外站 prod 待按 [umami-analytics-k8s-config.md](./umami-analytics-k8s-config.md) 启用）。事件 / 属性 / 页面码值的**唯一真值**是生成文档 [`umami-reporting-catalog.md`](./umami-reporting-catalog.md)（`pnpm docs:umami-catalog` 重新生成），本文 §4 只讲口径。本机自托管 fork 已硬关闭官方遥测（见
 > [`self-hosted-disable-official-telemetry.md`](./self-hosted-disable-official-telemetry.md)），
 > 本文是**自建**埋点：数据只进公司内网的 `collect.*` → Umami，与官方无关。
 

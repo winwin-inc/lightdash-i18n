@@ -6,7 +6,8 @@
  * 查不到回落 page 原值。
  */
 
-const PAGE_TITLES: Record<string, string> = {
+/** 导出仅供文档生成器做覆盖校验（每个 page 码值都必须有中文页名） */
+export const PAGE_TITLES: Record<string, string> = {
     dashboard: '看板详情',
     dashboard_list: '看板列表',
     chart: '图表详情',
@@ -33,6 +34,7 @@ const PAGE_TITLES: Record<string, string> = {
     other: '其他',
     'verify-email': '邮箱验证',
     'password-recovery': '找回密码',
+    'recover-password': '找回密码',
     'password-reset': '重置密码',
     'join-organization': '加入组织',
 };

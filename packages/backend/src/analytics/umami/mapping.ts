@@ -32,8 +32,8 @@ export type UmamiMappingContext = {
     environment: string;
 };
 
-/** 后端事件白名单：严格只发这些（Rudder 事件名 → Umami 事件名） */
-const UMAMI_EVENT_MAP: Record<string, string> = {
+/** 后端事件白名单：严格只发这些（Rudder 事件名 → Umami 事件名）；导出仅供文档生成器读取 */
+export const UMAMI_EVENT_MAP: Record<string, string> = {
     'dashboard.view': 'dashboard_view',
     'saved_chart.view': 'chart_view',
     'sql_chart.view': 'sql_chart_view',
@@ -52,8 +52,8 @@ const UMAMI_EVENT_MAP: Record<string, string> = {
     'dbt_cloud_integration.deleted': 'dbt_cloud_integration_deleted',
 };
 
-/** 属性白名单：Rudder 属性键 → Umami 属性键（不在表内的一律不发） */
-const UMAMI_PROPERTY_MAP: Record<string, string> = {
+/** 属性白名单：Rudder 属性键 → Umami 属性键（不在表内的一律不发）；导出仅供文档生成器读取 */
+export const UMAMI_PROPERTY_MAP: Record<string, string> = {
     organizationId: 'org_id',
     projectId: 'project_id',
     dashboardId: 'dashboard_id',
