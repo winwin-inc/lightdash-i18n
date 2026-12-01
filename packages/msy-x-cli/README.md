@@ -152,6 +152,7 @@ msy-x auth logout [--site inner]     # 清除本机凭证（幂等）
 - 多工具命令（目前仅 `info`）：stdout 输出**单个合并 JSON 对象**（键为工具名）；`--out` 把该对象一次写入文件，stdout 只回 `{"written":"<abs>","calls":3,"bytes":N}`。
 - `--out <path>`：完整结果写入文件（JSON/CSV），stdout 只回一条摘要 `{"written":"/abs/path","rows":100,"bytes":5321}`。大结果集建议落盘，避免灌满终端。
 - `--page-size` 上限 100：超过会被本地截断到 100，并在 stderr 告警（`--quiet` 关闭）。
+- 查询结果被服务端截断时 stderr 告警（`--quiet` 关闭）：默认 `--limit 500`，实际上限还受服务端行数与单元格上限约束，`--limit 5000` 不等于完整；`--out` / `--csv` 写出的同样是截断后的数据。
 - JSON 错误统一为单行：`{"error":{"code":"AUTH_REQUIRED","message":"…","hint":"运行 msy-x auth login 重新登录"}}`。`code` 是稳定英文串（供程序分支），`message`/`hint` 为中文（供人读）。
 
 ## 退出码
@@ -187,6 +188,7 @@ msy-x --verbose info        # stderr 打印请求/响应摘要（令牌已自动
 - **怀疑配置问题**：检查 `~/.config/msy-x/config.yaml`（或 `MSY_X_CONFIG` 指向的文件）；`msy-x doctor` 能发现坏 YAML 与缺失字段。
 - **查询慢 / 超时**：加 `--timeout 300000`（上限 600 秒），或缩小 `--limit`；明细用 `--out result.csv` 落盘。
 - **单次查询结果为 0 行**：先用 `msy-x values` 核对维度取值（例如区域是「华南地区」不是「华南」）。
+- **Windows 下程序调用传参变形**（`--filters-json` 报「不是合法 JSON」、`--metrics` 报「缺少参数值」、带空格的值被拆开）：PowerShell 5.1 直接调用（参数数组也一样）、以及 Node `spawn(…'.cmd', { shell: true })`，都会剥掉参数里的双引号、丢掉空字符串参数，`{ shell: true }` 还会拆开带空格的参数并把 `&` / `%` 当 cmd 语法执行。shell-proof 写法：JSON 用单引号 `{'a':1}`、空值写 `--metrics=`；PowerShell 里用 `--%` 停止解析；程序调用直接 `spawn(node, [dist/index.js, ...args])` 不经 cmd.exe，参数数组原样到达。CLI 检测到「有对象结构却没有任何引号」的 JSON 会给出这些提示。
 
 ## 环境变量
 
