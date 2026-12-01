@@ -652,6 +652,25 @@ const captureStdout = async (fn: () => Promise<void>): Promise<string> => {
     return chunks.join('');
 };
 
+/** 与 captureStdout 同构：捕获 stderr（提示/告警验证），透传不吞 */
+const captureStderr = async (fn: () => Promise<void>): Promise<string> => {
+    const chunks: string[] = [];
+    const original = process.stderr.write.bind(process.stderr);
+    const write = ((chunk: unknown): boolean => {
+        if (typeof chunk === 'string') {
+            chunks.push(chunk);
+        }
+        return original(chunk as Parameters<typeof original>[0]);
+    }) as typeof process.stderr.write;
+    process.stderr.write = write;
+    try {
+        await fn();
+    } finally {
+        process.stderr.write = original;
+    }
+    return chunks.join('');
+};
+
 /** 从 tee 捕获的输出里提取 dry-run 的 {"tool":…} 行 */
 const dryRunLineOf = (captured: string): Record<string, unknown> => {
     const line = captured
@@ -710,6 +729,62 @@ test('runToolCommand：正常路径走假 client 并渲染结果', async () => {
     );
     assert.equal(fake.callCount(), 1);
     assert.ok(out.includes('"rows"'), `stdout 应含行数据：${out}`);
+});
+
+/* 查询结果截断告警：服务端 truncated = rows.length >= effectiveLimit（受 --limit /
+ * maxQueryLimit / csvCellsLimit 共同约束），--out / --csv 写出的同样是截断数据 */
+
+const runTruncated = async (
+    result: ToolResult,
+    overrides: Partial<GlobalOptions>,
+): Promise<string> => {
+    const fake = makeFakeClient(result);
+    const ctx = makeCtx(overrides);
+    return captureStderr(() =>
+        runToolCommand({ tool: 'get_mcp_docs', args: {} }, ctx, {
+            createClient: async () => fake.client,
+        }),
+    );
+};
+
+test('runToolCommand：结果 truncated=true（content text JSON）→ stderr 告警含工具名与行数', async () => {
+    const stderrText = await runTruncated(
+        textResult({ rows: [{ a: 1 }], rowCount: 500, truncated: true }),
+        { quiet: false },
+    );
+    assert.match(stderrText, /\[warn\]/);
+    assert.match(stderrText, /get_mcp_docs 结果已截断/);
+    assert.match(stderrText, /500 行/);
+    assert.match(stderrText, /--out \/ --csv/);
+});
+
+test('runToolCommand：truncated 在 structuredContent 上同样识别', async () => {
+    const stderrText = await runTruncated(
+        {
+            structuredContent: { rows: [], rowCount: 0, truncated: true },
+            content: [],
+            isError: false,
+        },
+        { quiet: false },
+    );
+    assert.match(stderrText, /结果已截断/);
+});
+
+test('runToolCommand：truncated=false / 无 truncated 字段 / --quiet 时不告警', async () => {
+    const complete = await runTruncated(
+        textResult({ rows: [{ a: 1 }], rowCount: 1, truncated: false }),
+        { quiet: false },
+    );
+    assert.doesNotMatch(complete, /截断/);
+
+    const noFlag = await runTruncated(textResult({ rows: [{ a: 1 }] }), { quiet: false });
+    assert.doesNotMatch(noFlag, /截断/);
+
+    const quiet = await runTruncated(
+        textResult({ rows: [{ a: 1 }], rowCount: 500, truncated: true }),
+        { quiet: true },
+    );
+    assert.doesNotMatch(quiet, /截断/);
 });
 
 test('runToolCommand：过期 OAuth 凭证先预刷新，再用新凭证建客户端', async () => {
@@ -886,24 +961,6 @@ const runProgram = async (argv: string[]): Promise<string> =>
         await program.parseAsync(argv, { from: 'user' });
     });
 
-/** 与 captureStdout 同构：捕获 stderr（提示/告警验证），透传不吞 */
-const captureStderr = async (fn: () => Promise<void>): Promise<string> => {
-    const chunks: string[] = [];
-    const original = process.stderr.write.bind(process.stderr);
-    const write = ((chunk: unknown): boolean => {
-        if (typeof chunk === 'string') {
-            chunks.push(chunk);
-        }
-        return original(chunk as Parameters<typeof original>[0]);
-    }) as typeof process.stderr.write;
-    process.stderr.write = write;
-    try {
-        await fn();
-    } finally {
-        process.stderr.write = original;
-    }
-    return chunks.join('');
-};
 
 test('挂载端到端：query --dry-run 输出 run_semantic_metric_query', async () => {
     const previous = process.env.MSY_X_CONFIG;
