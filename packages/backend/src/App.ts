@@ -745,6 +745,7 @@ export default class App {
             if (umamiStore !== undefined && req.user !== undefined) {
                 umamiStore.userUuid = req.user.userUuid;
                 umamiStore.userEmail = req.user.email;
+                umamiStore.orgName = req.user.organizationName;
                 const displayName = [req.user.firstName, req.user.lastName]
                     .filter((part) => part.length > 0)
                     .join(' ');

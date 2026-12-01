@@ -1,5 +1,6 @@
 import { lightdashConfigMock } from '../../config/lightdashConfig.mock';
 import { LightdashAnalytics } from '../LightdashAnalytics';
+import { runWithUmamiContext } from './requestContext';
 import { UmamiAnalytics } from './UmamiAnalytics';
 import { UmamiEvent } from './types';
 
@@ -109,6 +110,64 @@ describe('LightdashAnalytics → Umami wiring', () => {
             duration_ms: 42,
             success: true,
         });
+        await umami.close();
+    });
+
+    it('attaches ALS-known profile to the forwarded umami event', async () => {
+        const umami = makeUmami();
+        const spy = jest.spyOn(umami, 'track');
+        const analytics = makeAnalytics(umami);
+
+        runWithUmamiContext(
+            {
+                client: 'web',
+                path: '/api/v1/dashboards',
+                userUuid: 'u1',
+                userEmail: 'user@brandct.cn',
+                userName: '帅波 张',
+                orgName: '品牌组织',
+            },
+            () => {
+                analytics.track({
+                    event: 'dashboard.view',
+                    userId: 'u1',
+                    properties: {
+                        dashboardId: 'd1',
+                        projectId: 'p1',
+                        organizationId: 'o1',
+                        parametersCount: 0,
+                    },
+                });
+            },
+        );
+
+        const forwarded = spy.mock.calls[0][0] as UmamiEvent;
+        expect(forwarded.profile).toEqual({
+            email: 'user@brandct.cn',
+            name: '帅波 张',
+            orgName: '品牌组织',
+        });
+        await umami.close();
+    });
+
+    it('does not attach a profile when the ALS has no identity', async () => {
+        const umami = makeUmami();
+        const spy = jest.spyOn(umami, 'track');
+        const analytics = makeAnalytics(umami);
+
+        analytics.track({
+            event: 'dashboard.view',
+            userId: 'u1',
+            properties: {
+                dashboardId: 'd1',
+                projectId: 'p1',
+                organizationId: 'o1',
+                parametersCount: 0,
+            },
+        });
+
+        const forwarded = spy.mock.calls[0][0] as UmamiEvent;
+        expect(forwarded.profile).toBeUndefined();
         await umami.close();
     });
 

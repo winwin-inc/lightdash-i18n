@@ -35,6 +35,7 @@ import { VERSION } from '../version';
 import { mapLightdashEvent, UmamiMappingContext } from './umami/mapping';
 import { getUmamiRequestContext } from './umami/requestContext';
 import { UmamiAnalytics } from './umami/UmamiAnalytics';
+import { UmamiUserProfile } from './umami/userProfileCache';
 
 type Identify = {
     userId: string;
@@ -1671,6 +1672,23 @@ export class LightdashAnalytics extends Analytics {
         });
     }
 
+    /**
+     * 把调用点已知的用户画像预热进 Umami LRU 缓存（如登录 identify 后）。
+     * 避免 user_logged_in 等首条事件必然缓存冷（miss）而缺 user_email。
+     * umami 未注入时 no-op；失败只 debug，不抛。
+     */
+    primeUserProfile(userId: string, profile: UmamiUserProfile): void {
+        try {
+            this.umami?.primeProfile(userId, profile);
+        } catch (e) {
+            console.debug(
+                `Umami prime user profile failed: ${
+                    e instanceof Error ? e.message : String(e)
+                }`,
+            );
+        }
+    }
+
     track<T extends BaseTrack>(payload: TypedEvent | UntypedEvent<T>) {
         // Umami 镜像：独立于 Rudder writeKey；必须早于下面的 rudder 早退。
         // 永不抛错、永不阻塞调用方。
@@ -1690,6 +1708,22 @@ export class LightdashAnalytics extends Analytics {
                     umamiCtx,
                 );
                 if (umamiEvent !== null) {
+                    // ALS 已知的画像直接随事件传递（优先于 LRU 缓存），
+                    // 三者任一非空才挂，空的用 null 占位
+                    const userEmail = umamiStore?.userEmail;
+                    const userName = umamiStore?.userName;
+                    const orgName = umamiStore?.orgName;
+                    if (
+                        (userEmail !== undefined && userEmail !== '') ||
+                        (userName !== undefined && userName !== '') ||
+                        (orgName !== undefined && orgName !== '')
+                    ) {
+                        umamiEvent.profile = {
+                            email: userEmail || null,
+                            name: userName || null,
+                            orgName: orgName || null,
+                        };
+                    }
                     this.umami.track(umamiEvent);
                 }
             } catch (e) {

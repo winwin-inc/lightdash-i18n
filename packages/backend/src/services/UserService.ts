@@ -197,6 +197,20 @@ export class UserService extends BaseService {
                   },
         });
 
+        // Umami 预热：登录时缓存必冷，直接把已知的画像写进 LRU，
+        // 让 user_logged_in 等首条事件就能补上 user_email 等属性
+        if (!user.isTrackingAnonymized) {
+            this.analytics.primeUserProfile(user.userUuid, {
+                email: user.email ?? null,
+                name:
+                    [user.firstName, user.lastName]
+                        .filter((part) => part.length > 0)
+                        .join(' ') || null,
+                orgId: user.organizationUuid ?? null,
+                orgName: user.organizationName ?? null,
+            });
+        }
+
         postHogClient?.identify({
             distinctId: user.userUuid,
             properties: {

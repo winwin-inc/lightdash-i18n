@@ -1,6 +1,7 @@
 import fetch from 'node-fetch';
 import { profileDedupeKey, UmamiAnalytics } from './UmamiAnalytics';
 import { UmamiConfig } from './types';
+import { UserProfileCache } from './userProfileCache';
 
 jest.mock('node-fetch', () => jest.fn());
 
@@ -394,6 +395,147 @@ describe('UmamiAnalytics', () => {
         });
         await umami.flush();
         expect(resolver).not.toHaveBeenCalled();
+    });
+
+    describe('ALS profile (event.profile) enrichment', () => {
+        const uuid = '0f47e88c-6e59-4f2f-a1e2-381bfa2d34b1';
+
+        afterEach(() => {
+            jest.restoreAllMocks();
+        });
+
+        it('ALS profile wins over the (empty) cache; does NOT prime when orgId is unknown', async () => {
+            const umami = new UmamiAnalytics(enabledConfig());
+            const setSpy = jest.spyOn(UserProfileCache.prototype, 'set');
+            umami.track({
+                event: 'dashboard_view',
+                distinctId: uuid,
+                properties: {},
+                profile: {
+                    email: 'als@b.com',
+                    name: '李四',
+                    orgName: 'ALS组织',
+                },
+            });
+            await umami.flush();
+            const wire = parseWire(fetchMock.mock.calls[0][1].body);
+            const track = wire.find((e) => e.type === 'track');
+            expect(track?.properties).toMatchObject({
+                user_uuid: uuid,
+                user_email: 'als@b.com',
+                user_name: '李四',
+                org_name: 'ALS组织',
+            });
+            // 事件没有 org_id、缓存也空 → orgId 未知，不预热：
+            // 否则 maybePushProfile 会立刻推一条缺 org_id 的 profile_set 并被月去重锁死
+            expect(setSpy).not.toHaveBeenCalled();
+        });
+
+        it('primes the cache with the event org_id when ALS profile is present', async () => {
+            const umami = new UmamiAnalytics(enabledConfig());
+            const setSpy = jest.spyOn(UserProfileCache.prototype, 'set');
+            umami.track({
+                event: 'dashboard_view',
+                distinctId: uuid,
+                properties: { org_id: 'org-event' },
+                profile: {
+                    email: 'als@b.com',
+                    name: '李四',
+                    orgName: 'ALS组织',
+                },
+            });
+            await umami.flush();
+            // 预热：后续无 ALS 的路径（scheduler/PAT）也能命中
+            expect(setSpy).toHaveBeenCalledWith(uuid, {
+                email: 'als@b.com',
+                name: '李四',
+                orgId: 'org-event',
+                orgName: 'ALS组织',
+            });
+        });
+
+        it('high-frequency events keep user_email from ALS but drop user_name/org_name', async () => {
+            const umami = new UmamiAnalytics(enabledConfig());
+            umami.track({
+                event: 'query_executed',
+                distinctId: uuid,
+                properties: { project_id: 'p1' },
+                profile: {
+                    email: 'als@b.com',
+                    name: '李四',
+                    orgName: 'ALS组织',
+                },
+            });
+            await umami.flush();
+            const wire = parseWire(fetchMock.mock.calls[0][1].body);
+            const track = wire.find((e) => e.type === 'track');
+            expect(track?.properties).toMatchObject({
+                user_uuid: uuid,
+                user_email: 'als@b.com',
+            });
+            expect(track?.properties).not.toHaveProperty('user_name');
+            expect(track?.properties).not.toHaveProperty('org_name');
+        });
+
+        it('keeps event org_id and falls back to cache for ALS events', async () => {
+            const umami = new UmamiAnalytics(enabledConfig());
+            umami.setUserResolver(async () => ({
+                email: null,
+                name: null,
+                orgId: 'org-1',
+                orgName: null,
+            }));
+            umami.track({
+                event: 'dashboard_view',
+                distinctId: uuid,
+                properties: { org_id: 'org-event' },
+                profile: { email: 'als@b.com', name: null, orgName: null },
+            });
+            await umami.flush();
+            const wire = parseWire(fetchMock.mock.calls[0][1].body);
+            const track = wire.find((e) => e.type === 'track');
+            // 事件属性里的 org_id 优先，不被缓存/ALS 覆盖
+            expect(track?.properties).toMatchObject({ org_id: 'org-event' });
+        });
+
+        it('writes only user_uuid when both ALS profile and cache are empty', async () => {
+            const umami = new UmamiAnalytics(enabledConfig());
+            umami.track({
+                event: 'dashboard_view',
+                distinctId: uuid,
+                properties: {},
+            });
+            await umami.flush();
+            const wire = parseWire(fetchMock.mock.calls[0][1].body);
+            expect(wire).toHaveLength(1);
+            expect(wire[0].properties).toEqual({ user_uuid: uuid });
+        });
+
+        it('primeProfile warms the cache for the next ALS-less event', async () => {
+            const umami = new UmamiAnalytics(enabledConfig());
+            // 不注入 resolver：命中只能来自 primeProfile 的预热
+            umami.primeProfile(uuid, {
+                email: 'p@b.com',
+                name: '王五',
+                orgId: 'org-9',
+                orgName: 'P组织',
+            });
+            umami.track({
+                event: 'dashboard_view',
+                distinctId: uuid,
+                properties: {},
+            });
+            await umami.flush();
+            const wire = parseWire(fetchMock.mock.calls[0][1].body);
+            const track = wire.find((e) => e.type === 'track');
+            expect(track?.properties).toMatchObject({
+                user_uuid: uuid,
+                user_email: 'p@b.com',
+                user_name: '王五',
+                org_id: 'org-9',
+                org_name: 'P组织',
+            });
+        });
     });
 
     it('flush remaining events on close and stops the timer', async () => {

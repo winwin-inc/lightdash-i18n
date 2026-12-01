@@ -13,6 +13,7 @@ export type UmamiRequestContext = {
     userUuid?: string;
     userEmail?: string;
     userName?: string;
+    orgName?: string;
 };
 
 const umamiStorage = new AsyncLocalStorage<UmamiRequestContext>();

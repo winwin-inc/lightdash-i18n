@@ -1,6 +1,13 @@
 /** 属性值：Umami 事件属性只接受这三种标量（布尔需转成 'true'/'false' 的请在调用侧处理） */
 export type UmamiPropertyValue = string | number | boolean;
 
+/** 调用点/ALS 已知的画像，优先于 LRU 缓存 */
+export type UmamiKnownProfile = {
+    email: string | null;
+    name: string | null;
+    orgName: string | null;
+};
+
 /**
  * 单条埋点事件（内存表示，camelCase）。
  * 发送时由 payload.ts 转成 sensors 兼容的 snake_case 报文。
@@ -23,6 +30,8 @@ export type UmamiEvent = {
     time?: number;
     /** 事件属性（已裁剪：无空串/undefined/null 值） */
     properties: Record<string, UmamiPropertyValue>;
+    /** 调用点/ALS 已知的画像，优先于 LRU 缓存（仅内存表示，payload 不外发） */
+    profile?: UmamiKnownProfile;
 };
 
 /**

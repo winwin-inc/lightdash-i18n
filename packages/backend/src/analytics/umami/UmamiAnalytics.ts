@@ -4,7 +4,11 @@ import { DedupeWindow } from './dedupeWindow';
 import { HIGH_FREQUENCY_EVENTS } from './mapping';
 import { buildPayload } from './payload';
 import { UmamiConfig, UmamiEvent, UmamiPropertyValue } from './types';
-import { UmamiUserResolver, UserProfileCache } from './userProfileCache';
+import {
+    UmamiUserResolver,
+    UmamiUserProfile,
+    UserProfileCache,
+} from './userProfileCache';
 
 // 只减少 HTTP 请求数，不减少行数；代价是进程被 kill 时最多丢 5s 的事件
 const FLUSH_INTERVAL_MS = 5000;
@@ -78,6 +82,19 @@ export class UmamiAnalytics {
     /** 注入用户画像解析器（App/SchedulerApp 在 models 就绪后调用） */
     setUserResolver(resolver: UmamiUserResolver): void {
         this.userProfileCache.setUserResolver(resolver);
+    }
+
+    /** 调用点已知画像时直接预热缓存（如登录 identify），后续无 ALS 的路径也能命中 */
+    primeProfile(userUuid: string, profile: UmamiUserProfile): void {
+        try {
+            this.userProfileCache.set(userUuid, profile);
+        } catch (e) {
+            Logger.debug(
+                `Umami prime profile failed: ${
+                    e instanceof Error ? e.message : String(e)
+                }`,
+            );
+        }
     }
 
     /** 入队一条事件；同步、永不抛错。命中画像时补充 user_email 等属性 */
@@ -323,7 +340,8 @@ export class UmamiAnalytics {
     }
 
     /**
-     * 画像命中则补属性；miss 不补（不阻塞）。
+     * 画像补属性，三级优先：ALS（event.profile）> LRU 缓存 > 不补。
+     * ALS 命中时顺带预热缓存，让后续无 ALS 的路径（scheduler/PAT）也能命中。
      * 高频事件只补 user_uuid/user_email/org_id（user_name/org_name 行数大、价值低，不补）。
      */
     private withUserProfile(event: UmamiEvent): UmamiEvent {
@@ -336,11 +354,59 @@ export class UmamiAnalytics {
             ...event.properties,
             user_uuid: event.distinctId,
         };
+        const isHighFrequency = HIGH_FREQUENCY_EVENTS.has(event.event);
+        const alsProfile = event.profile;
+        if (alsProfile !== undefined) {
+            if (alsProfile.email !== null && alsProfile.email !== '') {
+                properties.user_email = alsProfile.email;
+            }
+            if (
+                !isHighFrequency &&
+                alsProfile.name !== null &&
+                alsProfile.name !== ''
+            ) {
+                properties.user_name = alsProfile.name;
+            }
+            if (
+                !isHighFrequency &&
+                alsProfile.orgName !== null &&
+                alsProfile.orgName !== ''
+            ) {
+                properties.org_name = alsProfile.orgName;
+            }
+            // org_id：ALS 里没有，事件属性已有则不动，否则回落缓存
+            const cached = this.userProfileCache.get(event.distinctId);
+            if (
+                properties.org_id === undefined &&
+                cached !== null &&
+                cached.orgId !== null &&
+                cached.orgId !== ''
+            ) {
+                properties.org_id = cached.orgId;
+            }
+            // 预热缓存（orgId 取事件属性，缺失时保留缓存里的，避免缓存降级）
+            const orgIdFromEvent = event.properties.org_id;
+            const resolvedOrgId =
+                typeof orgIdFromEvent === 'string' && orgIdFromEvent !== ''
+                    ? orgIdFromEvent
+                    : (cached?.orgId ?? null);
+            // orgId 未知时**不**预热：否则 track() 紧接着的 maybePushProfile 会立刻
+            // 推一条缺 org_id 的 profile_set，并被「每用户每月」去重键锁死；
+            // 交给上面 get() 已触发的后台 load() 补全后再推（保持旧冷启语义）
+            if (resolvedOrgId !== null && resolvedOrgId !== '') {
+                this.userProfileCache.set(event.distinctId, {
+                    email: alsProfile.email,
+                    name: alsProfile.name,
+                    orgId: resolvedOrgId,
+                    orgName: alsProfile.orgName,
+                });
+            }
+            return { ...event, properties };
+        }
         const profile = this.userProfileCache.get(event.distinctId);
         if (profile === null) {
             return { ...event, properties };
         }
-        const isHighFrequency = HIGH_FREQUENCY_EVENTS.has(event.event);
         if (profile.email !== null && profile.email !== '') {
             properties.user_email = profile.email;
         }

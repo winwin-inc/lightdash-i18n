@@ -23,6 +23,29 @@ describe('requestContext', () => {
             },
         );
     });
+
+    it('keeps identity fields (userUuid/userEmail/userName/orgName) on the store', () => {
+        runWithUmamiContext(
+            {
+                client: 'web',
+                path: '/api/v1/x',
+                userUuid: 'u1',
+                userEmail: 'a@b.com',
+                userName: 'A B',
+                orgName: '品牌组织',
+            },
+            () => {
+                expect(getUmamiRequestContext()).toEqual({
+                    client: 'web',
+                    path: '/api/v1/x',
+                    userUuid: 'u1',
+                    userEmail: 'a@b.com',
+                    userName: 'A B',
+                    orgName: '品牌组织',
+                });
+            },
+        );
+    });
 });
 
 describe('resolveUmamiClient', () => {
