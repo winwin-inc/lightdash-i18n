@@ -1,5 +1,5 @@
 import { CliError } from '../cli/errors';
-import type { CommandBuildInput, CommandSpec, ToolCall } from '../types';
+import type { CommandBuildInput, OptionValue, CommandSpec, ToolCall } from '../types';
 
 /**
  * `msy-x spaces`：space 列表与关键词搜索。
@@ -30,7 +30,7 @@ const requireQuery = (query: string | undefined): string => {
 };
 
 const parsePositiveInt = (
-    raw: string | boolean | undefined,
+    raw: OptionValue,
     flag: string,
 ): number | null => {
     if (raw === undefined || raw === false) {
@@ -47,7 +47,7 @@ const parsePositiveInt = (
 };
 
 /** pageSize 合法域 1..100：低于 1 报 USAGE，超过 100 本地截断到 100 */
-const parsePageSize = (raw: string | boolean | undefined): number | null => {
+const parsePageSize = (raw: OptionValue): number | null => {
     const value = parsePositiveInt(raw, '--page-size');
     if (value === null) {
         return null;

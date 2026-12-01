@@ -148,3 +148,45 @@ test('auth login 对不可达站点：exit 6 + stderr 单行 JSON（悬空拒绝
         rmSync(isolatedConfig, { force: true });
     });
 });
+
+test('query --metrics 缺值：exit 2 + stderr 单行 JSON(USAGE)，不产出请求（0.3.2 修复）', (t) => {
+    if (skipIfNotBuilt(t)) return;
+    // 修复前：commander 把下一个选项当成值 → metrics=["--filter"]，且 exit 0 带着变形参数查数
+    const { code, stdout, stderr } = runWithEnv(
+        [
+            '--site', 'x', '--json', '--dry-run',
+            'query', '-e', 'example', '--metrics', '--filter', 'cls_4=即饮茶',
+        ],
+        { MSY_X_CONFIG: isolatedConfig },
+    );
+    assert.equal(code, 2, `应为 USAGE(2)，实际 ${code}；stderr: ${stderr}`);
+    assert.doesNotMatch(stdout, /\{"tool":/, '缺值时不得产出请求');
+    const lines = stderr.trim().split('\n');
+    assert.equal(lines.length, 1, `stderr 应为单行 JSON：${stderr}`);
+    const parsed = JSON.parse(lines[0]) as {
+        error: { code: string; message: string; hint: string };
+    };
+    assert.equal(parsed.error.code, 'USAGE');
+    assert.match(parsed.error.message, /--metrics 缺少参数值/);
+    assert.match(parsed.error.message, /"--filter"/);
+    assert.match(parsed.error.hint, /去掉 --metrics/);
+});
+
+test('query 重复 --filter：全部进入请求（0.3.2 修复，修复前只剩最后一个）', (t) => {    if (skipIfNotBuilt(t)) return;
+    const { code, stdout } = runWithEnv(
+        [
+            '--site', 'x', '--json', '--dry-run',
+            'query', '-e', 'example',
+            '--filter', 'cls_4=即饮茶', '--filter', 'month=202603',
+        ],
+        { MSY_X_CONFIG: isolatedConfig },
+    );
+    assert.equal(code, 0);
+    const parsed = JSON.parse(stdout.trim()) as {
+        args: { filters: { dimensions: Array<{ fieldId: string; values: string[] }> } };
+    };
+    assert.deepEqual(parsed.args.filters.dimensions, [
+        { fieldId: 'cls_4', operator: 'equals', values: ['即饮茶'] },
+        { fieldId: 'month', operator: 'equals', values: ['202603'] },
+    ]);
+});

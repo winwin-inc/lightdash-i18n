@@ -1,5 +1,5 @@
 import { CliError } from '../cli/errors';
-import type { CommandBuildInput, CommandSpec, ToolCall } from '../types';
+import type { CommandBuildInput, OptionValue, CommandSpec, ToolCall } from '../types';
 
 /**
  * `msy-x charts`（设计稿 §6.2，v2 真实入参）：
@@ -30,7 +30,7 @@ const requireQuery = (query: string | undefined): string => {
 };
 
 const parsePositiveInt = (
-    raw: string | boolean | undefined,
+    raw: OptionValue,
     flag: string,
 ): number | null => {
     if (raw === undefined || raw === false) return null;
@@ -44,11 +44,11 @@ const parsePositiveInt = (
     return value;
 };
 
-const parseLimit = (raw: string | boolean | undefined): number | null =>
+const parseLimit = (raw: OptionValue): number | null =>
     parsePositiveInt(raw, '--limit');
 
 const parseValueFormat = (
-    raw: string | boolean | undefined,
+    raw: OptionValue,
 ): 'raw' | 'formatted' | null => {
     if (raw === undefined || raw === false || raw === '') return null;
     if (raw !== 'raw' && raw !== 'formatted') {

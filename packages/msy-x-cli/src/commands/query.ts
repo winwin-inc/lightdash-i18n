@@ -54,7 +54,7 @@ const parseFieldList = (value: unknown, flag: string): string[] => {
     return items;
 };
 
-/** 可重复 option（commander 收集为 string[]）归一化 */
+/** 可重复 option（挂载层按 CommandOptionSpec.repeatable 收集为 string[]）归一化 */
 const readRepeatable = (value: unknown): string[] => {
     if (value === undefined || value === false) return [];
     if (typeof value === 'string') return value === '' ? [] : [value];
@@ -525,6 +525,7 @@ export const queryCommands: CommandSpec[] = [
             {
                 flags: '--filter <fieldId=value>',
                 description: '维度等值过滤，可重复，多值逗号分隔（operator=equals）',
+                repeatable: true,
             },
             {
                 flags: '--filters-json <json>',
@@ -596,6 +597,7 @@ export const queryCommands: CommandSpec[] = [
             {
                 flags: '--sort <fieldId:asc|desc>',
                 description: '排序，可重复，缺省 asc',
+                repeatable: true,
             },
             {
                 flags: '--filters-json <json>',

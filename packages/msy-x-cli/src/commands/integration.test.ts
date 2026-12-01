@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Command } from 'commander';
 import { CliError } from '../cli/errors';
+import { buildProgram } from '../index';
 import {
     DEFAULT_TIMEOUT_MS,
     MAX_TIMEOUT_MS,
@@ -937,6 +938,144 @@ test('挂载端到端：query --dry-run 输出 run_semantic_metric_query', async
             process.env.MSY_X_CONFIG = previous;
         }
     }
+});
+
+/**
+ * 隔离配置下跑**真实入口装配**（buildProgram：enablePositionalOptions / exitOverride /
+ * 屏蔽 commander 文案），返回 stdout 与抛出的错误（两者都要断言）。
+ * 不复用上面的 runProgram：那是裸 new Command()，没开 positional options，
+ * `query flat -e x` 会把 -e 吃给父命令，与真实 CLI 行为不一致。
+ */
+const runProgramOutcome = async (
+    argv: string[],
+): Promise<{ stdout: string; error: unknown }> => {
+    const previous = process.env.MSY_X_CONFIG;
+    process.env.MSY_X_CONFIG = '/tmp/msy-x-cli-integration-none.yaml';
+    let error: unknown = null;
+    try {
+        const stdout = await captureStdout(async () => {
+            try {
+                const program = buildProgram();
+                registerCommands(program);
+                await program.parseAsync(argv, { from: 'user' });
+            } catch (caught) {
+                error = caught;
+            }
+        });
+        return { stdout, error };
+    } finally {
+        if (previous === undefined) {
+            delete process.env.MSY_X_CONFIG;
+        } else {
+            process.env.MSY_X_CONFIG = previous;
+        }
+    }
+};
+
+type DryRunArgs = Record<string, unknown> & {
+    filters?: { dimensions?: unknown[]; metrics?: unknown[] };
+    metrics?: string[];
+    vizConfig?: { sorts?: unknown[] };
+};
+
+const dryRunArgsOf = (stdout: string): DryRunArgs =>
+    (dryRunLineOf(stdout) as { args: DryRunArgs }).args;
+
+/* 重复 flag 与缺值保护：必须走真实 commander 解析（旧用例直接往 options 塞数组，
+ * 测不到注册层） */
+
+test('挂载端到端：重复 --filter 全部进入 filters.dimensions（AND），顺序保留', async () => {
+    const { stdout, error } = await runProgramOutcome([
+        'query', '-e', 'example', '--filter', 'cls_4=即饮茶', '--filter', 'month=202603', '--dry-run',
+    ]);
+    assert.equal(error, null);
+    assert.deepEqual(dryRunArgsOf(stdout).filters?.dimensions, [
+        { fieldId: 'cls_4', operator: 'equals', values: ['即饮茶'] },
+        { fieldId: 'month', operator: 'equals', values: ['202603'] },
+    ]);
+});
+
+test('挂载端到端：--filter 与 --filters-json 合并，维度与指标条件都不丢', async () => {
+    const json = JSON.stringify({
+        dimensions: [{ fieldId: 'x', operator: 'equals', values: [1] }],
+        metrics: [{ fieldId: 'm', operator: 'gt', values: [5] }],
+    });
+    const { stdout, error } = await runProgramOutcome([
+        'query', '-e', 'example', '--filters-json', json, '--filter', 'a=1', '--filter', 'b=2', '--dry-run',
+    ]);
+    assert.equal(error, null);
+    const { filters } = dryRunArgsOf(stdout);
+    assert.deepEqual(filters?.dimensions, [
+        { fieldId: 'x', operator: 'equals', values: [1] },
+        { fieldId: 'a', operator: 'equals', values: ['1'] },
+        { fieldId: 'b', operator: 'equals', values: ['2'] },
+    ]);
+    assert.deepEqual(filters?.metrics, [{ fieldId: 'm', operator: 'gt', values: [5] }]);
+});
+
+test('挂载端到端：重复的非 repeatable 选项（--filters-json）仍只保留最后一个', async () => {
+    const first = JSON.stringify({ dimensions: [{ fieldId: 'first', operator: 'equals', values: [1] }] });
+    const second = JSON.stringify({ dimensions: [{ fieldId: 'second', operator: 'equals', values: [2] }] });
+    const { stdout, error } = await runProgramOutcome([
+        'query', '-e', 'example', '--filters-json', first, '--filters-json', second, '--dry-run',
+    ]);
+    assert.equal(error, null);
+    assert.deepEqual(dryRunArgsOf(stdout).filters?.dimensions, [
+        { fieldId: 'second', operator: 'equals', values: [2] },
+    ]);
+});
+
+test('挂载端到端：query flat 重复 --sort 全部收集', async () => {
+    const { stdout, error } = await runProgramOutcome([
+        'query', 'flat', '-e', 'example', '--metrics', 'm', '--sort', 'a:asc', '--sort', 'b:desc', '--dry-run',
+    ]);
+    assert.equal(error, null);
+    assert.deepEqual(dryRunArgsOf(stdout).vizConfig?.sorts, [
+        { fieldId: 'a', descending: false },
+        { fieldId: 'b', descending: true },
+    ]);
+});
+
+test('挂载端到端：必填值选项缺值 → USAGE 且不产出 dry-run 请求（下一选项不被当成值）', async () => {
+    for (const argv of [
+        ['query', '-e', 'example', '--metrics', '--filter', 'cls_4=即饮茶'],
+        ['query', '--metrics', '-e', 'example'],
+        ['query', '-e', 'example', '--limit', '--json'],
+        ['query', '-e', 'example', '--metrics', '--filter=cls_4=即饮茶'],
+    ]) {
+        const { stdout, error } = await runProgramOutcome([...argv, '--dry-run']);
+        assert.ok(error instanceof CliError, `${argv.join(' ')} 应抛 CliError`);
+        assert.equal(error.code, 'USAGE');
+        assert.equal(error.exitCode, 2);
+        assert.match(error.message, /缺少参数值/);
+        assert.doesNotMatch(stdout, /\{"tool":/, '缺值时不得产出请求');
+    }
+});
+
+test('挂载端到端：--metrics "" 与省略 --metrics 都是合法的空指标数组', async () => {
+    const empty = await runProgramOutcome([
+        'query', '-e', 'example', '--metrics', '', '--filter', 'month=202603', '--dry-run',
+    ]);
+    assert.equal(empty.error, null);
+    assert.deepEqual(dryRunArgsOf(empty.stdout).metrics, []);
+    assert.deepEqual(dryRunArgsOf(empty.stdout).filters?.dimensions, [
+        { fieldId: 'month', operator: 'equals', values: ['202603'] },
+    ]);
+
+    const omitted = await runProgramOutcome(['query', '-e', 'example', '--dimensions', 'a', '--dry-run']);
+    assert.equal(omitted.error, null);
+    assert.deepEqual(dryRunArgsOf(omitted.stdout).metrics, []);
+});
+
+test('挂载端到端：缺值保护不误伤以 - 开头的合法值', async () => {
+    // 以 - 开头但不是本命令已知 flag 的值照常接受（只认已知 flag，不按前缀一刀切）
+    const { stdout, error } = await runProgramOutcome([
+        'query', '-e', 'example', '--filter', '-odd_field=1', '--dry-run',
+    ]);
+    assert.equal(error, null);
+    assert.deepEqual(dryRunArgsOf(stdout).filters?.dimensions, [
+        { fieldId: '-odd_field', operator: 'equals', values: ['1'] },
+    ]);
 });
 
 test('挂载端到端：dashboards code 别名 → get_dashboard_code', async () => {

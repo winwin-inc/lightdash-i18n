@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { Option } from 'commander';
 import type { Command } from 'commander';
 import { CliError } from '../cli/errors';
 import { readNoBrowser } from '../cli/flags';
@@ -16,7 +17,9 @@ import type {
     CliConfig,
     CommandBuildInput,
     CommandContext,
+    CommandOptionSpec,
     CommandSpec,
+    OptionValue,
     SiteProfile,
 } from '../types';
 import { runAuthCommand, authCommands } from './auth';
@@ -92,6 +95,49 @@ const longFlagOf = (flags: string): string | null => {
         .split(/[ ,]+/)
         .find((token) => token.startsWith('--'));
     return long === undefined ? null : long;
+};
+
+/** '-e, --explore <name>' → ['-e', '--explore']；'--json' → ['--json'] */
+const flagTokensOf = (flags: string): string[] =>
+    flags.split(/[ ,]+/).filter((token) => token.startsWith('-'));
+
+/** 挂载层 parseArg 的运行时形态：非 repeatable 回原值，repeatable 累加为数组 */
+type OptionParser = (
+    value: string,
+    previous: OptionValue,
+) => string | string[];
+
+/**
+ * 必填值 / 可重复选项的 commander parseArg（挂载层统一装配，各命令文件不重复写）：
+ *
+ * - **缺值保护**：`--metrics --filter x=y` 这类漏写值时，commander 默认把下一个选项
+ *   当成值（本例 metrics 变成 ["--filter"]，后面的 x=y 还会被静默吞掉），带着变形
+ *   参数继续查数。这里识别“值是本命令已注册的另一个 flag”直接报 USAGE；
+ *   只认已知 flag，不按 `-` 前缀一刀切，避免误伤 `--file -`、`--search "-x"` 等合法值。
+ * - **重复收集**：commander 默认对重复 flag 只留最后一个值，声明 repeatable 的选项
+ *   在此收集为 string[]，由各 build 用 readRepeatable 归一化。
+ *
+ * 抛 CliError（非 InvalidArgumentError）：commander 原样上抛，main 转 USAGE / exit 2。
+ */
+const makeOptionParser = (
+    option: CommandOptionSpec,
+    knownFlagTokens: Set<string>,
+): OptionParser | null => {
+    const requiresValue = option.flags.includes('<');
+    if (!requiresValue && option.repeatable !== true) return null;
+    const long = longFlagOf(option.flags) ?? option.flags;
+    return (value, previous) => {
+        const bare = value.split('=')[0];
+        if (knownFlagTokens.has(value) || knownFlagTokens.has(bare)) {
+            throw new CliError({
+                code: 'USAGE',
+                message: `${long} 缺少参数值：把下一个选项 "${value}" 当成了值`,
+                hint: `请在 ${long} 后面紧跟它的值（空值写 ${long}=，部分 shell 会丢掉空字符串参数）；如果本来就想省略这个选项，直接去掉 ${long}`,
+            });
+        }
+        if (option.repeatable !== true) return value;
+        return [...(Array.isArray(previous) ? previous : []), value];
+    };
 };
 
 const str = (value: unknown): string | null => {
@@ -271,6 +317,8 @@ const runQueryFile = async (
     const conflicting = QUERY_FLAG_KEYS.filter((key) => {
         const value = opts[key];
         if (value === undefined || value === false) return false;
+        // repeatable 选项未传时为 undefined；空数组同样视为未设置
+        if (Array.isArray(value)) return value.length > 0;
         if (typeof value === 'string') return value.trim() !== '';
         return true;
     });
@@ -413,8 +461,8 @@ const dispatch = async (
 
     const input: CommandBuildInput = {
         args: positional,
-        // 运行时含 commander 收集的数组（可重复 flag 如 --filter），由各 build 自行归一化
-        options: opts as Record<string, string | boolean | undefined>,
+        // 运行时含 commander 收集的数组（repeatable flag 如 --filter），由各 build 自行归一化
+        options: opts as CommandBuildInput['options'],
         projectUuid: ctx.options.projectUuid,
     };
     const calls = spec.build(input);
@@ -552,8 +600,24 @@ export const registerCommands = (program: Command): void => {
             for (const token of positionalTokens) {
                 command.argument(token, token.replace(/[<[\]>]/g, ''));
             }
+            // 缺值保护要认得本命令的全部 flag（自身 + 全局 + help/version），先算集合再挂载
+            const knownFlagTokens = new Set<string>([
+                '-h',
+                '--help',
+                '-v',
+                '--version',
+                ...spec.options.flatMap((option) => flagTokensOf(option.flags)),
+                ...GLOBAL_FLAG_SPECS.flatMap((global) => flagTokensOf(global.flags)),
+            ]);
             for (const option of spec.options) {
-                if (option.defaultValue !== undefined) {
+                const parseArg = makeOptionParser(option, knownFlagTokens);
+                if (parseArg !== null) {
+                    const commanderOption = new Option(option.flags, option.description);
+                    if (option.defaultValue !== undefined) {
+                        commanderOption.default(option.defaultValue);
+                    }
+                    command.addOption(commanderOption.argParser(parseArg));
+                } else if (option.defaultValue !== undefined) {
                     command.option(option.flags, option.description, option.defaultValue);
                 } else {
                     command.option(option.flags, option.description);

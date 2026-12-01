@@ -1,5 +1,5 @@
 import { CliError } from '../cli/errors';
-import type { CommandBuildInput, CommandSpec, ToolCall } from '../types';
+import type { CommandBuildInput, OptionValue, CommandSpec, ToolCall } from '../types';
 
 /**
  * `msy-x fields find <query>`：在指定表内按字段标签搜索字段。
@@ -28,7 +28,7 @@ const requireQuery = (query: string | undefined): string => {
 };
 
 const parsePositiveInt = (
-    raw: string | boolean | undefined,
+    raw: OptionValue,
     flag: string,
 ): number | null => {
     if (raw === undefined || raw === false) {
