@@ -332,6 +332,7 @@ const UserAccessList: FC<UserAccessListProps> = ({
                     hasPreviousPage={page > 1}
                     onNextPage={handleNextPage}
                     onPreviousPage={handlePreviousPage}
+                    onPageChange={setPage}
                     style={{ alignSelf: 'flex-end' }}
                 />
             )}
@@ -465,6 +466,7 @@ const GroupsAccessList: FC<GroupAccessListProps> = ({
                     hasPreviousPage={page > 1}
                     onNextPage={handleNextPage}
                     onPreviousPage={handlePreviousPage}
+                    onPageChange={setPage}
                     style={{ alignSelf: 'flex-end' }}
                 />
             )}

@@ -22,8 +22,12 @@ type PaginateControlProps = GroupProps & {
     hasPreviousPage: boolean;
     onNextPage: () => void;
     hasNextPage: boolean;
-    /** 1-based page index */
-    onPageChange?: (page: number) => void;
+    /**
+     * 1-based page index。**必填**：页码按钮 / 首末页 / 跳转输入框都靠它工作，
+     * 只传 onPreviousPage / onNextPage 会让 `Pagination.Items` 渲染出「看着能点、点了没反应」
+     * 的页码（共享空间弹窗曾因此无法翻页）。箭头仍走 onPreviousPage / onNextPage。
+     */
+    onPageChange: (page: number) => void;
     compact?: boolean;
 };
 
@@ -47,9 +51,6 @@ const PaginateControl: FC<PaginateControlProps> = ({
     }, [currentPage]);
 
     const goToPage = (page: number) => {
-        if (!onPageChange) {
-            return;
-        }
         const next = Math.min(Math.max(1, Math.round(page)), safeTotalPages);
         setDraftPage(next);
         if (next !== currentPage) {
@@ -65,7 +66,7 @@ const PaginateControl: FC<PaginateControlProps> = ({
         goToPage(draftPage);
     };
 
-    const pageInput = onPageChange ? (
+    const pageInput = (
         <NumberInput
             size="xs"
             w={compact ? 36 : 56}
@@ -85,10 +86,6 @@ const PaginateControl: FC<PaginateControlProps> = ({
             }}
             aria-label={t('components_common_paginate.jump_to_page')}
         />
-    ) : (
-        <Text span fw={600} color="black" size="xs">
-            {currentPage}
-        </Text>
     );
 
     const paginationControls = (
@@ -98,19 +95,17 @@ const PaginateControl: FC<PaginateControlProps> = ({
             value={currentPage}
             siblings={1}
             boundaries={1}
-            onChange={onPageChange ? goToPage : undefined}
+            onChange={goToPage}
             onNextPage={onNextPage}
             onPreviousPage={onPreviousPage}
         >
             <Group spacing={4} noWrap position="center">
-                {onPageChange ? (
-                    <Pagination.First
-                        icon={IconChevronsLeft}
-                        disabled={!hasPreviousPage}
-                        onClick={() => goToPage(1)}
-                        aria-label={t('components_common_paginate.first')}
-                    />
-                ) : null}
+                <Pagination.First
+                    icon={IconChevronsLeft}
+                    disabled={!hasPreviousPage}
+                    onClick={() => goToPage(1)}
+                    aria-label={t('components_common_paginate.first')}
+                />
                 <Pagination.Previous
                     icon={IconChevronLeft}
                     disabled={!hasPreviousPage}
@@ -120,19 +115,17 @@ const PaginateControl: FC<PaginateControlProps> = ({
                     icon={IconChevronRight}
                     disabled={!hasNextPage}
                 />
-                {onPageChange ? (
-                    <Pagination.Last
-                        icon={IconChevronsRight}
-                        disabled={!hasNextPage}
-                        onClick={() => goToPage(safeTotalPages)}
-                        aria-label={t('components_common_paginate.last')}
-                    />
-                ) : null}
+                <Pagination.Last
+                    icon={IconChevronsRight}
+                    disabled={!hasNextPage}
+                    onClick={() => goToPage(safeTotalPages)}
+                    aria-label={t('components_common_paginate.last')}
+                />
             </Group>
         </Pagination.Root>
     );
 
-    if (compact && onPageChange) {
+    if (compact) {
         return (
             <Group noWrap spacing={4} align="center" {...rest}>
                 {paginationControls}
