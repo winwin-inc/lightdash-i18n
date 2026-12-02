@@ -1,8 +1,10 @@
 # 【问题反馈】collect.dev 适配层 → insight.dev Umami：客户端 IP 间歇性未转交，同一用户会话被随机拆分
 
-> **状态：已闭环（2026-12-01）**。IP 部分：适配层修复（umami-adapter `16f1ea2`，dev 13:21 部署，
-> 按本文「附」复现步骤验证通过：新增恰好 2 条会话、地区有值）。hostname 部分：根因在
-> Lightdash 侧（`$url` 相对/缺失），本仓已改为绝对 URL，见下「结论」。prod 两侧均未部署。
+> **状态：已闭环，dev / prod 两侧均已修复并验证（2026-12-01 ~ 12-02）**。IP 部分：适配层修复
+> （umami-adapter `16f1ea2`，dev 13:21 部署，按本文「附」复现步骤验证通过：新增恰好 2 条会话、地区有值；
+> prod 另有网段问题，`ccba8f0` 于 12-01 19:2x 生效，见结论 1「prod 补充」）。hostname 部分：根因在
+> Lightdash 侧（`$url` 相对/缺失），本仓已改为绝对 URL（`37cf2fe4b`，`v2.8.6` 起），prod 内部站
+> 12-01 18:07 起会话 hostname 已为 `lightdash.banmahui.cn`。历史碎片数据 12-02 已清理，口径见结论 3。
 > 关联：[`umami-analytics-audit.md`](./umami-analytics-audit.md)（埋点数据质量审计）、[`umami-analytics.md`](./umami-analytics.md) §4.3（前后端各一条会话的设计）、§5.1（`$url` 口径）
 
 ## 结论（2026-12-01，代码级核对两侧仓库）
@@ -17,10 +19,23 @@
   适配层问的「后端 node-fetch 是否透传了入站 XFF」答案是否。
 - 浏览器侧第一段出现内网地址，与客户端本地是否经过 HTTP 代理 / VPN 一致（11:17~11:29 与
   11:43 两个窗口只有客户端网络路径在变），属客户端网络环境，适配层新逻辑已免疫。
-- **prod 部署前必须核对**：umami-adapter `k8s/overlays/prod` 未覆盖 `TRUSTED_PROXY_CIDRS`，
-  会沿用 dev 的 `10.200.0.0/16,172.16.0.0/16`；而 prod APISIX `real-ip` 用的是
-  `172.16.0.0/16,10.141.0.0/16`（k8s-config master）。漏掉某一跳不会报错，会把 SNAT 地址当客户端 IP，
-  等于把同一个 bug 带到 prod。
+- **prod 补充（2026-12-01，已修）**：上面预判的风险在 prod 实际发生了。`16f1ea2` 镜像上线后 prod 仍
+  间歇性拆会话：`k8s/overlays/prod` 确实未覆盖 `TRUSTED_PROXY_CIDRS`，沿用 dev 的 `10.200.0.0/16`，而 prod
+  Pod/CNI 网段是 `10.141.0.0/16`。prod APISIX 访问日志 `$remote_addr` 既有 SNAT 后的节点 IP（`172.16.3.x`，
+  在可信列表内 → 取到真实 IP），也有未 SNAT 的节点 CNI 网关（`10.141.4.1 / 7.1 / 9.1`，不在列表内 →
+  被当成客户端 IP → 私网无地区），同一用户相邻两次请求落在不同路径就被拆成两条。
+  修复 umami-adapter `ccba8f0`（12-01 19:2x `apply -k overlays/prod` + rollout restart）：overlay 补
+  `TRUSTED_PROXY_CIDRS=127.0.0.1/32,10.141.0.0/16,172.16.0.0/16`；adapter 改为私网地址（RFC1918 等）
+  一律不作客户端 IP，XFF 无公网候选时返回 `None`（不再回退直连对端 = APISIX Pod IP），CGNAT `100.64/10`
+  保留为候选。效果：prod 最后一条地区为空的碎片在 19:11，之后 0 条。三个要记住的点：
+  - overlay 里提交的镜像 tag **不是**线上真值：流水线 pin 只改工作区、不回写仓库，每次发版后仓库就落后
+    一版，`ccba8f0` 把 tag 对齐到 `2026120116f1` 只是当时的一次性快照。**prod 永远不要手工
+    `kubectl apply -k`**，会把线上回滚到仓库里的旧 tag。
+  - `a421dd0`（12-01 19:38）删除了 Jenkinsfile 的 `Confirm Prod` input：main 分支现在构建完**直接部署 prod**，
+    没有人工确认环节。
+  - `ip=None` 时 adapter 不设 XFF，Umami 退到 socket 对端 = adapter Pod IP，「固定视角」成立的前提是
+    `replicas: 1`，扩容或 Pod 重启后这个值会变；另外 None 会让同 UA 的用户合并进一条会话（有意取舍：
+    稳定合并好过随机拆分）。
 
 **2. hostname 全是 localhost —— 不是预发 BASE_URL 问题，是本仓 `$url` 口径问题，已修。**
 
@@ -35,12 +50,26 @@
   **经本地代理 / 端口转发以 `http://localhost:xxxx` 访问时 hostname 仍会是 localhost**——那是真实
   访问域名，验证请直接走 `https://x.pre.banmahui.cn`。
 
-**3. 历史错误数据：保留，不删。** 预发复测通过（2026-12-01 16:00 CST 起，浏览器 + 后端会话 hostname 均为
-`x.pre.banmahui.cn`，不再拆会话）。之前的会话 hostname 为 localhost、12-01 11:17~11:29 的 5 条拆分会话，
-事件本身（`page_view` / `dashboard_view` / `query_executed` …）都是真实使用记录，只是会话属性错了；
-Umami 3.5 的 `DELETE /api/websites/{id}/sessions/{sessionId}` 会连带删掉会话下全部事件，不值得。
-分析时按 `hostname != 'localhost'` 或时间边界过滤；若历史 hostname 维度必须正确，让运维在 Umami 库上
-一次性 `UPDATE website_event SET hostname=<站点域名> WHERE website_id=… AND hostname='localhost'`（dev 站与内部站 prod 各自对应自己的域名），比删数据安全。
+**3. 历史错误数据：按「有没有地区」分两类处置（2026-12-02 定稿并执行）。**
+
+- **A 类 · 保留**：`hostname='localhost'` 但地区正常 —— 事件都是真实使用记录，只是 hostname 错。
+  prod 内部站（`lightdash.banmahui.cn`，website `3b369999-…`）12-01 18:07 前共
+  **46 会话 / 831 pageview / 1,293 事件**，一条未删；预发 / dev 站同理保留（预发 12-01 16:00 CST 起
+  hostname 已为 `x.pre.banmahui.cn`，不再拆会话）。分析时按时间边界过滤：prod ≥ 12-01 18:07、
+  预发 ≥ 12-01 16:00，或 `hostname != 'localhost'`。若历史 hostname 维度必须正确，让运维在 Umami 库
+  一次性 `UPDATE website_event SET hostname=<站点域名> WHERE website_id=… AND hostname='localhost'`
+  （v3.5.0 的 `hostname` 只落在 `website_event`，迁移 `09_update_hostname_region` 已把它从 `session`
+  挪走；dev 站与内部站 prod 各自对应自己的域名）。
+- **B 类 · 已删**：地区为空（`country` 为 null）的碎片会话 —— 客户端 IP 被解析成私网地址的产物，
+  1 事件 / 1 会话、无法归属，没有分析价值。12-02 08:59 对 prod 内部站执行
+  `DELETE /api/websites/{websiteId}/sessions/{sessionId}`（v3.5.0：事务内连带删 `website_event` /
+  `event_data` / `session_data` / 回放 / 热图等，按 `websiteId + sessionId` 限定），共
+  **25 会话 / 10 pageview / 55 事件**，时间 12-01 15:18 → 19:11（15 条在 `v2.8.6` 之前、10 条在 CIDR
+  修复之前），25/25 返回 `200`。复核：总会话 97 → 72，A 类 46 / 831 / 1,293 原样，地区为空 0，
+  已删 id 残留 0，修复后新碎片 0。dev 站 12-01 11:17~11:29 的 5 条碎片**未处理**，需要时同法清理。
+- **以后的口径**：修复后 prod 出现地区为空的会话 = 链路上没找到公网 IP，应当接近 0；一旦再现是回归
+  信号，先查原因，不要当垃圾静默删掉。
+- 注意：用户级 env 里的 `UMAMI_TOKEN_PROD` 这把 key **带删除权限**（`canDeleteWebsite` 直接放行），别外泄。
 
 ## 环境
 
@@ -100,9 +129,18 @@ Umami 3.5 的 `DELETE /api/websites/{id}/sessions/{sessionId}` 会连带删掉�
 - 会话 `country / region` 稳定有值，不随请求随机变化；
 - `hostname` 为真实访问域名。
 
-## 对照
+## 对照：prod（`collect.banmahui.cn` → `insight.banmahui.cn`）
 
-prod（`collect.banmahui.cn` → `insight.banmahui.cn`）为独立一套，Lightdash 侧会在正式上线后单独验证；若 prod 与 dev 配置一致，建议一并检查。
+独立一套，2026-12-01 已验证，比 dev 多一层问题：
+
+- Lightdash 侧埋点开在 **`lightdash-internal`**（内部站 `lightdash.banmahui.cn`，k8s-config `master`
+  `84a6be92`，11-30 上线），`SITE_URL=https://lightdash.banmahui.cn` 配置正确；主站 `lightdash/` 未开。
+- 12-01 ~18:07：会话 hostname 全为 `localhost`（当时镜像是 11-30 的 `v2.8.4`，不含 `37cf2fe4b`）；升级到
+  `v2.8.6` 后 36 条会话 hostname 全部为 `lightdash.banmahui.cn`，分界干净。
+- 适配层 prod 网段问题与修复见结论 1「prod 补充」；历史数据处置见结论 3。
+- 适配层侧曾反馈「hostname=localhost 需 Lightdash 侧配 BASE_URL」，结论一致地**不是**配置问题：Lightdash
+  没有 `BASE_URL`，前端 `$url` 取 `location.origin`，经端口转发以 `localhost` 访问时显示 localhost 属
+  真实访问域名，已按本仓 `37cf2fe4b` 修复闭环。
 
 ## 附：如何复现与验证
 
