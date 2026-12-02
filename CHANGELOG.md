@@ -9,9 +9,12 @@
 
 ## v2.8.7 (2026-12-02)
 
-> 本版主题：**埋点：非浏览器路径的画像补全与 MCP 打标**。prod 侧会话随机拆分 / hostname 全为 localhost 已在
-> v2.8.6 与适配层 `ccba8f0` 闭环（见 `docs/ops/umami-collect-ip-forwarding-issue.md`）；本版补齐 PAT / MCP / CLI /
+> 本版主题：**埋点：非浏览器路径的画像补全与 MCP 打标**；另修复共享空间弹窗分页。prod 侧会话随机拆分 / hostname 全为 localhost
+> 已在 v2.8.6 与适配层 `ccba8f0` 闭环（见 `docs/ops/umami-collect-ip-forwarding-issue.md`）；本版补齐 PAT / MCP / CLI /
 > 定时任务这类**不登录路径**的后端会话画像，并让外部 lightdash-mcp 的查询能与普通 API 分开统计。
+>
+> **tag 说明**：首次推送的 `v2.8.7`（`64b85f443`）构建已手动取消，随后删除远端 tag 并在本提交上重新打同一版本号；
+> 镜像与 OSS `static/2.8.7/` 以本次构建为准。
 
 -   **埋点：画像缓存冷启后立即补推 profile_set（对外有变化）**
     -   根因：`maybePushProfile` 在 LRU 未命中时直接返回，只能等同一用户在**同一副本**上的下一条事件；
@@ -25,6 +28,11 @@
         按路径判不出而回落 `api`；prod 上 `client=api` 的 `query_executed` 与 `query_context=mcp` 数量完全重合
 -   **文档**：prod 适配层网段修复（Pod/CNI `10.141.0.0/16`）与历史碎片清理记录
     （`umami-collect-ip-forwarding-issue.md`）；`umami-analytics.md` §4.3 画像口径与 `client` 码值来源同步
+-   **修复：共享空间弹窗分页页码点击无效（对外有变化）**
+    -   根因：`PaginateControl` 只在传入 `onPageChange` 时才接上页码点击，但页码按钮无论如何都渲染；
+        共享空间的用户 / 组列表只传了箭头回调 → 页码看着能点、点了没反应
+    -   `onPageChange` 改为必填（TS 编译期拦住漏接线的调用方）；共享空间两个列表与查询警告弹层
+        （同样漏传）一并补上；新增 `PaginateControl.test.tsx` 5 例
 
 ## v2.8.6 (2026-12-01)
 
