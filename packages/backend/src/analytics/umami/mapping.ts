@@ -135,6 +135,12 @@ export const mapLightdashEvent = (
     // 公共属性：client 恒写；app_version 只给低频事件（高频事件由 lib.$lib_version 兜底）
     umamiProperties.client =
         umamiProperties.client ?? (ctx.client || 'unknown');
+    // 外部 lightdash-mcp 用用户 PAT 调 /api/v1/projects/…（不是内置的 /api/v1/mcp），
+    // requestContext 按路径判不出 mcp 而回落 api；它在请求体里带 context=mcp，以此为准打标，
+    // 否则 MCP 查询会和普通 API 调用混在一起（prod 上 client=api 的 query_executed 全是 MCP）
+    if (umamiProperties.query_context === 'mcp') {
+        umamiProperties.client = 'mcp';
+    }
     if (!HIGH_FREQUENCY_EVENTS.has(umamiEventName)) {
         umamiProperties.app_version = String(VERSION);
     }

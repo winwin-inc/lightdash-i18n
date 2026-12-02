@@ -113,7 +113,7 @@ Node    node-fetch(data_list)         ├→ collect.banmahui.cn/api/gp?project&
 |---|---|---|---|
 | `user_email` | 邮箱 | 前端 `user.email`；后端 **ALS `req.user` 优先**（`withUserProfile` 三级：ALS > LRU > 不写），无 ALS 的路径（PAT / scheduler）回落 LRU（TTL 60min，登录时预热） | **全部**事件 |
 | `org_id` | 组织 uuid | 同上 | **全部**事件 |
-| `client` | `web` / `lightdash-cli` / `lightdash-cli-ci` / `mcp` / `scheduler` / `api` / `headless` | 前端固定 `web`；后端 ALS（读 `Lightdash-Request-Method`）+ 路径 | **全部**事件 |
+| `client` | `web` / `lightdash-cli` / `lightdash-cli-ci` / `mcp` / `scheduler` / `api` / `headless` | 前端固定 `web`；后端 ALS（读 `Lightdash-Request-Method`）+ 路径；`query_context=mcp` 时强制 `mcp`（外部 lightdash-mcp 用用户 PAT 走 `/api/v1/projects/…`，路径判不出） | **全部**事件 |
 | `user_name` / `org_name` | 显示名 / 组织中文名 | 同上 | 仅低频事件（高频组见 §7.1） |
 | `app_version` | 版本号 | `VERSION` | 仅低频事件 |
 | `env` | `UMAMI_COLLECT_ENVIRONMENT`（缺省 `mode`） | 后端 `lightdashConfig.umami.environment` → `health.umami.environment` | **仅 `profile_set`**（test/prod 是两个站点，事件里重复带无意义） |

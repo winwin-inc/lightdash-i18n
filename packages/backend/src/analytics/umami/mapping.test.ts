@@ -273,4 +273,42 @@ describe('mapLightdashEvent', () => {
             client: 'mcp',
         });
     });
+
+    it('query_context=mcp 时 client 打成 mcp（外部 lightdash-mcp 走 /api/v1/projects，路径判不出）', () => {
+        const apiCtx: UmamiMappingContext = {
+            ...ctx,
+            client: 'api',
+            path: '/api/v1/projects/p1/saved/c1/query',
+        };
+        const result = mapLightdashEvent(
+            {
+                event: 'query.executed',
+                userId: 'user-1',
+                properties: {
+                    context: 'mcp',
+                    projectId: 'proj-1',
+                    organizationId: 'org-1',
+                },
+            },
+            apiCtx,
+        );
+        expect(result?.event).toBe('query_executed');
+        expect(result?.properties).toMatchObject({
+            query_context: 'mcp',
+            client: 'mcp',
+            project_id: 'proj-1',
+            org_id: 'org-1',
+        });
+        // 非 mcp 上下文仍沿用请求来源判定的 client
+        const plain = mapLightdashEvent(
+            {
+                event: 'query.executed',
+                userId: 'user-1',
+                properties: { context: 'chartView' },
+            },
+            apiCtx,
+        );
+        expect(plain?.properties.client).toBe('api');
+        expect(plain?.properties.query_context).toBe('chartView');
+    });
 });
