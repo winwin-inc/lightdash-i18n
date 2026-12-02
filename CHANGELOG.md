@@ -7,6 +7,25 @@
 > -   自 **v2.0** 起产品主版本独立编号
 
 
+## v2.8.7 (2026-12-02)
+
+> 本版主题：**埋点：非浏览器路径的画像补全与 MCP 打标**。prod 侧会话随机拆分 / hostname 全为 localhost 已在
+> v2.8.6 与适配层 `ccba8f0` 闭环（见 `docs/ops/umami-collect-ip-forwarding-issue.md`）；本版补齐 PAT / MCP / CLI /
+> 定时任务这类**不登录路径**的后端会话画像，并让外部 lightdash-mcp 的查询能与普通 API 分开统计。
+
+-   **埋点：画像缓存冷启后立即补推 profile_set（对外有变化）**
+    -   根因：`maybePushProfile` 在 LRU 未命中时直接返回，只能等同一用户在**同一副本**上的下一条事件；
+        PAT / MCP / CLI 用户不登录、prod 双副本各自冷启 → 后端会话长期没有 `user_name / org_name`
+        （prod 上 3 个 MCP 用户的会话无名字，只能在库里查）
+    -   `UserProfileCache.inFlight` 改为 `Map<uuid, Promise>`，并发 miss 共享同一次解析；`get()` 新增
+        `onLoaded` 回调，解析完成后立即沿用触发事件的 `client / time / anonymousId` 走原 `pushProfile`
+        （每用户每月去重、空画像检查全部复用，回调异常只 debug）
+-   **埋点：`query_context=mcp` 时 `client` 打成 `mcp`**
+    -   外部 lightdash-mcp 用用户 PAT 调 `/api/v1/projects/…`（非内置 `/api/v1/mcp`），`requestContext`
+        按路径判不出而回落 `api`；prod 上 `client=api` 的 `query_executed` 与 `query_context=mcp` 数量完全重合
+-   **文档**：prod 适配层网段修复（Pod/CNI `10.141.0.0/16`）与历史碎片清理记录
+    （`umami-collect-ip-forwarding-issue.md`）；`umami-analytics.md` §4.3 画像口径与 `client` 码值来源同步
+
 ## v2.8.6 (2026-12-01)
 
 > 本版主题：**埋点 hostname 修正**（Umami 会话 hostname 全为 localhost）。`v2.8.6-test.1` 预发验证通过
