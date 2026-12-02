@@ -244,7 +244,9 @@ export class UmamiAnalytics {
      * - 只对真 uuid（真实用户）发，`server` / `anon:*` 跳过；
      * - 画像**直接读 UserProfileCache**，不看事件自身属性：高频事件会被
      *   withUserProfile 裁掉 user_name/org_name，照抄事件属性会导致会话属性缺名字；
-     * - 缓存未就绪（冷启动第一条）不发，否则一条只有 uuid 的画像会占掉整月去重键；
+     * - 缓存未就绪（冷启动第一条）本次不发（空画像会占掉整月去重键），但后台 load()
+     *   一完成就**立即补推一次**，不等该用户的下一条事件 —— PAT / MCP / CLI 用户不登录、
+     *   多副本各自冷启，靠下一条事件往往永远等不到（prod 上 MCP 用户会话长期无名字的根因）；
      * - 每用户每月一次（见 profileDedupeKey），成本约 1 条报文 + ~7 行 session_data；
      * - 写的是**服务端会话**（session key 含 IP/UA），不会覆盖浏览器会话的属性。
      */
@@ -252,10 +254,21 @@ export class UmamiAnalytics {
         if (!isUuid(event.distinctId)) {
             return;
         }
-        const profile = this.userProfileCache.get(event.distinctId);
+        const profile = this.userProfileCache.get(event.distinctId, (loaded) => {
+            // 冷缓存：沿用触发事件的 client / time / anonymousId，保证 profile_set 与那条事件落在同一会话
+            this.pushProfileFromCache(event, loaded);
+        });
         if (profile === null) {
             return;
         }
+        this.pushProfileFromCache(event, profile);
+    }
+
+    /** 画像 → profile_set 属性并入队（同步命中与冷缓存补推共用，去重与空画像检查在 pushProfile） */
+    private pushProfileFromCache(
+        event: UmamiEvent,
+        profile: UmamiUserProfile,
+    ): void {
         const properties: Record<string, UmamiPropertyValue> = {};
         if (profile.email !== null && profile.email !== '') {
             properties.user_email = profile.email;
@@ -405,7 +418,7 @@ export class UmamiAnalytics {
                     : (cached?.orgId ?? null);
             // orgId 未知时**不**预热：否则 track() 紧接着的 maybePushProfile 会立刻
             // 推一条缺 org_id 的 profile_set，并被「每用户每月」去重键锁死；
-            // 交给上面 get() 已触发的后台 load() 补全后再推（保持旧冷启语义）
+            // 交给上面 get() 已触发的后台 load() 补全后由 maybePushProfile 立即补推
             if (resolvedOrgId !== null && resolvedOrgId !== '') {
                 this.userProfileCache.set(event.distinctId, {
                     email: alsProfile.email,

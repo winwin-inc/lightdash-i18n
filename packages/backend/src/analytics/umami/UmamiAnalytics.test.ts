@@ -172,6 +172,79 @@ describe('UmamiAnalytics', () => {
         });
     });
 
+    it('冷缓存：load 完成后立即补发 profile_set，不等该用户的下一条事件', async () => {
+        const umami = new UmamiAnalytics(enabledConfig());
+        type Prof = {
+            email: string;
+            name: string;
+            orgId: string;
+            orgName: string;
+        };
+        // 手动控制 resolve 时机，证明补推不依赖后续事件（PAT / MCP 用户往往一天只有几条事件）
+        let resolveProfile: (p: Prof) => void = () => {};
+        umami.setUserResolver(
+            () =>
+                new Promise<Prof>((resolve) => {
+                    resolveProfile = resolve;
+                }),
+        );
+        const uuid = '62e5a539-3af4-48ec-b98b-03e1d5e53de4';
+        // 用当前时间：去重键按事件月份算，和后面 dashboard_view 同月才能验证「不重复推」
+        const at = Date.now();
+        umami.track({
+            event: 'query_executed',
+            distinctId: uuid,
+            properties: { client: 'mcp', query_context: 'mcp' },
+            time: at,
+        });
+        await umami.flush();
+        // 第一批：只有事件本身，画像还没解析出来，不能发空画像
+        expect(
+            parseWire(fetchMock.mock.calls[0][1].body).some(
+                (e) => e.type === 'profile_set',
+            ),
+        ).toBe(false);
+
+        resolveProfile({
+            email: 'mcp-user@b.com',
+            name: '顾慧丽',
+            orgId: 'org-1',
+            orgName: '马上赢',
+        });
+        await new Promise<void>((resolve) => {
+            setImmediate(resolve);
+        });
+        await umami.flush();
+
+        const profiles = parseWire(fetchMock.mock.calls[1][1].body).filter(
+            (e) => e.type === 'profile_set',
+        );
+        expect(profiles).toHaveLength(1);
+        expect(profiles[0].properties).toMatchObject({
+            user_uuid: uuid,
+            user_email: 'mcp-user@b.com',
+            user_name: '顾慧丽',
+            org_name: '马上赢',
+            client: 'mcp', // 沿用触发事件的 client
+            source: 'server',
+        });
+        // 与触发事件同一时刻 → 适配层算出同一个 session_id
+        expect(profiles[0].time).toBe(at);
+
+        // 之后再来事件也不会重复推（每用户每月去重）
+        umami.track({
+            event: 'dashboard_view',
+            distinctId: uuid,
+            properties: { dashboard_id: 'd1' },
+        });
+        await umami.flush();
+        expect(
+            parseWire(fetchMock.mock.calls[2][1].body).filter(
+                (e) => e.type === 'profile_set',
+            ),
+        ).toHaveLength(0);
+    });
+
     it('backend profile keeps user_name/org_name even when the first event is high-frequency', async () => {
         const umami = new UmamiAnalytics(enabledConfig());
         umami.setUserResolver(async () => ({
@@ -413,15 +486,24 @@ describe('UmamiAnalytics', () => {
         });
         await umami.flush();
         const wire = parseWire(fetchMock.mock.calls[0][1].body);
-        // 第三条是后端 profile_set（画像就绪后补发一次，写会话属性）
+        // 三条：两条 query_executed + 一条后端 profile_set（首条事件冷缓存，load 完成后立即补推）
         expect(wire).toHaveLength(3);
-        expect(wire[1].properties).toMatchObject({
+        const profileSets = wire.filter((e) => e.type === 'profile_set');
+        expect(profileSets).toHaveLength(1);
+        // 第二条 query_executed（p2）：画像已就绪，但高频事件只补 uuid/email/org_id
+        const p2 = wire.find(
+            (e) =>
+                e.type === 'track' &&
+                (e.properties as Record<string, unknown> | undefined)
+                    ?.project_id === 'p2',
+        );
+        expect(p2?.properties).toMatchObject({
             user_uuid: uuid,
             user_email: 'a@b.com',
             org_id: 'org-1',
         });
-        expect(wire[1].properties).not.toHaveProperty('user_name');
-        expect(wire[1].properties).not.toHaveProperty('org_name');
+        expect(p2?.properties).not.toHaveProperty('user_name');
+        expect(p2?.properties).not.toHaveProperty('org_name');
     });
 
     it('skips profile lookup for non-uuid distinct ids (server fallback)', async () => {

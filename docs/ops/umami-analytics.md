@@ -32,7 +32,7 @@ Node    node-fetch(data_list)         ├→ collect.banmahui.cn/api/gp?project&
   单条 `data=<base64(json)>`，批量 `data_list=<base64(array)>&gzip=0`。
 - **前端一次导航只发 1 个请求**：`data_list` 里装 2 条（`page_view` + `$AppViewScreen`）；
   `profile_set` 低频，单独 `data=`。
-- **后端也发 `profile_set`**（`UmamiAnalytics.maybePushProfile`）：首个命中白名单的真实用户事件会顺带一条，属性= `user_uuid`/`user_email`/`user_name`/`org_id`/`org_name`/`client`/`env`；去重键 `distinct_id|UTC 月`（salt 按月轮换、后端 IP 随 pod 变，所以按进程生命周期 + 月度重发）。画像缓存还没就绪时**不发**（避免把整月去重键占成一条空画像）。
+- **后端也发 `profile_set`**（`UmamiAnalytics.maybePushProfile`）：首个命中白名单的真实用户事件会顺带一条，属性= `user_uuid`/`user_email`/`user_name`/`org_id`/`org_name`/`client`/`env`；去重键 `distinct_id|UTC 月`（salt 按月轮换、后端 IP 随 pod 变，所以按进程生命周期 + 月度重发）。画像缓存还没就绪时本次**不发**（避免把整月去重键占成一条空画像），但后台 `load()` 一完成就**立即补推一次**，不等该用户的下一条事件——PAT / MCP / CLI 用户不登录、多副本各自冷启，等下一条往往永远等不到（2026-12 prod 上 MCP 用户会话长期无名字的根因）。
 - 单条**普通事件**字段（sensors 兼容，字段真相见 dapeng 仓 `docs/track-analytics/reporting-catalog.md`）：
   `distinct_id` / `anonymous_id` / `time` / `type:'track'` / `event` /
   `lib{$lib,$lib_version}` / `identities{user_key,$identity_cookie_id}` / `properties`。
@@ -159,7 +159,8 @@ Node    node-fetch(data_list)         ├→ collect.banmahui.cn/api/gp?project&
 两个触发点（共用 `distinct_id|UTC 月` 去重键）：
 
 1. **事件路径** `UmamiAnalytics.maybePushProfile`：首个命中白名单的真实用户事件，画像取自
-   `UserProfileCache`；缓存还在冷启动（首条事件拿不到 email/org）时跳过，等后一条事件补。
+   `UserProfileCache`；缓存冷时本次跳过，`load()` 完成后立即补推（沿用触发事件的 `client` / `time`，
+   与那条事件落在同一会话）。
 2. **登录路径** `LightdashAnalytics.identify()`：登录时直接用 identify 的 traits（email/姓名）
    补一条。原因：**只登录、不产生后端事件的用户**（例如 `user_logged_in` 之后直接 403
    `/no-dashboard-access`）在事件路径上永远是冷缓存，服务端会话会一直没有属性。

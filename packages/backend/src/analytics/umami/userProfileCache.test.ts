@@ -77,6 +77,60 @@ describe('UserProfileCache', () => {
         expect(cache.get('bulk-4999')).toEqual(profile('bulk-4999'));
     });
 
+    it('notifies onLoaded after the background load resolves on a miss', async () => {
+        const cache = new UserProfileCache();
+        cache.setUserResolver(async (uuid: string) => profile(uuid));
+        const onLoaded = jest.fn();
+        expect(cache.get('u1', onLoaded)).toBeNull();
+        expect(onLoaded).not.toHaveBeenCalled(); // 同步时刻还没解析完
+        await new Promise<void>((resolve) => {
+            setImmediate(resolve);
+        });
+        expect(onLoaded).toHaveBeenCalledTimes(1);
+        expect(onLoaded).toHaveBeenCalledWith(profile('u1'));
+    });
+
+    it('shares one resolver call across concurrent misses and notifies every waiter', async () => {
+        const cache = new UserProfileCache();
+        const resolver = jest.fn(async (uuid: string) => profile(uuid));
+        cache.setUserResolver(resolver);
+        const first = jest.fn();
+        const second = jest.fn();
+        cache.get('u1', first);
+        cache.get('u1'); // withUserProfile 那次：不关心回调
+        cache.get('u1', second); // maybePushProfile 那次：必须也被通知
+        await new Promise<void>((resolve) => {
+            setImmediate(resolve);
+        });
+        expect(resolver).toHaveBeenCalledTimes(1);
+        expect(first).toHaveBeenCalledTimes(1);
+        expect(second).toHaveBeenCalledTimes(1);
+        expect(cache.get('u1')).toEqual(profile('u1'));
+    });
+
+    it('never calls onLoaded when the resolver returns null or throws', async () => {
+        const cache = new UserProfileCache();
+        const onLoaded = jest.fn();
+        cache.setUserResolver(async () => null);
+        cache.get('gone', onLoaded);
+        cache.setUserResolver(async () => {
+            throw new Error('db down');
+        });
+        cache.get('bad', onLoaded);
+        await new Promise<void>((resolve) => {
+            setImmediate(resolve);
+        });
+        expect(onLoaded).not.toHaveBeenCalled();
+    });
+
+    it('does not call onLoaded on a cache hit (only on miss + load)', () => {
+        const cache = new UserProfileCache();
+        cache.set('u1', profile('u1'));
+        const onLoaded = jest.fn();
+        expect(cache.get('u1', onLoaded)).toEqual(profile('u1'));
+        expect(onLoaded).not.toHaveBeenCalled();
+    });
+
     it('expires entries after TTL', async () => {
         jest.useFakeTimers();
         try {
