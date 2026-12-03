@@ -60,7 +60,7 @@ jobs:
                   pnpm -F msy-x-cli build
                   pnpm -F msy-x-cli pack:tgz
 
-            - name: Smoke test packed tgz (防 tslib 类打包事故)
+            - name: Smoke test packed tgz (自包含：安装 0 次 npm 源请求；防 tslib 类打包事故)
               shell: bash
               run: |
                   TGZ="packages/msy-x-cli/dist-msy-x/msy-x-cli-${VERSION}.tgz"
@@ -68,8 +68,21 @@ jobs:
                     echo "未找到 ${TGZ}（pack:tgz 失败？）"
                     exit 1
                   fi
-                  rm -rf /tmp/msy-x
-                  npm i -g --prefix /tmp/msy-x "./${TGZ}"
+                  # 发布物必须自包含：清单 dependencies 为空（豆包沙箱到 npm 源慢且不稳，见 docs/cli/msy-x-cli-design.md §4）
+                  tar -xzOf "${TGZ}" package/package.json | node -e '
+                    let raw = "";
+                    process.stdin.on("data", (c) => { raw += c; }).on("end", () => {
+                      const deps = Object.keys(JSON.parse(raw).dependencies ?? {});
+                      if (deps.length) { console.error("tgz 仍声明运行时依赖，安装会访问 npm 源：" + deps.join(", ")); process.exit(1); }
+                      console.log("manifest dependencies={} ✓");
+                    });
+                  '
+                  # 产物只允许这 3 个文件（files 白名单失效 / 误加资源时在这里红）
+                  tar -tzf "${TGZ}" | sort | diff - <(printf 'package/README.md\npackage/dist/index.js\npackage/package.json\n') \
+                    || { echo "tgz 文件清单与预期不符"; exit 1; }
+                  # 空缓存 + --offline：只要还需要 registry 的任何东西都会在这里失败
+                  rm -rf /tmp/msy-x /tmp/msy-x-npm-cache
+                  npm i -g --prefix /tmp/msy-x --cache /tmp/msy-x-npm-cache --offline --no-audit --no-fund "./${TGZ}"
                   OUT="$(/tmp/msy-x/bin/msy-x --version)"
                   echo "--version: ${OUT}"
                   [ "${OUT}" = "msy-x ${VERSION}" ] || { echo "--version 输出与预期不符"; exit 1; }

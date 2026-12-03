@@ -1,6 +1,6 @@
 # msy-x-cli 使用手册
 
-> 适用版本：0.3.2　｜　运行时：Node.js ≥ 20
+> 适用版本：0.3.3　｜　运行时：Node.js ≥ 20
 >
 > 本文是自包含的使用说明，不依赖任何内部文档。命令与接口的完整契约（入参映射、输出结构、退出码定义）由设计文档单独提供。
 
@@ -9,9 +9,9 @@
 ## 1. 安装
 
 ```bash
-npm i -g https://img0.banmahui.cn/msy-x/cli/msy-x-cli/0.2.4/msy-x-cli-0.2.4.tgz
+npm i -g https://img0.banmahui.cn/msy-x/cli/msy-x-cli/0.3.3/msy-x-cli-0.3.3.tgz
 
-msy-x --version     # 期望输出单行：msy-x 0.2.4
+msy-x --version     # 期望输出单行：msy-x 0.3.3
 msy-x --help
 ```
 
@@ -20,8 +20,8 @@ msy-x --help
 | 包名 / 可执行名 | `msy-x-cli` / `msy-x` |
 | 升级 | 用新版本地址再执行一次 `npm i -g`（覆盖安装） |
 | 卸载 | `npm uninstall -g msy-x-cli` |
-| 完整性校验 | 同目录有 `<tgz>.sha256`：`sha256sum -c msy-x-cli-0.2.4.tgz.sha256` |
-| 自定义 npm 源 | 安装命令可加 `--registry https://registry.npmjs.org` |
+| 完整性校验 | 同目录有 `<tgz>.sha256`：`sha256sum -c msy-x-cli-0.3.3.tgz.sha256` |
+| npm 源 | tgz 已把全部依赖打进去（自包含），安装**不访问 npm 源**，`--registry` 无影响；装不上时先查 Node 版本与全局目录写权限 |
 
 ---
 

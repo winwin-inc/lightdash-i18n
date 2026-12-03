@@ -89,7 +89,7 @@ CLI **不依赖**平台的类型包，避免安装体积与版本耦合；入参
 | 项 | 值 |
 |---|---|
 | 包名 / 可执行名 | `msy-x-cli` / `msy-x` |
-| 分发形态 | npm 包（tgz），全局安装 |
+| 分发形态 | npm 包（tgz），全局安装；**自包含单文件 bundle**（发布清单 `dependencies: {}`，安装不访问 npm 源） |
 | 公开地址 | `https://img0.banmahui.cn/msy-x/cli/msy-x-cli/<version>/msy-x-cli-<version>.tgz` |
 | 完整性 | 同目录提供 `<tgz>.sha256`（`sha256sum -c` 可校验） |
 | 安装 | `npm i -g <tgz 地址>` |
@@ -97,6 +97,8 @@ CLI **不依赖**平台的类型包，避免安装体积与版本耦合；入参
 | 卸载 | `npm uninstall -g msy-x-cli` |
 
 对象属性：`Content-Type: application/gzip`、`Cache-Control: public, max-age=31536000, immutable`、匿名可读（`npm install -g` 无法携带签名，因此**不能**使用预签名下载端点分发）。
+
+**为什么自包含**：`npm install -g <tgz>` 只从 CDN 下载这一个 tgz，清单里 `dependencies` 的传递依赖（~100 个包、~200 次请求）全部走用户环境的 npm 源。豆包沙箱实测（0.3.2，空缓存）：主包 276 ms，依赖 55 s，任一请求失败即安装失败。0.3.3 起由 `scripts/pack-cli.mjs` 用 esbuild 把 `dist/index.js` 连同依赖打成单文件（~1.1 MB，tgz ~207 KB），依赖版本随 lockfile 冻结进包；CI 冒烟用空缓存 `--offline` 安装把这条锁死。代价：以后升级 MCP SDK 若引入原生模块或动态 `require`，打包冒烟会立刻失败，不会流到线上。
 
 ---
 
@@ -442,7 +444,7 @@ CLI                                 服务端
 | 登录状态匹配正则 | `"logged_in"\s*:\s*true` |
 | 登出命令 | `msy-x auth logout` |
 | 帮助命令 | `msy-x --help`（无副作用） |
-| 远程依赖 | 站点域名（MCP + OAuth authorize/token/register）、npm 源或 tgz 托管域名 |
+| 远程依赖 | 站点域名（MCP + OAuth authorize/token/register）、tgz 托管域名（CDN）；安装不访问 npm 源 |
 | 升级方式 | 覆盖安装：`npm install -g` 新版本地址 |
 
 ### 10.4 配套技能要求

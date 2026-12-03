@@ -1565,6 +1565,9 @@ importers:
         specifier: ^3.23.8
         version: 3.25.76
     devDependencies:
+      esbuild:
+        specifier: 0.25.11
+        version: 0.25.11
       tsx:
         specifier: ^4.19.2
         version: 4.19.4

@@ -39,7 +39,7 @@ packages/msy-x-cli/
 ├── .gitignore             # dist / *.tsbuildinfo / dist-msy-x
 ├── README.md              # 安装、登录、命令速查、退出码（对外，可独立阅读）
 ├── scripts/
-│   └── pack-cli.mjs       # npm pack → dist-msy-x/msy-x-cli-<ver>.tgz + .sha256
+│   └── pack-cli.mjs       # esbuild 单文件 bundle → 自包含 npm pack → dist-msy-x/msy-x-cli-<ver>.tgz + .sha256
 └── src/
     ├── index.ts           # shebang + commander 装配 + 顶层错误 → 退出码
     ├── cli/
@@ -106,11 +106,12 @@ packages/msy-x-cli/
     "js-yaml": "^4.1.0",
     "zod": "^3.23.8"
   },
-  "devDependencies": { "tsx": "^4.19.2", "typescript": "5.5.4" }
+  "devDependencies": { "esbuild": "0.25.11", "tsx": "^4.19.2", "typescript": "5.5.4" }
 }
 ```
 
 - 依赖版本以 `pnpm install` 后 lockfile 落定为准；`csv-parse` 若引入体积顾虑可先手写 RFC4180 解析（见 §7 风险 3）。
+- **发布物自包含（0.3.3 起）**：`pack-cli.mjs` 用 esbuild（devDep）把 `dist/index.js` 连同全部 `dependencies` 打成单文件，发布清单固定 `dependencies: {}`——`npm install -g <tgz>` 只从 CDN 下这一个文件，0 次 npm 源请求（豆包沙箱实测旧式 tgz：主包 276 ms、约 100 个依赖 55 s）。依赖版本因此随 lockfile 冻结进包；`dependencies` 只服务 tsc/tsx 的开发与测试。
 - 根 `tsconfig.json` 的 `references` 加 `{ "path": "./packages/msy-x-cli" }`。
 - 根 `package.json` 加 `msy-x-cli-build` / `-typecheck` / `-test` / `-lint` 四条脚本；**不并入** `build`/`test`/`lint` 全量聚合（与 `lightdash-mcp` 现状一致）。
 - `pnpm-workspace.yaml` 已含 `packages/*`，无需改动；加依赖后 `pnpm install` 并提交 `pnpm-lock.yaml`。
@@ -184,7 +185,7 @@ packages/msy-x-cli/
 
 | # | 任务 | 状态 / 判据 |
 |---|---|---|
-| P4-1 | `pnpm pack-msyx`（= `pnpm -F msy-x-cli pack:tgz` → `scripts/pack-cli.mjs`）：`npm pack` → `dist-msy-x/msy-x-cli-<ver>.tgz` + `.sha256` | ✅ 已实现；临时 prefix 安装后可执行 |
+| P4-1 | `pnpm pack-msyx`（= `pnpm -F msy-x-cli pack:tgz` → `scripts/pack-cli.mjs`）：esbuild 单文件 bundle → 临时目录自包含冒烟 → 自包含 `npm pack` → `dist-msy-x/msy-x-cli-<ver>.tgz` + `.sha256` | ✅ 已实现；空缓存 `--offline` 安装 ~0.2 s、0 次源请求，装后 `--version` / `--help` / `doctor` 正常 |
 | P4-2 | 发布流水线 `.github/workflows/release-msy-x-cli.yml`（tag `msyx-v*`） | ✅ 已实现；见下方发版流程 |
 | P4-3 | `packages/msy-x-cli/README.md` | ✅ 已实现 |
 | P4-4 | 发版：0.1.0 首发布、0.1.1 补 `login`/`logout` 别名、0.2.0 扫码登录 ✅；上线记录见下方 | ✅ 真实站点验收完成（2026-11-18，品牌预发扫码全流程 + 确认页中文化/登录提示验收通过） |
@@ -202,7 +203,7 @@ packages/msy-x-cli/
 
 | 脚本 | 作用 |
 |---|---|
-| `pnpm pack-msyx` | 打包 tgz + sha256：`packages/msy-x-cli/dist-msy-x/msy-x-cli-<ver>.tgz` |
+| `pnpm pack-msyx` | 打包自包含 tgz + sha256：`packages/msy-x-cli/dist-msy-x/msy-x-cli-<ver>.tgz`（单文件 bundle，清单 `dependencies: {}`；不要在包目录直接 `npm pack`） |
 | `pnpm bump-msyx -- <ver>` | 同步 `package.json` 与 `src/lib/version.ts` 的 `CLI_VERSION`，commit，打 `msyx-v<ver>`（`--dry-run` 可用） |
 | `pnpm msy-x-cli-build` / `-test` / `-lint` / `-typecheck` / `-dev` | 包维度开发命令 |
 
@@ -233,7 +234,8 @@ packages/msy-x-cli/
 
 1. 算好目标 URL（**确定性，可提前拼**）：`https://img0.banmahui.cn/msy-x/cli/msy-x-cli/<ver>/msy-x-cli-<ver>.tgz`
 2. `pnpm bump-msyx -- <ver>`：同步 `package.json` 与 `src/lib/version.ts` → commit → 打 `msyx-v<ver>` tag（支持 `--dry-run`）
-3. `git push && git push origin msyx-v<ver>` 触发流水线，依次：build + `pack:tgz` → **装到临时 prefix 冒烟** → OSS 上传（不覆盖同版本）→ **CDN 匿名 HEAD 冒烟（200 + `application/gzip`）** → GitHub Release → step summary
+3. `git push && git push origin msyx-v<ver>` 触发流水线，依次：build + `pack:tgz` → **装到临时 prefix 冒烟（清单 `dependencies` 必须为空 + 文件清单只有 3 项 + 空缓存 `--offline` 安装，证明不碰 npm 源）** → OSS 上传（不覆盖同版本）→ **CDN 匿名 HEAD 冒烟（200 + `application/gzip`）** → GitHub Release → step summary
+   - **sha256 以 CI step summary 为准，别对外写本机打包的值**：esbuild 会把 `node_modules` 相对路径写进 bundle 注释，checkout 位置不同（本机 node_modules 还是跨 worktree 软链）字节就不同；同一路径下重复打包可复现，Node 20/npm 10 与 Node 26/npm 11 产物一致
 
 > 失败处理：冒烟失败不会留下半成品（OSS 对象未写）；若已上传而后续步骤失败，重跑流水线时需先在 OSS 删该版本对象或 bump 新版本——upload 脚本对同版本拒绝覆盖是刻意的。
 
@@ -282,7 +284,7 @@ timeout 180 msy-x dashboards tiles d54853b1-85df-4ab3-8cdf-70a5244640e1
 
 ### 5.4 安装与非交互
 
-- `npm pack` → `npm i -g --prefix /tmp/msy-x-prefix ./msy-x-cli-0.1.1.tgz` → `/tmp/msy-x-prefix/bin/msy-x --version`。
+- `pnpm -F msy-x-cli pack:tgz` → 在仓库根执行 `npm i -g --prefix /tmp/msy-x-prefix --cache /tmp/msy-x-npm-cache --offline packages/msy-x-cli/dist-msy-x/msy-x-cli-<ver>.tgz` → `/tmp/msy-x-prefix/bin/msy-x --version`（空缓存 + `--offline`：发布物自包含，缺任何依赖都会在这里失败；不要直接 `npm pack`）。
 - `msy-x --help < /dev/null`、`msy-x auth status < /dev/null` 不挂起。
 - Windows 手测：`msy-x.cmd` 存在、`cmd /c start` 拉浏览器、回环回调可达、中文 UTF-8 不乱码。
 
@@ -290,7 +292,7 @@ timeout 180 msy-x dashboards tiles d54853b1-85df-4ab3-8cdf-70a5244640e1
 
 ## 6. 发布与分发
 
-1. `pnpm -F msy-x-cli pack:tgz` → `dist-msy-x/msy-x-cli-<ver>.tgz` + `.sha256`。
+1. `pnpm -F msy-x-cli pack:tgz` → `dist-msy-x/msy-x-cli-<ver>.tgz` + `.sha256`（自包含单文件 bundle，清单 `dependencies: {}`，安装 0 次 npm 源请求）。
 2. 上传公网静态托管（HTTPS、无鉴权、可直连），路径稳定：`/<发布路径>/msy-x-cli-<ver>.tgz`。
 3. 拿到 npm 账号后：`npm publish --access public`，公网安装改为 `npm install -g msy-x-cli`，保留 tgz 作为回退。
 5. 版本策略：`0.x` 阶段只保证"命令名与退出码"稳定；参数新增走 minor，破坏性变更走 minor 并在 README 标注。
@@ -304,7 +306,7 @@ timeout 180 msy-x dashboards tiles d54853b1-85df-4ab3-8cdf-70a5244640e1
 | 1 | DCR 目前只发 confidential client（必须存 `client_secret`） | 配置 `0600`；未来支持 `none` 时自动不发 secret |
 | 2 | refresh 并发导致 refresh token 失效 | `refresh.lock` + 失败只清当前站点凭证；且只有服务端否定 refresh_token 才清，网络/5xx 保留凭证 |
 | 3 | `csv-parse` 体积/维护性 | 备选：手写 RFC4180 解析（约 40 行）+ 单测；先按依赖实现，超 2MB 再换 |
-| 4 | 豆包安装默认走 npm 镜像，镜像缺失 | `install.default` 里显式带 `--registry https://registry.npmjs.org`（指南允许） |
+| 4 | 豆包安装默认走 npm 镜像，镜像缺失 / 到 npm 源慢 | **0.3.3 起根除**：发布物自包含，安装不再访问 npm 源（旧式 tgz 在豆包沙箱实测：主包 276 ms、约 100 个依赖 55 s，任一请求失败即安装失败）。CI 冒烟用空缓存 `--offline` 安装把这条锁死；`--registry` 不再需要 |
 | 5 | Windows 浏览器拉起/编码异常 | 平台分支 + `MSY_X_NO_BROWSER` 降级；文档给出手动 URL |
 | 6 | 服务端新增工具导致 CLI 落后 | `call` 兜底 + `tools list` 自动可见；映射测试提示补齐 |
 | 7 | 强制看板模式把常用查询拦成 `4` | 错误里原样透出服务端文案与候选看板，文档给 `--dashboard` 用法 |
