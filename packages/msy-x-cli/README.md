@@ -8,14 +8,14 @@
 
 ## 安装
 
-要求 **Node.js ≥ 20**（仅依赖 Node 与 npm，无需数据库或 Python）。
+要求 **Node.js ≥ 20**（仅依赖 Node 与 npm，无需数据库或 Python）。tgz 已把全部依赖打进去（自包含），安装只从 CDN 下一个文件，**不访问 npm 源**，不受镜像源慢 / 缺包影响。
 
 ```bash
 # 方式一：npm 源（拿到 npm 账号后）
 npm i -g msy-x-cli
 
 # 方式二：公网 tgz（当前发布方式）
-npm i -g https://img0.banmahui.cn/msy-x/cli/msy-x-cli/0.1.1/msy-x-cli-0.1.1.tgz
+npm i -g https://img0.banmahui.cn/msy-x/cli/msy-x-cli/0.3.3/msy-x-cli-0.3.3.tgz
 ```
 
 验证安装：
