@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "table-flat",
+      "type": "table",
+      "chart": {
+        "chartConfig": {
+          "type": "table",
+          "config": {
+            "showResultsTotal": true,
+            "showTableNames": false
+          }
+        },
+        "metricQuery": {
+          "dimensions": [
+            "month_2",
+            "brand_name"
+          ],
+          "metrics": [
+            "_"
+          ]
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "month_2",
+            "brand_name",
+            "_"
+          ]
+        },
+        "pivotConfig": null
+      },
+      "results": {
+        "rows": [
+          {
+            "month_2": "2025-08-01T00:00:00+08:00",
+            "brand_name": "李子柒",
+            "_": 0.012
+          },
+          {
+            "month_2": "2025-09-01T00:00:00+08:00",
+            "brand_name": "李子柒",
+            "_": 0.0115
+          },
+          {
+            "month_2": "2025-10-01T00:00:00+08:00",
+            "brand_name": "李子柒",
+            "_": 0.01
+          },
+          {
+            "month_2": "2025-10-01T00:00:00+08:00",
+            "brand_name": "三只松鼠",
+            "_": null
+          },
+          {
+            "month_2": "2025-10-01T00:00:00+08:00",
+            "brand_name": "良品铺子",
+            "_": 0.405
+          }
+        ],
+        "fields": {
+          "month_2": {
+            "fieldType": "dimension",
+            "type": "timestamp",
+            "name": "2",
+            "table": "month",
+            "tableLabel": "Month",
+            "label": "Month",
+            "timeInterval": "MONTH",
+            "hidden": false
+          },
+          "brand_name": {
+            "fieldType": "dimension",
+            "type": "string",
+            "name": "name",
+            "table": "brand",
+            "tableLabel": "Brand",
+            "label": "品牌",
+            "hidden": false
+          },
+          "_": {
+            "fieldType": "metric",
+            "type": "number",
+            "name": "share",
+            "table": "brand",
+            "tableLabel": "Brand",
+            "label": "市占率",
+            "format": "percent",
+            "round": 2,
+            "hidden": false
+          }
+        }
+      },
+      "size": {
+        "width": 560,
+        "height": 240
+      },
+      "context": {}
+    }
+  ]
+}

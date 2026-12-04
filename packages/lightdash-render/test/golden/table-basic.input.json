@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "table",
+      "type": "table",
+      "chart": {
+        "chartConfig": {
+          "type": "table",
+          "config": {
+            "showTableNames": true,
+            "showResultsTotal": true,
+            "columns": {
+              "orders_margin": {
+                "visible": false
+              },
+              "orders_amount": {
+                "name": "销售额"
+              }
+            },
+            "conditionalFormattings": [
+              {
+                "target": {
+                  "fieldId": "orders_amount",
+                  "tableName": "orders"
+                },
+                "color": "#ffe3e3",
+                "colorApplyTo": "font",
+                "rules": [
+                  {
+                    "operator": "greaterThan",
+                    "values": [
+                      1500
+                    ]
+                  }
+                ]
+              },
+              {
+                "target": {
+                  "fieldId": "orders_count",
+                  "tableName": "orders"
+                },
+                "color": {
+                  "start": "#ffffff",
+                  "end": "#228be6"
+                },
+                "rule": {
+                  "min": "auto",
+                  "max": "auto"
+                },
+                "colorApplyTo": "background"
+              }
+            ],
+            "cellAlignment": "left"
+          }
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "orders_created_month",
+            "orders_amount",
+            "orders_count",
+            "orders_margin"
+          ]
+        },
+        "metricQuery": {
+          "dimensions": [
+            "orders_created_month"
+          ],
+          "metrics": [
+            "orders_amount",
+            "orders_count",
+            "orders_margin"
+          ]
+        }
+      },
+      "results": {
+        "rows": [
+          {
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-01-01",
+                "formatted": "2024-01-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 1000,
+                "formatted": ""
+              }
+            },
+            "orders_count": {
+              "value": {
+                "raw": 10,
+                "formatted": ""
+              }
+            },
+            "orders_margin": {
+              "value": {
+                "raw": 0.1,
+                "formatted": ""
+              }
+            }
+          },
+          {
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-02-01",
+                "formatted": "2024-02-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 1200,
+                "formatted": ""
+              }
+            },
+            "orders_count": {
+              "value": {
+                "raw": 15,
+                "formatted": ""
+              }
+            },
+            "orders_margin": {
+              "value": {
+                "raw": 0.15000000000000002,
+                "formatted": ""
+              }
+            }
+          },
+          {
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-03-01",
+                "formatted": "2024-03-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 1400,
+                "formatted": ""
+              }
+            },
+            "orders_count": {
+              "value": {
+                "raw": 20,
+                "formatted": ""
+              }
+            },
+            "orders_margin": {
+              "value": {
+                "raw": 0.2,
+                "formatted": ""
+              }
+            }
+          },
+          {
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-04-01",
+                "formatted": "2024-04-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 1600,
+                "formatted": ""
+              }
+            },
+            "orders_count": {
+              "value": {
+                "raw": 25,
+                "formatted": ""
+              }
+            },
+            "orders_margin": {
+              "value": {
+                "raw": 0.25,
+                "formatted": ""
+              }
+            }
+          },
+          {
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-05-01",
+                "formatted": "2024-05-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 1800,
+                "formatted": ""
+              }
+            },
+            "orders_count": {
+              "value": {
+                "raw": 30,
+                "formatted": ""
+              }
+            },
+            "orders_margin": {
+              "value": {
+                "raw": 0.30000000000000004,
+                "formatted": ""
+              }
+            }
+          }
+        ],
+        "fields": {
+          "orders_created_month": {
+            "fieldType": "dimension",
+            "type": "date",
+            "name": "created_month",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Created month",
+            "timeInterval": "MONTH",
+            "hidden": false
+          },
+          "orders_amount": {
+            "fieldType": "metric",
+            "type": "sum",
+            "name": "amount",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Amount",
+            "round": 2,
+            "hidden": false
+          },
+          "orders_count": {
+            "fieldType": "metric",
+            "type": "count",
+            "name": "count",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Order count",
+            "hidden": false
+          },
+          "orders_category": {
+            "fieldType": "dimension",
+            "type": "string",
+            "name": "category",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Category",
+            "hidden": false,
+            "colors": {
+              "乳品": "#ff0000"
+            }
+          },
+          "orders_margin": {
+            "fieldType": "metric",
+            "type": "average",
+            "name": "margin",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Margin",
+            "format": "percent",
+            "hidden": false
+          }
+        },
+        "totalResults": 1234
+      },
+      "size": {
+        "width": 640,
+        "height": 300
+      },
+      "context": {
+        "fontFamily": "Noto Sans CJK SC",
+        "minimal": true
+      }
+    }
+  ]
+}

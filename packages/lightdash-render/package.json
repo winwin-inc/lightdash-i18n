@@ -1,0 +1,28 @@
+{
+    "name": "lightdash-render",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Lightdash 标准图表离线渲染层：ECharts 6 SSR 出 SVG，table / big_number / markdown 出 HTML 片段",
+    "type": "module",
+    "license": "MIT",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "build": "node scripts/build.mjs",
+        "test": "tsx --test test/*.test.ts",
+        "typecheck": "tsc --project tsconfig.json --noEmit",
+        "cli": "tsx src/cli.ts"
+    },
+    "dependencies": {
+        "@lightdash/common": "workspace:*",
+        "echarts": "^6.0.0",
+        "zod": "^3.25.55"
+    },
+    "devDependencies": {
+        "@types/node": "^20.17.0",
+        "esbuild": "0.25.11",
+        "tsx": "^4.19.2",
+        "typescript": "5.5.4"
+    }
+}

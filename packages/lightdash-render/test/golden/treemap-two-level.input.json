@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "treemap",
+      "type": "treemap",
+      "chart": {
+        "chartConfig": {
+          "type": "treemap",
+          "config": {
+            "groupFieldIds": [
+              "region",
+              "city"
+            ],
+            "sizeMetricId": "orders_amount",
+            "leafDepth": 2
+          }
+        },
+        "metricQuery": {
+          "dimensions": [
+            "region",
+            "city"
+          ],
+          "metrics": [
+            "orders_amount"
+          ]
+        }
+      },
+      "results": {
+        "rows": [
+          {
+            "region": {
+              "value": {
+                "raw": "华东",
+                "formatted": "华东"
+              }
+            },
+            "city": {
+              "value": {
+                "raw": "上海",
+                "formatted": "上海"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 120,
+                "formatted": "120"
+              }
+            }
+          },
+          {
+            "region": {
+              "value": {
+                "raw": "华东",
+                "formatted": "华东"
+              }
+            },
+            "city": {
+              "value": {
+                "raw": "杭州",
+                "formatted": "杭州"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 80,
+                "formatted": "80"
+              }
+            }
+          },
+          {
+            "region": {
+              "value": {
+                "raw": "华北",
+                "formatted": "华北"
+              }
+            },
+            "city": {
+              "value": {
+                "raw": "北京",
+                "formatted": "北京"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 200,
+                "formatted": "200"
+              }
+            }
+          }
+        ],
+        "fields": {
+          "region": {
+            "fieldType": "dimension",
+            "type": "string",
+            "label": "Region",
+            "tableLabel": "Orders",
+            "table": "orders",
+            "name": "region",
+            "hidden": false
+          },
+          "city": {
+            "fieldType": "dimension",
+            "type": "string",
+            "label": "City",
+            "tableLabel": "Orders",
+            "table": "orders",
+            "name": "city",
+            "hidden": false
+          },
+          "orders_amount": {
+            "fieldType": "metric",
+            "type": "sum",
+            "name": "amount",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Amount",
+            "round": 2,
+            "hidden": false
+          }
+        }
+      },
+      "size": {
+        "width": 500,
+        "height": 320
+      },
+      "context": {}
+    }
+  ]
+}
