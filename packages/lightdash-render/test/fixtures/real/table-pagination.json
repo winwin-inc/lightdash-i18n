@@ -1,0 +1,492 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "150-1",
+      "type": "table",
+      "chart": {
+        "chartConfig": {
+          "type": "table",
+          "config": {
+            "columns": {},
+            "pageSize": 500,
+            "cellAlignment": "center",
+            "metricsAsRows": false,
+            "showSubtotals": false,
+            "hideRowNumbers": false,
+            "showTableNames": false,
+            "showRowGrouping": false,
+            "enablePagination": true,
+            "showResultsTotal": true,
+            "pivotAutoFillWidth": false,
+            "showRowCalculation": false,
+            "showColumnCalculation": false,
+            "conditionalFormattings": [],
+            "pivotMetricHeaderPosition": "bottom",
+            "pivotRowDimensionAlignment": "left"
+          }
+        },
+        "metricQuery": {
+          "exploreName": "ads_sanquan150_brand_sales",
+          "dimensions": [
+            "ads_sanquan150_brand_sales_period_type",
+            "ads_sanquan150_brand_sales_period",
+            "ads_sanquan150_brand_sales_type_p",
+            "ads_sanquan150_brand_sales_province_name",
+            "ads_sanquan150_brand_sales_channel",
+            "ads_sanquan150_brand_sales_cls_new",
+            "ads_sanquan150_brand_sales_brand_name"
+          ],
+          "metrics": [
+            "ads_sanquan150_brand_sales_total_amount",
+            "ads_sanquan150_brand_sales_total_quantity"
+          ],
+          "filters": {
+            "dimensions": {
+              "id": "75dfadca-b3be-4534-8b48-7fe69368601c",
+              "and": [
+                {
+                  "id": "062adfab-5bc6-419d-9125-a7f966880945",
+                  "target": {
+                    "fieldId": "ads_sanquan150_brand_sales_period_type"
+                  },
+                  "values": [],
+                  "operator": "equals",
+                  "required": false
+                },
+                {
+                  "id": "4caaa05d-ab83-45fc-8529-8124472aed00",
+                  "target": {
+                    "fieldId": "ads_sanquan150_brand_sales_period"
+                  },
+                  "values": [],
+                  "operator": "equals",
+                  "required": false
+                },
+                {
+                  "id": "197e3dc7-e981-4a9e-8a04-c26df31fdf89",
+                  "target": {
+                    "fieldId": "ads_sanquan150_brand_sales_province_name"
+                  },
+                  "values": [],
+                  "operator": "equals",
+                  "required": false
+                },
+                {
+                  "id": "125c2390-fac3-40c6-8036-b23f8512d9e9",
+                  "target": {
+                    "fieldId": "ads_sanquan150_brand_sales_channel"
+                  },
+                  "values": [],
+                  "operator": "equals",
+                  "required": false
+                },
+                {
+                  "id": "eb402a29-6d89-4be0-bad6-8067dc566760",
+                  "target": {
+                    "fieldId": "ads_sanquan150_brand_sales_cls_new"
+                  },
+                  "values": [],
+                  "operator": "equals",
+                  "required": false
+                },
+                {
+                  "id": "0f2a8cd6-58b9-41d9-ac8e-0ab16b0d959f",
+                  "target": {
+                    "fieldId": "ads_sanquan150_brand_sales_brand_name"
+                  },
+                  "values": [],
+                  "operator": "equals"
+                }
+              ]
+            }
+          },
+          "sorts": [
+            {
+              "fieldId": "ads_sanquan150_brand_sales_period_type",
+              "descending": false
+            },
+            {
+              "fieldId": "ads_sanquan150_brand_sales_period",
+              "descending": true
+            },
+            {
+              "fieldId": "ads_sanquan150_brand_sales_type_p",
+              "descending": false
+            },
+            {
+              "fieldId": "ads_sanquan150_brand_sales_channel",
+              "descending": true
+            },
+            {
+              "fieldId": "ads_sanquan150_brand_sales_cls_new",
+              "descending": false
+            },
+            {
+              "fieldId": "ads_sanquan150_brand_sales_brand_name",
+              "descending": false
+            }
+          ],
+          "limit": 500,
+          "metricOverrides": {
+            "ads_sanquan150_brand_sales_total_amount": {
+              "formatOptions": {
+                "type": "number",
+                "round": 0,
+                "prefix": "￥",
+                "separator": "default"
+              }
+            },
+            "ads_sanquan150_brand_sales_total_quantity": {
+              "formatOptions": {
+                "type": "number",
+                "round": 0,
+                "separator": "default"
+              }
+            }
+          },
+          "tableCalculations": [],
+          "additionalMetrics": [],
+          "customDimensions": []
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "ads_sanquan150_brand_sales_period_type",
+            "ads_sanquan150_brand_sales_period",
+            "ads_sanquan150_brand_sales_type_p",
+            "ads_sanquan150_brand_sales_province_name",
+            "ads_sanquan150_brand_sales_channel",
+            "ads_sanquan150_brand_sales_cls_new",
+            "ads_sanquan150_brand_sales_brand_name",
+            "ads_sanquan150_brand_sales_total_amount",
+            "ads_sanquan150_brand_sales_total_quantity"
+          ]
+        }
+      },
+      "results": {
+        "totalResults": 500,
+        "warnings": [],
+        "fields": {
+          "ads_sanquan150_brand_sales_period_type": {
+            "sql": "${TABLE}.period_type",
+            "name": "period_type",
+            "type": "string",
+            "index": 0,
+            "label": "时间标签",
+            "table": "ads_sanquan150_brand_sales",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "150品牌销售表",
+            "compiledSql": "\"ads_sanquan150_brand_sales\".period_type",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_sanquan150_brand_sales"
+            ]
+          },
+          "ads_sanquan150_brand_sales_period": {
+            "sql": "${TABLE}.period",
+            "name": "period",
+            "type": "string",
+            "index": 1,
+            "label": "时间",
+            "table": "ads_sanquan150_brand_sales",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "150品牌销售表",
+            "compiledSql": "\"ads_sanquan150_brand_sales\".period",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_sanquan150_brand_sales"
+            ]
+          },
+          "ads_sanquan150_brand_sales_type_p": {
+            "sql": "${TABLE}.type_p",
+            "name": "type_p",
+            "type": "string",
+            "index": 2,
+            "label": "区域标签",
+            "table": "ads_sanquan150_brand_sales",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "150品牌销售表",
+            "compiledSql": "\"ads_sanquan150_brand_sales\".type_p",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_sanquan150_brand_sales"
+            ]
+          },
+          "ads_sanquan150_brand_sales_province_name": {
+            "sql": "${TABLE}.province_name",
+            "name": "province_name",
+            "type": "string",
+            "index": 3,
+            "label": "区域",
+            "table": "ads_sanquan150_brand_sales",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "150品牌销售表",
+            "compiledSql": "\"ads_sanquan150_brand_sales\".province_name",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_sanquan150_brand_sales"
+            ]
+          },
+          "ads_sanquan150_brand_sales_channel": {
+            "sql": "${TABLE}.channel",
+            "name": "channel",
+            "type": "string",
+            "index": 4,
+            "label": "业态",
+            "table": "ads_sanquan150_brand_sales",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "150品牌销售表",
+            "compiledSql": "\"ads_sanquan150_brand_sales\".channel",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_sanquan150_brand_sales"
+            ]
+          },
+          "ads_sanquan150_brand_sales_cls_new": {
+            "sql": "${TABLE}.cls_new",
+            "name": "cls_new",
+            "type": "string",
+            "index": 5,
+            "label": "品类",
+            "table": "ads_sanquan150_brand_sales",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "150品牌销售表",
+            "compiledSql": "\"ads_sanquan150_brand_sales\".cls_new",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_sanquan150_brand_sales"
+            ]
+          },
+          "ads_sanquan150_brand_sales_brand_name": {
+            "sql": "${TABLE}.brand_name",
+            "name": "brand_name",
+            "type": "string",
+            "index": 6,
+            "label": "品牌",
+            "table": "ads_sanquan150_brand_sales",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "150品牌销售表",
+            "compiledSql": "\"ads_sanquan150_brand_sales\".brand_name",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_sanquan150_brand_sales"
+            ]
+          },
+          "ads_sanquan150_brand_sales_total_amount": {
+            "sql": "sum(amount)",
+            "name": "total_amount",
+            "type": "number",
+            "index": 0,
+            "label": "销售额",
+            "table": "ads_sanquan150_brand_sales",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "150品牌销售表",
+            "compiledSql": "sum(amount)",
+            "tablesReferences": [
+              "ads_sanquan150_brand_sales"
+            ],
+            "dimensionReference": "ads_sanquan150_brand_sales_amount",
+            "format": "\"￥\"#,##0"
+          },
+          "ads_sanquan150_brand_sales_total_quantity": {
+            "sql": "sum(quantity)",
+            "name": "total_quantity",
+            "type": "number",
+            "index": 1,
+            "label": "销量（公斤）",
+            "table": "ads_sanquan150_brand_sales",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "150品牌销售表",
+            "compiledSql": "sum(quantity)",
+            "tablesReferences": [
+              "ads_sanquan150_brand_sales"
+            ],
+            "dimensionReference": "ads_sanquan150_brand_sales_quantity",
+            "format": "#,##0"
+          }
+        },
+        "columns": {
+          "ads_sanquan150_brand_sales_period": {
+            "type": "string",
+            "label": "150品牌销售表 时间",
+            "reference": "ads_sanquan150_brand_sales_period",
+            "provenance": {
+              "fieldId": "ads_sanquan150_brand_sales_period"
+            },
+            "name": "ads_sanquan150_brand_sales_period"
+          },
+          "ads_sanquan150_brand_sales_type_p": {
+            "type": "string",
+            "label": "150品牌销售表 区域标签",
+            "reference": "ads_sanquan150_brand_sales_type_p",
+            "provenance": {
+              "fieldId": "ads_sanquan150_brand_sales_type_p"
+            },
+            "name": "ads_sanquan150_brand_sales_type_p"
+          },
+          "ads_sanquan150_brand_sales_channel": {
+            "type": "string",
+            "label": "150品牌销售表 业态",
+            "reference": "ads_sanquan150_brand_sales_channel",
+            "provenance": {
+              "fieldId": "ads_sanquan150_brand_sales_channel"
+            },
+            "name": "ads_sanquan150_brand_sales_channel"
+          },
+          "ads_sanquan150_brand_sales_cls_new": {
+            "type": "string",
+            "label": "150品牌销售表 品类",
+            "reference": "ads_sanquan150_brand_sales_cls_new",
+            "provenance": {
+              "fieldId": "ads_sanquan150_brand_sales_cls_new"
+            },
+            "name": "ads_sanquan150_brand_sales_cls_new"
+          },
+          "ads_sanquan150_brand_sales_brand_name": {
+            "type": "string",
+            "label": "150品牌销售表 品牌",
+            "reference": "ads_sanquan150_brand_sales_brand_name",
+            "provenance": {
+              "fieldId": "ads_sanquan150_brand_sales_brand_name"
+            },
+            "name": "ads_sanquan150_brand_sales_brand_name"
+          },
+          "ads_sanquan150_brand_sales_period_type": {
+            "type": "string",
+            "label": "150品牌销售表 时间标签",
+            "reference": "ads_sanquan150_brand_sales_period_type",
+            "provenance": {
+              "fieldId": "ads_sanquan150_brand_sales_period_type"
+            },
+            "name": "ads_sanquan150_brand_sales_period_type"
+          },
+          "ads_sanquan150_brand_sales_total_amount": {
+            "type": "number",
+            "label": "150品牌销售表 销售额",
+            "format": "\"￥\"#,##0",
+            "reference": "ads_sanquan150_brand_sales_total_amount",
+            "provenance": {
+              "fieldId": "ads_sanquan150_brand_sales_total_amount"
+            },
+            "name": "ads_sanquan150_brand_sales_total_amount"
+          },
+          "ads_sanquan150_brand_sales_province_name": {
+            "type": "string",
+            "label": "150品牌销售表 区域",
+            "reference": "ads_sanquan150_brand_sales_province_name",
+            "provenance": {
+              "fieldId": "ads_sanquan150_brand_sales_province_name"
+            },
+            "name": "ads_sanquan150_brand_sales_province_name"
+          },
+          "ads_sanquan150_brand_sales_total_quantity": {
+            "type": "number",
+            "label": "150品牌销售表 销量（公斤）",
+            "format": "#,##0",
+            "reference": "ads_sanquan150_brand_sales_total_quantity",
+            "provenance": {
+              "fieldId": "ads_sanquan150_brand_sales_total_quantity"
+            },
+            "name": "ads_sanquan150_brand_sales_total_quantity"
+          }
+        },
+        "rows": [
+          {
+            "ads_sanquan150_brand_sales_period_type": "s_35c55e",
+            "ads_sanquan150_brand_sales_period": "s_b082cc",
+            "ads_sanquan150_brand_sales_type_p": "示例d21c",
+            "ads_sanquan150_brand_sales_province_name": "示例3c9c",
+            "ads_sanquan150_brand_sales_channel": "示例055c",
+            "ads_sanquan150_brand_sales_cls_new": "示例b3e6",
+            "ads_sanquan150_brand_sales_brand_name": "示例bb34",
+            "ads_sanquan150_brand_sales_total_amount": 27270653232.62,
+            "ads_sanquan150_brand_sales_total_quantity": 2836956727.39
+          },
+          {
+            "ads_sanquan150_brand_sales_period_type": "s_35c55e",
+            "ads_sanquan150_brand_sales_period": "s_b082cc",
+            "ads_sanquan150_brand_sales_type_p": "示例d21c",
+            "ads_sanquan150_brand_sales_province_name": "示例3c9c",
+            "ads_sanquan150_brand_sales_channel": "示例055c",
+            "ads_sanquan150_brand_sales_cls_new": "示例b3e6",
+            "ads_sanquan150_brand_sales_brand_name": "示例f2a8",
+            "ads_sanquan150_brand_sales_total_amount": 5292928816.83,
+            "ads_sanquan150_brand_sales_total_quantity": 434074633.6
+          },
+          {
+            "ads_sanquan150_brand_sales_period_type": "s_35c55e",
+            "ads_sanquan150_brand_sales_period": "s_b082cc",
+            "ads_sanquan150_brand_sales_type_p": "示例d21c",
+            "ads_sanquan150_brand_sales_province_name": "示例3c9c",
+            "ads_sanquan150_brand_sales_channel": "示例055c",
+            "ads_sanquan150_brand_sales_cls_new": "示例b3e6",
+            "ads_sanquan150_brand_sales_brand_name": "示例64c2",
+            "ads_sanquan150_brand_sales_total_amount": 8736924220.89,
+            "ads_sanquan150_brand_sales_total_quantity": 745528441.77
+          },
+          {
+            "ads_sanquan150_brand_sales_period_type": "s_35c55e",
+            "ads_sanquan150_brand_sales_period": "s_b082cc",
+            "ads_sanquan150_brand_sales_type_p": "示例d21c",
+            "ads_sanquan150_brand_sales_province_name": "示例3c9c",
+            "ads_sanquan150_brand_sales_channel": "示例055c",
+            "ads_sanquan150_brand_sales_cls_new": "示例b3e6",
+            "ads_sanquan150_brand_sales_brand_name": "示例eb87",
+            "ads_sanquan150_brand_sales_total_amount": 2320396696.33,
+            "ads_sanquan150_brand_sales_total_quantity": 31222016.99
+          },
+          {
+            "ads_sanquan150_brand_sales_period_type": "s_35c55e",
+            "ads_sanquan150_brand_sales_period": "s_b082cc",
+            "ads_sanquan150_brand_sales_type_p": "示例d21c",
+            "ads_sanquan150_brand_sales_province_name": "示例3c9c",
+            "ads_sanquan150_brand_sales_channel": "示例055c",
+            "ads_sanquan150_brand_sales_cls_new": "示例b3e6",
+            "ads_sanquan150_brand_sales_brand_name": "示例2091",
+            "ads_sanquan150_brand_sales_total_amount": 1420441974.78,
+            "ads_sanquan150_brand_sales_total_quantity": 114881292.34
+          }
+        ]
+      },
+      "size": {
+        "width": 720,
+        "height": 460
+      },
+      "context": {
+        "isDashboard": true,
+        "minimal": false,
+        "titleHidden": false,
+        "fontFamily": "Noto Sans CJK SC",
+        "locale": "zh-CN"
+      }
+    }
+  ]
+}

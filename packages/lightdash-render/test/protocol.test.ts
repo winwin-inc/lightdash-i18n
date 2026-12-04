@@ -5,13 +5,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateRenderResponse, type RenderResponse } from '../src/contract';
 import { FIXTURES, ERROR_FIXTURES } from './fixtures';
 
 const PKG_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// 版本以 package.json 为准（发版时只改一处）
+const PKG_VERSION: string = JSON.parse(
+    readFileSync(path.join(PKG_DIR, 'package.json'), 'utf8'),
+).version;
 const BUNDLE = path.join(PKG_DIR, 'dist', 'lightdash-render.mjs');
 const useBundle = process.env.LIGHTDASH_RENDER_TEST_BUNDLE === '1';
 const hasBundle = existsSync(BUNDLE);
@@ -51,7 +55,7 @@ test('protocol: 合法批量 → 退出码 0，stdout 恰好一行 JSON，响应
     assert.equal(response.charts.length, 6);
     response.charts.forEach((chart) => assert.equal(chart.error, null, chart.id));
     assert.equal(response.renderer.name, 'lightdash-render');
-    assert.equal(response.renderer.version, '0.1.0');
+    assert.equal(response.renderer.version, PKG_VERSION);
     assert.match(response.renderer.echarts, /^6\./);
     assert.match(response.renderer.common ?? '', /^\d+\.\d+\.\d+$/);
 });
@@ -75,7 +79,9 @@ test('protocol: 一个 chart 失败不影响其它 chart（图表级错误进 ch
     assert.equal(response.charts[0]!.error, null);
     assert.equal(response.charts[1]!.error?.code, 'EMPTY_RENDER');
     assert.equal(response.charts[2]!.error?.code, 'INVALID_CHART');
-    assert.equal(response.charts[3]!.error?.code, 'EMPTY_RENDER');
+    // 没有行不是渲染错误：NO_DATA（Python 侧据此出「无数据」占位）
+    assert.equal(response.charts[3]!.error?.code, 'NO_DATA');
+    assert.match(response.charts[3]!.error?.message ?? '', /结果为空/);
     assert.equal(response.charts[4]!.error?.code, 'MISSING_FIELD');
     assert.equal(response.charts[5]!.error, null);
     assert.equal(response.charts[5]!.kind, 'html');
@@ -124,6 +130,6 @@ test('protocol: --version 输出渲染器版本信息', () => {
     assert.equal(result.status, 0, result.stderr);
     const info = JSON.parse(result.stdout) as { name: string; version: string; echarts: string };
     assert.equal(info.name, 'lightdash-render');
-    assert.equal(info.version, '0.1.0');
+    assert.equal(info.version, PKG_VERSION);
     assert.match(info.echarts, /^6\./);
 });

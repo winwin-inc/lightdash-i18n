@@ -1,0 +1,824 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "1747876705050",
+      "type": "table",
+      "chart": {
+        "chartConfig": {
+          "type": "table",
+          "config": {
+            "columns": {
+              "_": {
+                "name": "数值铺货"
+              },
+              "ads_orion_base_sales_m_area": {
+                "name": "区域"
+              },
+              "ads_orion_base_sales_m_cls_name": {
+                "name": "类目"
+              },
+              "ads_orion_base_cls_sales_m_amount": {
+                "visible": false
+              },
+              "ads_orion_base_sales_m_department": {
+                "name": "部门"
+              },
+              "ads_orion_base_sales_m_group_name": {
+                "name": "集团"
+              },
+              "ads_orion_base_cls_sales_m_quantity": {
+                "visible": false
+              },
+              "ads_orion_base_sales_m_map_business": {
+                "name": "业态"
+              },
+              "ads_orion_base_sales_m_total_amount": {
+                "name": "销额"
+              },
+              "ads_orion_base_sales_m_biz_date_month": {
+                "name": "日期"
+              },
+              "ads_orion_base_sales_m_total_quantity": {
+                "name": "销量"
+              },
+              "ads_orion_base_cls_sales_m_branch_count": {
+                "visible": false
+              },
+              "ads_orion_base_sales_m_total_branch_count": {
+                "name": "门店数"
+              }
+            },
+            "metricsAsRows": false,
+            "showSubtotals": false,
+            "hideRowNumbers": false,
+            "showTableNames": true,
+            "showResultsTotal": true,
+            "showRowCalculation": false,
+            "showColumnCalculation": true,
+            "conditionalFormattings": [
+              {
+                "color": "#fff0f0",
+                "rules": [
+                  {
+                    "id": "5d5d3041-b337-463a-a9a6-22623013e146",
+                    "values": [],
+                    "operator": "notNull"
+                  }
+                ],
+                "target": {
+                  "fieldId": "__1"
+                }
+              },
+              {
+                "color": "#ebebff",
+                "rules": [
+                  {
+                    "id": "71643a87-9915-49a1-94c2-e1b33efda195",
+                    "values": [],
+                    "operator": "notNull"
+                  }
+                ],
+                "target": {
+                  "fieldId": "__2"
+                }
+              },
+              {
+                "color": "#edfff6",
+                "rules": [
+                  {
+                    "id": "ead86e2c-0bd8-4d56-b138-4f0c068667fe",
+                    "values": [],
+                    "operator": "notNull"
+                  }
+                ],
+                "target": {
+                  "fieldId": "_"
+                }
+              }
+            ]
+          }
+        },
+        "metricQuery": {
+          "exploreName": "ads_orion_base_sales_m",
+          "dimensions": [
+            "ads_orion_base_sales_m_biz_date_month",
+            "ads_orion_base_sales_m_department",
+            "ads_orion_base_sales_m_area",
+            "ads_orion_base_sales_m_map_business",
+            "ads_orion_base_sales_m_cls_name",
+            "ads_orion_base_sales_m_group_name",
+            "ads_orion_base_cls_sales_m_amount",
+            "ads_orion_base_cls_sales_m_quantity",
+            "ads_orion_base_cls_sales_m_branch_count"
+          ],
+          "metrics": [
+            "ads_orion_base_sales_m_total_amount",
+            "ads_orion_base_sales_m_total_quantity",
+            "ads_orion_base_sales_m_total_branch_count"
+          ],
+          "filters": {},
+          "sorts": [
+            {
+              "fieldId": "ads_orion_base_sales_m_cls_name",
+              "descending": false
+            }
+          ],
+          "limit": 5000,
+          "metricOverrides": {},
+          "tableCalculations": [
+            {
+              "name": "__2",
+              "displayName": "销量市占",
+              "sql": "\"ads_orion_base_sales_m_total_quantity\" / CAST(\"ads_orion_base_cls_sales_m_quantity\" AS decimal)",
+              "format": {
+                "type": "percent",
+                "round": 1,
+                "currency": "USD",
+                "separator": "default"
+              },
+              "type": "number"
+            },
+            {
+              "name": "__1",
+              "displayName": "销额市占",
+              "sql": "\"ads_orion_base_sales_m_total_amount\" / CAST(\"ads_orion_base_cls_sales_m_amount\" AS decimal)",
+              "format": {
+                "type": "percent",
+                "round": 1,
+                "currency": "USD",
+                "separator": "default"
+              },
+              "type": "number"
+            },
+            {
+              "name": "_",
+              "displayName": "数值铺市率",
+              "sql": "\"ads_orion_base_sales_m_total_branch_count\" / CAST(\"ads_orion_base_cls_sales_m_branch_count\" AS decimal)",
+              "format": {
+                "type": "percent",
+                "round": 1,
+                "currency": "USD",
+                "separator": "default"
+              },
+              "type": "number"
+            }
+          ],
+          "additionalMetrics": [],
+          "customDimensions": []
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "ads_orion_base_sales_m_biz_date_month",
+            "ads_orion_base_sales_m_department",
+            "ads_orion_base_sales_m_area",
+            "ads_orion_base_sales_m_map_business",
+            "ads_orion_base_sales_m_cls_name",
+            "ads_orion_base_sales_m_group_name",
+            "ads_orion_base_sales_m_total_amount",
+            "ads_orion_base_sales_m_total_quantity",
+            "ads_orion_base_sales_m_total_branch_count",
+            "ads_orion_base_cls_sales_m_amount",
+            "ads_orion_base_cls_sales_m_quantity",
+            "ads_orion_base_cls_sales_m_branch_count",
+            "__1",
+            "__2",
+            "_"
+          ]
+        }
+      },
+      "results": {
+        "totalResults": 5000,
+        "warnings": [
+          {
+            "message": "Join **\"ads_orion_base_cls_sales_m\"** is missing a join relationship type. This can prevent data duplication in joins. [Read more](https://docs.lightdash.com/references/joins#sql-fanouts)",
+            "tables": [
+              "ads_orion_base_cls_sales_m"
+            ]
+          }
+        ],
+        "fields": {
+          "ads_orion_base_sales_m_biz_date_month": {
+            "sql": "DATE_TRUNC('MONTH', ${TABLE}.biz_date)",
+            "name": "biz_date_month",
+            "type": "date",
+            "index": 2,
+            "label": "业务日期 month",
+            "table": "ads_orion_base_sales_m",
+            "groups": [
+              "业务日期"
+            ],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "好丽友当前基准销售表",
+            "compiledSql": "DATE_TRUNC('MONTH', \"ads_orion_base_sales_m\".biz_date)",
+            "timeInterval": "MONTH",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_orion_base_sales_m"
+            ],
+            "timeIntervalBaseDimensionName": "biz_date"
+          },
+          "ads_orion_base_sales_m_department": {
+            "sql": "${TABLE}.department",
+            "name": "department",
+            "type": "string",
+            "index": 3,
+            "label": "部门",
+            "table": "ads_orion_base_sales_m",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "好丽友当前基准销售表",
+            "compiledSql": "\"ads_orion_base_sales_m\".department",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_orion_base_sales_m"
+            ]
+          },
+          "ads_orion_base_sales_m_area": {
+            "sql": "${TABLE}.area",
+            "name": "area",
+            "type": "string",
+            "index": 4,
+            "label": "区域",
+            "table": "ads_orion_base_sales_m",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "好丽友当前基准销售表",
+            "compiledSql": "\"ads_orion_base_sales_m\".area",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_orion_base_sales_m"
+            ]
+          },
+          "ads_orion_base_sales_m_map_business": {
+            "sql": "${TABLE}.map_business",
+            "name": "map_business",
+            "type": "string",
+            "index": 5,
+            "label": "业态",
+            "table": "ads_orion_base_sales_m",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "好丽友当前基准销售表",
+            "compiledSql": "\"ads_orion_base_sales_m\".map_business",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_orion_base_sales_m"
+            ]
+          },
+          "ads_orion_base_sales_m_cls_name": {
+            "sql": "${TABLE}.cls_name",
+            "name": "cls_name",
+            "type": "string",
+            "index": 6,
+            "label": "类目",
+            "table": "ads_orion_base_sales_m",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "好丽友当前基准销售表",
+            "compiledSql": "\"ads_orion_base_sales_m\".cls_name",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_orion_base_sales_m"
+            ]
+          },
+          "ads_orion_base_sales_m_group_name": {
+            "sql": "${TABLE}.group_name",
+            "name": "group_name",
+            "type": "string",
+            "index": 8,
+            "label": "集团",
+            "table": "ads_orion_base_sales_m",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "好丽友当前基准销售表",
+            "compiledSql": "\"ads_orion_base_sales_m\".group_name",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_orion_base_sales_m"
+            ]
+          },
+          "ads_orion_base_cls_sales_m_amount": {
+            "sql": "${TABLE}.amount",
+            "name": "amount",
+            "type": "number",
+            "index": 7,
+            "label": "销售额",
+            "table": "ads_orion_base_cls_sales_m",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "好丽友当前基准类目销售表",
+            "compiledSql": "\"ads_orion_base_cls_sales_m\".amount",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_orion_base_cls_sales_m"
+            ]
+          },
+          "ads_orion_base_cls_sales_m_quantity": {
+            "sql": "${TABLE}.quantity",
+            "name": "quantity",
+            "type": "number",
+            "index": 8,
+            "label": "销量",
+            "table": "ads_orion_base_cls_sales_m",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "好丽友当前基准类目销售表",
+            "compiledSql": "\"ads_orion_base_cls_sales_m\".quantity",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_orion_base_cls_sales_m"
+            ]
+          },
+          "ads_orion_base_cls_sales_m_branch_count": {
+            "sql": "${TABLE}.branch_count",
+            "name": "branch_count",
+            "type": "number",
+            "index": 9,
+            "label": "门店数",
+            "table": "ads_orion_base_cls_sales_m",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "好丽友当前基准类目销售表",
+            "compiledSql": "\"ads_orion_base_cls_sales_m\".branch_count",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_orion_base_cls_sales_m"
+            ]
+          },
+          "ads_orion_base_sales_m_total_amount": {
+            "sql": "${TABLE}.amount",
+            "name": "total_amount",
+            "type": "sum",
+            "index": 0,
+            "label": "销售额",
+            "round": 2,
+            "table": "ads_orion_base_sales_m",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "好丽友当前基准销售表",
+            "compiledSql": "SUM(\"ads_orion_base_sales_m\".amount)",
+            "tablesReferences": [
+              "ads_orion_base_sales_m"
+            ],
+            "dimensionReference": "ads_orion_base_sales_m_amount"
+          },
+          "ads_orion_base_sales_m_total_quantity": {
+            "sql": "${TABLE}.quantity",
+            "name": "total_quantity",
+            "type": "sum",
+            "index": 1,
+            "label": "销量",
+            "round": 2,
+            "table": "ads_orion_base_sales_m",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "好丽友当前基准销售表",
+            "compiledSql": "SUM(\"ads_orion_base_sales_m\".quantity)",
+            "tablesReferences": [
+              "ads_orion_base_sales_m"
+            ],
+            "dimensionReference": "ads_orion_base_sales_m_quantity"
+          },
+          "ads_orion_base_sales_m_total_branch_count": {
+            "sql": "rb_or_cardinality_agg(${TABLE}.branch_bit)",
+            "name": "total_branch_count",
+            "type": "number",
+            "index": 2,
+            "label": "门店数",
+            "table": "ads_orion_base_sales_m",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "好丽友当前基准销售表",
+            "compiledSql": "rb_or_cardinality_agg(\"ads_orion_base_sales_m\".branch_bit)",
+            "tablesReferences": [
+              "ads_orion_base_sales_m"
+            ],
+            "dimensionReference": "ads_orion_base_sales_m_branch_bit"
+          },
+          "__2": {
+            "name": "__2",
+            "displayName": "销量市占",
+            "format": {
+              "type": "percent",
+              "round": 1,
+              "currency": "USD",
+              "separator": "default"
+            },
+            "type": "number",
+            "sql": "\"ads_orion_base_sales_m_total_quantity\" / CAST(\"ads_orion_base_cls_sales_m_quantity\" AS decimal)"
+          },
+          "__1": {
+            "name": "__1",
+            "displayName": "销额市占",
+            "format": {
+              "type": "percent",
+              "round": 1,
+              "currency": "USD",
+              "separator": "default"
+            },
+            "type": "number",
+            "sql": "\"ads_orion_base_sales_m_total_amount\" / CAST(\"ads_orion_base_cls_sales_m_amount\" AS decimal)"
+          },
+          "_": {
+            "name": "_",
+            "displayName": "数值铺市率",
+            "format": {
+              "type": "percent",
+              "round": 1,
+              "currency": "USD",
+              "separator": "default"
+            },
+            "type": "number",
+            "sql": "\"ads_orion_base_sales_m_total_branch_count\" / CAST(\"ads_orion_base_cls_sales_m_branch_count\" AS decimal)"
+          }
+        },
+        "columns": {
+          "_": {
+            "type": "number",
+            "label": "数值铺市率",
+            "format": "#,##0.0%",
+            "reference": "_",
+            "separator": "default",
+            "name": "_"
+          },
+          "__1": {
+            "type": "number",
+            "label": "销额市占",
+            "format": "#,##0.0%",
+            "reference": "__1",
+            "separator": "default",
+            "name": "__1"
+          },
+          "__2": {
+            "type": "number",
+            "label": "销量市占",
+            "format": "#,##0.0%",
+            "reference": "__2",
+            "separator": "default",
+            "name": "__2"
+          },
+          "ads_orion_base_sales_m_area": {
+            "type": "string",
+            "label": "好丽友当前基准销售表 区域",
+            "reference": "ads_orion_base_sales_m_area",
+            "provenance": {
+              "fieldId": "ads_orion_base_sales_m_area"
+            },
+            "name": "ads_orion_base_sales_m_area"
+          },
+          "ads_orion_base_sales_m_cls_name": {
+            "type": "string",
+            "label": "好丽友当前基准销售表 类目",
+            "reference": "ads_orion_base_sales_m_cls_name",
+            "provenance": {
+              "fieldId": "ads_orion_base_sales_m_cls_name"
+            },
+            "name": "ads_orion_base_sales_m_cls_name"
+          },
+          "ads_orion_base_cls_sales_m_amount": {
+            "type": "number",
+            "label": "好丽友当前基准类目销售表 销售额",
+            "format": "#,##0.000",
+            "reference": "ads_orion_base_cls_sales_m_amount",
+            "provenance": {
+              "fieldId": "ads_orion_base_cls_sales_m_amount"
+            },
+            "name": "ads_orion_base_cls_sales_m_amount"
+          },
+          "ads_orion_base_sales_m_department": {
+            "type": "string",
+            "label": "好丽友当前基准销售表 部门",
+            "reference": "ads_orion_base_sales_m_department",
+            "provenance": {
+              "fieldId": "ads_orion_base_sales_m_department"
+            },
+            "name": "ads_orion_base_sales_m_department"
+          },
+          "ads_orion_base_sales_m_group_name": {
+            "type": "string",
+            "label": "好丽友当前基准销售表 集团",
+            "reference": "ads_orion_base_sales_m_group_name",
+            "provenance": {
+              "fieldId": "ads_orion_base_sales_m_group_name"
+            },
+            "name": "ads_orion_base_sales_m_group_name"
+          },
+          "ads_orion_base_cls_sales_m_quantity": {
+            "type": "number",
+            "label": "好丽友当前基准类目销售表 销量",
+            "format": "#,##0.000",
+            "reference": "ads_orion_base_cls_sales_m_quantity",
+            "provenance": {
+              "fieldId": "ads_orion_base_cls_sales_m_quantity"
+            },
+            "name": "ads_orion_base_cls_sales_m_quantity"
+          },
+          "ads_orion_base_sales_m_map_business": {
+            "type": "string",
+            "label": "好丽友当前基准销售表 业态",
+            "reference": "ads_orion_base_sales_m_map_business",
+            "provenance": {
+              "fieldId": "ads_orion_base_sales_m_map_business"
+            },
+            "name": "ads_orion_base_sales_m_map_business"
+          },
+          "ads_orion_base_sales_m_total_amount": {
+            "type": "number",
+            "label": "好丽友当前基准销售表 销售额",
+            "format": "#,##0.00",
+            "reference": "ads_orion_base_sales_m_total_amount",
+            "provenance": {
+              "fieldId": "ads_orion_base_sales_m_total_amount"
+            },
+            "name": "ads_orion_base_sales_m_total_amount"
+          },
+          "ads_orion_base_sales_m_biz_date_month": {
+            "type": "timestamp",
+            "label": "好丽友当前基准销售表 业务日期 month",
+            "reference": "ads_orion_base_sales_m_biz_date_month",
+            "provenance": {
+              "fieldId": "ads_orion_base_sales_m_biz_date_month"
+            },
+            "timeInterval": "MONTH",
+            "name": "ads_orion_base_sales_m_biz_date_month"
+          },
+          "ads_orion_base_sales_m_total_quantity": {
+            "type": "number",
+            "label": "好丽友当前基准销售表 销量",
+            "format": "#,##0.00",
+            "reference": "ads_orion_base_sales_m_total_quantity",
+            "provenance": {
+              "fieldId": "ads_orion_base_sales_m_total_quantity"
+            },
+            "name": "ads_orion_base_sales_m_total_quantity"
+          },
+          "ads_orion_base_cls_sales_m_branch_count": {
+            "type": "number",
+            "label": "好丽友当前基准类目销售表 门店数",
+            "format": "#,##0.000",
+            "reference": "ads_orion_base_cls_sales_m_branch_count",
+            "provenance": {
+              "fieldId": "ads_orion_base_cls_sales_m_branch_count"
+            },
+            "name": "ads_orion_base_cls_sales_m_branch_count"
+          },
+          "ads_orion_base_sales_m_total_branch_count": {
+            "type": "number",
+            "label": "好丽友当前基准销售表 门店数",
+            "format": "#,##0.000",
+            "reference": "ads_orion_base_sales_m_total_branch_count",
+            "provenance": {
+              "fieldId": "ads_orion_base_sales_m_total_branch_count"
+            },
+            "name": "ads_orion_base_sales_m_total_branch_count"
+          }
+        },
+        "rows": [
+          {
+            "ads_orion_base_sales_m_biz_date_month": "2013-08-24T00:00:00+08:00",
+            "ads_orion_base_sales_m_department": null,
+            "ads_orion_base_sales_m_area": null,
+            "ads_orion_base_sales_m_map_business": "示例b43e",
+            "ads_orion_base_sales_m_cls_name": "s_cc68ed",
+            "ads_orion_base_sales_m_group_name": "示例4b91",
+            "ads_orion_base_cls_sales_m_amount": 9228168.21,
+            "ads_orion_base_cls_sales_m_quantity": 1908157.65,
+            "ads_orion_base_cls_sales_m_branch_count": "5378",
+            "ads_orion_base_sales_m_total_amount": 2095177.91,
+            "ads_orion_base_sales_m_total_quantity": 252834.79,
+            "ads_orion_base_sales_m_total_branch_count": "6049",
+            "__2": 0.3,
+            "__1": 0.16,
+            "_": 1.24
+          },
+          {
+            "ads_orion_base_sales_m_biz_date_month": "2016-07-11T00:00:00+08:00",
+            "ads_orion_base_sales_m_department": null,
+            "ads_orion_base_sales_m_area": null,
+            "ads_orion_base_sales_m_map_business": "示例b7d1",
+            "ads_orion_base_sales_m_cls_name": "s_cc68ed",
+            "ads_orion_base_sales_m_group_name": "示例2565",
+            "ads_orion_base_cls_sales_m_amount": 8166363.55,
+            "ads_orion_base_cls_sales_m_quantity": 2881319.68,
+            "ads_orion_base_cls_sales_m_branch_count": "714",
+            "ads_orion_base_sales_m_total_amount": 43930,
+            "ads_orion_base_sales_m_total_quantity": 21187,
+            "ads_orion_base_sales_m_total_branch_count": "456",
+            "__2": 0.01,
+            "__1": 0,
+            "_": 0.58
+          },
+          {
+            "ads_orion_base_sales_m_biz_date_month": "2015-02-25T00:00:00+08:00",
+            "ads_orion_base_sales_m_department": null,
+            "ads_orion_base_sales_m_area": null,
+            "ads_orion_base_sales_m_map_business": "示例9c22",
+            "ads_orion_base_sales_m_cls_name": "s_cc68ed",
+            "ads_orion_base_sales_m_group_name": "示例145c",
+            "ads_orion_base_cls_sales_m_amount": 33265257.46,
+            "ads_orion_base_cls_sales_m_quantity": 5425444.46,
+            "ads_orion_base_cls_sales_m_branch_count": "39295",
+            "ads_orion_base_sales_m_total_amount": 63840.45,
+            "ads_orion_base_sales_m_total_quantity": 9832.32,
+            "ads_orion_base_sales_m_total_branch_count": "3311",
+            "__2": 0,
+            "__1": 0,
+            "_": 0.08
+          },
+          {
+            "ads_orion_base_sales_m_biz_date_month": "2018-01-20T00:00:00+08:00",
+            "ads_orion_base_sales_m_department": null,
+            "ads_orion_base_sales_m_area": null,
+            "ads_orion_base_sales_m_map_business": "示例0c8f",
+            "ads_orion_base_sales_m_cls_name": "s_cc68ed",
+            "ads_orion_base_sales_m_group_name": "示例478a",
+            "ads_orion_base_cls_sales_m_amount": 3223885.57,
+            "ads_orion_base_cls_sales_m_quantity": 1130885,
+            "ads_orion_base_cls_sales_m_branch_count": "6031",
+            "ads_orion_base_sales_m_total_amount": 10867.03,
+            "ads_orion_base_sales_m_total_quantity": 503.65,
+            "ads_orion_base_sales_m_total_branch_count": "220",
+            "__2": 0,
+            "__1": 0,
+            "_": 0.03
+          },
+          {
+            "ads_orion_base_sales_m_biz_date_month": "2022-03-12T00:00:00+08:00",
+            "ads_orion_base_sales_m_department": null,
+            "ads_orion_base_sales_m_area": null,
+            "ads_orion_base_sales_m_map_business": "示例ba38",
+            "ads_orion_base_sales_m_cls_name": "s_cc68ed",
+            "ads_orion_base_sales_m_group_name": "示例e762",
+            "ads_orion_base_cls_sales_m_amount": 21464818.72,
+            "ads_orion_base_cls_sales_m_quantity": 5278322.08,
+            "ads_orion_base_cls_sales_m_branch_count": "5940",
+            "ads_orion_base_sales_m_total_amount": 14640.59,
+            "ads_orion_base_sales_m_total_quantity": 1389,
+            "ads_orion_base_sales_m_total_branch_count": "232",
+            "__2": 0,
+            "__1": 0,
+            "_": 0.07
+          },
+          {
+            "ads_orion_base_sales_m_biz_date_month": "2016-07-11T00:00:00+08:00",
+            "ads_orion_base_sales_m_department": null,
+            "ads_orion_base_sales_m_area": null,
+            "ads_orion_base_sales_m_map_business": "示例0c8f",
+            "ads_orion_base_sales_m_cls_name": "s_cc68ed",
+            "ads_orion_base_sales_m_group_name": "示例fbfe",
+            "ads_orion_base_cls_sales_m_amount": 2878614.41,
+            "ads_orion_base_cls_sales_m_quantity": 1493237.71,
+            "ads_orion_base_cls_sales_m_branch_count": "9224",
+            "ads_orion_base_sales_m_total_amount": 4002.93,
+            "ads_orion_base_sales_m_total_quantity": 1282,
+            "ads_orion_base_sales_m_total_branch_count": "261",
+            "__2": 0,
+            "__1": 0,
+            "_": 0.02
+          },
+          {
+            "ads_orion_base_sales_m_biz_date_month": "2013-08-24T00:00:00+08:00",
+            "ads_orion_base_sales_m_department": null,
+            "ads_orion_base_sales_m_area": null,
+            "ads_orion_base_sales_m_map_business": "示例b43e",
+            "ads_orion_base_sales_m_cls_name": "s_cc68ed",
+            "ads_orion_base_sales_m_group_name": "示例5f46",
+            "ads_orion_base_cls_sales_m_amount": 9228168.21,
+            "ads_orion_base_cls_sales_m_quantity": 1908157.65,
+            "ads_orion_base_cls_sales_m_branch_count": "5378",
+            "ads_orion_base_sales_m_total_amount": 265609.71,
+            "ads_orion_base_sales_m_total_quantity": 97966.79,
+            "ads_orion_base_sales_m_total_branch_count": "7524",
+            "__2": 0.08,
+            "__1": 0.03,
+            "_": 0.68
+          },
+          {
+            "ads_orion_base_sales_m_biz_date_month": "2008-09-21T00:00:00+08:00",
+            "ads_orion_base_sales_m_department": null,
+            "ads_orion_base_sales_m_area": null,
+            "ads_orion_base_sales_m_map_business": "示例a617",
+            "ads_orion_base_sales_m_cls_name": "s_cc68ed",
+            "ads_orion_base_sales_m_group_name": "示例2565",
+            "ads_orion_base_cls_sales_m_amount": 35332642.42,
+            "ads_orion_base_cls_sales_m_quantity": 4181082.19,
+            "ads_orion_base_cls_sales_m_branch_count": "5186",
+            "ads_orion_base_sales_m_total_amount": 174915.68,
+            "ads_orion_base_sales_m_total_quantity": 49428.54,
+            "ads_orion_base_sales_m_total_branch_count": "2560",
+            "__2": 0.02,
+            "__1": 0,
+            "_": 0.5
+          },
+          {
+            "ads_orion_base_sales_m_biz_date_month": "2022-03-12T00:00:00+08:00",
+            "ads_orion_base_sales_m_department": null,
+            "ads_orion_base_sales_m_area": null,
+            "ads_orion_base_sales_m_map_business": "示例2ac3",
+            "ads_orion_base_sales_m_cls_name": "s_cc68ed",
+            "ads_orion_base_sales_m_group_name": "示例4b91",
+            "ads_orion_base_cls_sales_m_amount": 20772969.31,
+            "ads_orion_base_cls_sales_m_quantity": 2482198.46,
+            "ads_orion_base_cls_sales_m_branch_count": "18335",
+            "ads_orion_base_sales_m_total_amount": 5583080.21,
+            "ads_orion_base_sales_m_total_quantity": 996776.87,
+            "ads_orion_base_sales_m_total_branch_count": "7208",
+            "__2": 0.16,
+            "__1": 0.25,
+            "_": 0.6
+          },
+          {
+            "ads_orion_base_sales_m_biz_date_month": "2022-03-12T00:00:00+08:00",
+            "ads_orion_base_sales_m_department": null,
+            "ads_orion_base_sales_m_area": null,
+            "ads_orion_base_sales_m_map_business": "示例b7d1",
+            "ads_orion_base_sales_m_cls_name": "s_cc68ed",
+            "ads_orion_base_sales_m_group_name": "示例e762",
+            "ads_orion_base_cls_sales_m_amount": 9888199.66,
+            "ads_orion_base_cls_sales_m_quantity": 1581774.4,
+            "ads_orion_base_cls_sales_m_branch_count": "1258",
+            "ads_orion_base_sales_m_total_amount": 17955.52,
+            "ads_orion_base_sales_m_total_quantity": 1395,
+            "ads_orion_base_sales_m_total_branch_count": "71",
+            "__2": 0,
+            "__1": 0,
+            "_": 0.09
+          },
+          {
+            "ads_orion_base_sales_m_biz_date_month": "2015-02-25T00:00:00+08:00",
+            "ads_orion_base_sales_m_department": null,
+            "ads_orion_base_sales_m_area": null,
+            "ads_orion_base_sales_m_map_business": "示例3899",
+            "ads_orion_base_sales_m_cls_name": "s_cc68ed",
+            "ads_orion_base_sales_m_group_name": "示例3691",
+            "ads_orion_base_cls_sales_m_amount": 92094108.49,
+            "ads_orion_base_cls_sales_m_quantity": 5424866.97,
+            "ads_orion_base_cls_sales_m_branch_count": "30270",
+            "ads_orion_base_sales_m_total_amount": 6380.51,
+            "ads_orion_base_sales_m_total_quantity": 1399,
+            "ads_orion_base_sales_m_total_branch_count": "418",
+            "__2": 0,
+            "__1": 0,
+            "_": 0.01
+          },
+          {
+            "ads_orion_base_sales_m_biz_date_month": "2013-08-24T00:00:00+08:00",
+            "ads_orion_base_sales_m_department": null,
+            "ads_orion_base_sales_m_area": null,
+            "ads_orion_base_sales_m_map_business": "示例9c22",
+            "ads_orion_base_sales_m_cls_name": "s_cc68ed",
+            "ads_orion_base_sales_m_group_name": "示例e762",
+            "ads_orion_base_cls_sales_m_amount": 18630629.2,
+            "ads_orion_base_cls_sales_m_quantity": 4069744.29,
+            "ads_orion_base_cls_sales_m_branch_count": "37218",
+            "ads_orion_base_sales_m_total_amount": 11120.03,
+            "ads_orion_base_sales_m_total_quantity": 975,
+            "ads_orion_base_sales_m_total_branch_count": "176",
+            "__2": 0,
+            "__1": 0,
+            "_": 0.01
+          }
+        ]
+      },
+      "size": {
+        "width": 720,
+        "height": 460
+      },
+      "context": {
+        "isDashboard": true,
+        "minimal": false,
+        "titleHidden": false,
+        "fontFamily": "Noto Sans CJK SC",
+        "locale": "zh-CN"
+      }
+    }
+  ]
+}

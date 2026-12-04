@@ -2,8 +2,61 @@
  * Golden / 行为测试用的输入数据。每个 fixture 是一份完整的 RenderRequest（单 chart），
  * test/golden.test.ts 会把输入落成 test/golden/<name>.input.json，输出与 test/golden/<name>.expected.*
  * 逐字节比对。
+ *
+ * 两类来源：
+ *   - 手造（下面的字面量）：规则最小化复现；
+ *   - 真实 fixture（test/fixtures/real/*.json，来自 capture 的匿名化样例，行数裁到 ≤ 50）：chart.yml 定义 +
+ *     REST 扁平行（{fieldId: raw}，值可能为 null / 数值字符串），请求口径同 scripts/smoke.ts。
  */
 import type { RenderRequest, ChartDefinition } from '../src/contract';
+import realFlipBarTotals from './fixtures/real/cartesian-flip-bar-totals.json';
+import realBarTotalsVertical from './fixtures/real/cartesian-bar-totals-vertical.json';
+import realDualAxisNumericStrings from './fixtures/real/cartesian-dual-axis-numeric-strings.json';
+import realBaselinePivot from './fixtures/real/cartesian-baseline-pivot.json';
+import realPieGroupValueOverrides from './fixtures/real/pie-group-value-overrides.json';
+import realTablePivotBasic from './fixtures/real/table-pivot-basic.json';
+import realTablePivotTwoDims from './fixtures/real/table-pivot-two-dims.json';
+import realTablePagination from './fixtures/real/table-pagination.json';
+import realTableColumnTotals from './fixtures/real/table-column-totals.json';
+import realCartesianEmptyRows from './fixtures/real/cartesian-empty-rows.json';
+import realPieEmptyRows from './fixtures/real/pie-empty-rows.json';
+import realTableEmptyRows from './fixtures/real/table-empty-rows.json';
+import realCartesianStringYField from './fixtures/real/cartesian-string-yfield.json';
+import realCartesianNonNumeric from './fixtures/real/cartesian-non-numeric-values.json';
+
+/** 真实 fixture（匿名化）→ golden */
+export const REAL_FIXTURES: Record<string, RenderRequest> = {
+    // flipAxes + bar_totals（类目在系列里）：横向柱按合计升序、最大在最上
+    'cartesian-flip-bar-totals': realFlipBarTotals as unknown as RenderRequest,
+    // bar_totals 竖图（inverse=true → 从左到右降序），每个柱系列一个点 + xAxis.data 注入
+    'cartesian-bar-totals-vertical': realBarTotalsVertical as unknown as RenderRequest,
+    // 双轴（手动 min / max）+ 数值型指标的字符串值 + x 轴是表计算 `_`（另一表计算 `__1` 全 null）
+    'cartesian-dual-axis-numeric-strings': realDualAxisNumericStrings as unknown as RenderRequest,
+    // 透视 + baselineFieldIds（75 条系列：37 条指标线 + 合并成 1 条的基准线）
+    'cartesian-baseline-pivot': realBaselinePivot as unknown as RenderRequest,
+    // pie groupValueOptionOverrides（单个分组 valueLabel=hidden）
+    'pie-group-value-overrides': realPieGroupValueOverrides as unknown as RenderRequest,
+    // 透视表：单透视维度 + 两指标 + 表计算
+    'table-pivot-basic': realTablePivotBasic as unknown as RenderRequest,
+    // 透视表：两个透视维度（多级表头）+ 四指标
+    'table-pivot-two-dims': realTablePivotTwoDims as unknown as RenderRequest,
+    // 分页表：离线渲染全部行，不再降级
+    'table-pagination': realTablePagination as unknown as RenderRequest,
+    // 列合计（showColumnCalculation）：表尾 Total 行，行数被截断时给出 warning
+    'table-column-totals': realTableColumnTotals as unknown as RenderRequest,
+};
+
+/** 真实 fixture（匿名化）→ 期望出错 / 无数据（不进 golden） */
+export const REAL_ERROR_FIXTURES: Record<string, RenderRequest> = {
+    // 空结果：rows 为 0 行 → NO_DATA
+    'real-cartesian-empty-rows': realCartesianEmptyRows as unknown as RenderRequest,
+    'real-pie-empty-rows': realPieEmptyRows as unknown as RenderRequest,
+    'real-table-empty-rows': realTableEmptyRows as unknown as RenderRequest,
+    // yField 是字符串维度 → EMPTY_RENDER（原因：不是数值字段）
+    'real-cartesian-string-yfield': realCartesianStringYField as unknown as RenderRequest,
+    // 数值指标的值全是非数值字符串（匿名化样例）→ EMPTY_RENDER（原因：值都不是数值）
+    'real-cartesian-non-numeric': realCartesianNonNumeric as unknown as RenderRequest,
+};
 
 const cell = (raw: unknown, formatted?: string) => ({
     value: { raw, formatted: formatted ?? String(raw ?? '') },
@@ -709,7 +762,7 @@ export const FIXTURES: Record<string, RenderRequest> = {
                 } as unknown as ChartDefinition,
                 results: {
                     rows: [
-                        { month_2: '2025-10-01T00:00:00+08:00', brand_name: '李子柒', _: 0.01 },
+                        { month_2: '2025-10-01T00:00:00+08:00', brand_name: '示例品牌A', _: 0.01 },
                         { month_2: '2025-10-01T00:00:00+08:00', brand_name: '三只松鼠', _: 0.585 },
                         { month_2: '2025-10-01T00:00:00+08:00', brand_name: '良品铺子', _: 0.405 },
                     ],
@@ -739,9 +792,9 @@ export const FIXTURES: Record<string, RenderRequest> = {
                 } as unknown as ChartDefinition,
                 results: {
                     rows: [
-                        { month_2: '2025-08-01T00:00:00+08:00', brand_name: '李子柒', _: 0.012 },
-                        { month_2: '2025-09-01T00:00:00+08:00', brand_name: '李子柒', _: 0.0115 },
-                        { month_2: '2025-10-01T00:00:00+08:00', brand_name: '李子柒', _: 0.01 },
+                        { month_2: '2025-08-01T00:00:00+08:00', brand_name: '示例品牌A', _: 0.012 },
+                        { month_2: '2025-09-01T00:00:00+08:00', brand_name: '示例品牌A', _: 0.0115 },
+                        { month_2: '2025-10-01T00:00:00+08:00', brand_name: '示例品牌A', _: 0.01 },
                         { month_2: '2025-10-01T00:00:00+08:00', brand_name: '三只松鼠', _: null },
                         { month_2: '2025-10-01T00:00:00+08:00', brand_name: '良品铺子', _: 0.405 },
                     ],
@@ -792,6 +845,317 @@ export const FIXTURES: Record<string, RenderRequest> = {
             },
         ],
     },
+    // ---------- 以下为真实数据冒烟（/tmp/smoke-anon）暴露的特性补齐后的手造 fixture ----------
+
+    // 双轴（无手动范围）：柱全正、折线有负数 → 零轴对齐会把左轴向下扩展到 0 以下
+    'cartesian-dual-axis': {
+        version: 1,
+        charts: [
+            {
+                id: 'dual-axis',
+                type: 'cartesian',
+                chart: {
+                    chartConfig: {
+                        type: 'cartesian',
+                        config: {
+                            layout: { xField: 'orders_created_month', yField: ['orders_amount', 'orders_margin'] },
+                            eChartsConfig: {
+                                series: [
+                                    {
+                                        encode: { xRef: { field: 'orders_created_month' }, yRef: { field: 'orders_amount' } },
+                                        type: 'bar',
+                                        yAxisIndex: 0,
+                                    },
+                                    {
+                                        encode: { xRef: { field: 'orders_created_month' }, yRef: { field: 'orders_margin' } },
+                                        type: 'line',
+                                        yAxisIndex: 1,
+                                    },
+                                ],
+                                yAxis: [{ name: '金额' }, { name: '环比' }],
+                            },
+                        },
+                    },
+                    metricQuery: { dimensions: ['orders_created_month'], metrics: ['orders_amount', 'orders_margin'] },
+                },
+                results: {
+                    rows: months.slice(0, 4).map((m, i) =>
+                        row({
+                            orders_created_month: [m, m],
+                            orders_amount: [100 + i * 40, ''],
+                            // 0.3, -0.2, 0.5, -0.1（有负数）
+                            orders_margin: [[0.3, -0.2, 0.5, -0.1][i]!, ''],
+                        }),
+                    ),
+                    fields: CARTESIAN_FIELDS as unknown as Record<string, unknown>,
+                },
+                size: { width: 600, height: 360 },
+                context: {},
+            },
+        ],
+    },
+
+    // 透视堆叠柱 + stackLabel：合计标签（透视系列按指标格式化）
+    'cartesian-stack-totals': {
+        version: 1,
+        charts: [
+            {
+                id: 'stack-totals',
+                type: 'cartesian',
+                chart: {
+                    chartConfig: {
+                        type: 'cartesian',
+                        config: {
+                            layout: {
+                                xField: 'orders_created_month',
+                                yField: ['orders_amount'],
+                                stack: 'stack',
+                            },
+                            eChartsConfig: {
+                                series: (['乳品', '饮料'] as const).map((category) => ({
+                                    encode: {
+                                        xRef: { field: 'orders_created_month' },
+                                        yRef: {
+                                            field: 'orders_amount',
+                                            pivotValues: [{ field: 'orders_category', value: category }],
+                                        },
+                                    },
+                                    type: 'bar',
+                                    stackLabel: { show: true },
+                                })),
+                            },
+                        },
+                    },
+                    pivotConfig: { columns: ['orders_category'] },
+                    metricQuery: {
+                        dimensions: ['orders_created_month', 'orders_category'],
+                        metrics: ['orders_amount'],
+                        sorts: [{ fieldId: 'orders_created_month', descending: false }],
+                    },
+                },
+                results: {
+                    rows: months.slice(0, 3).flatMap((m, i) => [
+                        row({ orders_created_month: [m, m], orders_category: ['乳品', '乳品'], orders_amount: [100.5 + i * 10, ''] }),
+                        row({ orders_created_month: [m, m], orders_category: ['饮料', '饮料'], orders_amount: [200.25 + i * 20, ''] }),
+                    ]),
+                    fields: CARTESIAN_FIELDS as unknown as Record<string, unknown>,
+                },
+                size: { width: 560, height: 320 },
+                context: {},
+            },
+        ],
+    },
+
+    // layout 缺 xField：按前端兜底顺序改用 metricQuery.dimensions[0]
+    'cartesian-xfield-fallback': {
+        version: 1,
+        charts: [
+            {
+                id: 'xfield-fallback',
+                type: 'cartesian',
+                chart: {
+                    chartConfig: {
+                        type: 'cartesian',
+                        config: {
+                            layout: { yField: ['orders_amount'] },
+                            eChartsConfig: {
+                                series: [
+                                    {
+                                        encode: { xRef: { field: 'orders_created_month' }, yRef: { field: 'orders_amount' } },
+                                        type: 'bar',
+                                    },
+                                ],
+                            },
+                        },
+                    },
+                    metricQuery: {
+                        dimensions: ['orders_created_month'],
+                        metrics: ['orders_amount'],
+                        sorts: [{ fieldId: 'orders_created_month', descending: false }],
+                    },
+                },
+                results: {
+                    rows: months.slice(0, 3).map((m, i) =>
+                        row({ orders_created_month: [m, m], orders_amount: [10 + i, ''] }),
+                    ),
+                    fields: CARTESIAN_FIELDS as unknown as Record<string, unknown>,
+                },
+                size: { width: 480, height: 280 },
+                context: {},
+            },
+        ],
+    },
+
+    // 翻转坐标轴（非透视）：类目在左轴、两个指标横向堆叠
+    'cartesian-flip-axes': {
+        version: 1,
+        charts: [
+            {
+                id: 'flip',
+                type: 'cartesian',
+                chart: {
+                    chartConfig: {
+                        type: 'cartesian',
+                        config: {
+                            layout: {
+                                xField: 'orders_category',
+                                yField: ['orders_amount', 'orders_count'],
+                                flipAxes: true,
+                                stack: 'stack',
+                                showGridY: true,
+                            },
+                            eChartsConfig: {
+                                series: [
+                                    {
+                                        encode: { xRef: { field: 'orders_category' }, yRef: { field: 'orders_amount' } },
+                                        type: 'bar',
+                                    },
+                                    {
+                                        encode: { xRef: { field: 'orders_category' }, yRef: { field: 'orders_count' } },
+                                        type: 'bar',
+                                    },
+                                ],
+                                xAxis: [{ name: '指标' }],
+                                legend: { show: true },
+                            },
+                        },
+                    },
+                    metricQuery: {
+                        dimensions: ['orders_category'],
+                        metrics: ['orders_amount', 'orders_count'],
+                        sorts: [{ fieldId: 'orders_category', descending: false }],
+                    },
+                },
+                results: {
+                    rows: (['乳品', '饮料', '零食'] as const).map((category, i) =>
+                        row({
+                            orders_category: [category, category],
+                            orders_amount: [1000 + i * 300, ''],
+                            orders_count: [10 + i * 4, ''],
+                        }),
+                    ),
+                    fields: CARTESIAN_FIELDS as unknown as Record<string, unknown>,
+                },
+                size: { width: 560, height: 320 },
+                context: {},
+            },
+        ],
+    },
+
+    // 透视表 + 行 / 列总计 + 条件格式（compareTarget 匹配列维度值）
+    'table-pivot-totals': {
+        version: 1,
+        charts: [
+            {
+                id: 'pivot-totals',
+                type: 'table',
+                chart: {
+                    chartConfig: {
+                        type: 'table',
+                        config: {
+                            showTableNames: false,
+                            showColumnCalculation: true,
+                            showRowCalculation: true,
+                            showResultsTotal: true,
+                            conditionalFormattings: [
+                                {
+                                    target: { fieldId: 'orders_amount', tableName: 'orders' },
+                                    color: '#ffe3e3',
+                                    colorApplyTo: 'font',
+                                    rules: [
+                                        { operator: 'greaterThan', values: [150] },
+                                        { operator: 'equals', values: ['饮料'], compareTarget: { fieldId: 'orders_category' } },
+                                    ],
+                                },
+                            ],
+                        },
+                    },
+                    pivotConfig: { columns: ['orders_created_month'] },
+                    tableConfig: { columnOrder: ['orders_category', 'orders_created_month', 'orders_amount'] },
+                    metricQuery: {
+                        dimensions: ['orders_category', 'orders_created_month'],
+                        metrics: ['orders_amount'],
+                    },
+                },
+                results: {
+                    rows: months.slice(0, 3).flatMap((m, i) => [
+                        row({ orders_category: ['乳品', '乳品'], orders_created_month: [m, m], orders_amount: [100 + i, ''] }),
+                        row({ orders_category: ['饮料', '饮料'], orders_created_month: [m, m], orders_amount: [200 + i, ''] }),
+                        // 同一 (行, 列) 多行：取最后一行（前端合并口径），不是求和
+                        row({ orders_category: ['饮料', '饮料'], orders_created_month: [m, m], orders_amount: [250 + i, ''] }),
+                        row({ orders_category: ['零食', '零食'], orders_created_month: [m, m], orders_amount: [null, '∅'] }),
+                    ]),
+                    fields: CARTESIAN_FIELDS as unknown as Record<string, unknown>,
+                },
+                size: { width: 720, height: 300 },
+                context: {},
+            },
+        ],
+    },
+
+    // 透视表 metricsAsRows：指标放到行上（label 列），列 = 透视维度值
+    'table-pivot-metrics-as-rows': {
+        version: 1,
+        charts: [
+            {
+                id: 'pivot-metrics-as-rows',
+                type: 'table',
+                chart: {
+                    chartConfig: {
+                        type: 'table',
+                        config: { showTableNames: true, metricsAsRows: true },
+                    },
+                    pivotConfig: { columns: ['orders_category'] },
+                    metricQuery: {
+                        dimensions: ['orders_category'],
+                        metrics: ['orders_amount', 'orders_count'],
+                    },
+                },
+                results: {
+                    rows: [
+                        row({ orders_category: ['乳品', '乳品'], orders_amount: [100, ''], orders_count: [1, ''] }),
+                        row({ orders_category: ['饮料', '饮料'], orders_amount: [300, ''], orders_count: [null, '∅'] }),
+                    ],
+                    fields: CARTESIAN_FIELDS as unknown as Record<string, unknown>,
+                },
+                size: { width: 640, height: 260 },
+                context: {},
+            },
+        ],
+    },
+
+    // 列合计（手造，行数完整）：只对指标字段求和，表计算 / 维度不出合计
+    'table-totals-basic': {
+        version: 1,
+        charts: [
+            {
+                id: 'totals',
+                type: 'table',
+                chart: {
+                    chartConfig: {
+                        type: 'table',
+                        config: { showColumnCalculation: true, showTableNames: false },
+                    },
+                    metricQuery: { dimensions: ['orders_created_month'], metrics: ['orders_amount', 'orders_count'] },
+                },
+                results: {
+                    rows: months.slice(0, 3).map((m, i) =>
+                        row({
+                            orders_created_month: [m, m],
+                            orders_amount: [1000.5 + i, ''],
+                            orders_count: [null, '∅'],
+                        }),
+                    ),
+                    fields: CARTESIAN_FIELDS as unknown as Record<string, unknown>,
+                },
+                size: { width: 560, height: 240 },
+                context: {},
+            },
+        ],
+    },
+
+    // 真实 fixture（匿名化）
+    ...REAL_FIXTURES,
 };
 
 /** 期望出错的输入（不进 golden） */
@@ -882,4 +1246,165 @@ export const ERROR_FIXTURES: Record<string, RenderRequest> = {
             },
         ],
     },
+
+    // ---------- 结果分类 ----------
+
+    // x / y 字段都不在 rows 里：xField 按前端兜底换成月份，yField 缺失 → EMPTY_RENDER 并列出缺的字段
+    'cartesian-missing-fields': {
+        version: 1,
+        charts: [
+            {
+                id: 'missing',
+                type: 'cartesian',
+                chart: {
+                    chartConfig: {
+                        type: 'cartesian',
+                        config: {
+                            layout: { xField: 'nope_x', yField: ['nope_y'] },
+                            eChartsConfig: {
+                                series: [
+                                    {
+                                        encode: { xRef: { field: 'orders_created_month' }, yRef: { field: 'nope_y' } },
+                                        type: 'bar',
+                                    },
+                                ],
+                            },
+                        },
+                    },
+                    metricQuery: {
+                        dimensions: ['orders_created_month'],
+                        metrics: ['orders_amount'],
+                    },
+                },
+                results: {
+                    rows: [row({ orders_created_month: ['2024-01-01', '2024-01-01'], orders_amount: [1, ''] })],
+                    fields: CARTESIAN_FIELDS as unknown as Record<string, unknown>,
+                },
+                size: { width: 400, height: 300 },
+                context: {},
+            },
+        ],
+    },
+
+    // 透视值在 rows 里没有匹配行 → EMPTY_RENDER（原因：透视值没有匹配行）
+    'cartesian-pivot-unmatched': {
+        version: 1,
+        charts: [
+            {
+                id: 'pivot-unmatched',
+                type: 'cartesian',
+                chart: {
+                    chartConfig: {
+                        type: 'cartesian',
+                        config: {
+                            layout: { xField: 'orders_created_month', yField: ['orders_amount'] },
+                            eChartsConfig: {
+                                series: [
+                                    {
+                                        encode: {
+                                            xRef: { field: 'orders_created_month' },
+                                            yRef: { field: 'orders_amount', pivotValues: [{ field: 'orders_category', value: '不存在的类目' }] },
+                                        },
+                                        type: 'bar',
+                                    },
+                                    {
+                                        encode: {
+                                            xRef: { field: 'orders_created_month' },
+                                            yRef: { field: 'orders_amount', pivotValues: [{ field: 'orders_category', value: '也没这个' }] },
+                                        },
+                                        type: 'bar',
+                                    },
+                                ],
+                            },
+                        },
+                    },
+                    pivotConfig: { columns: ['orders_category'] },
+                    metricQuery: { dimensions: ['orders_created_month', 'orders_category'], metrics: ['orders_amount'] },
+                },
+                results: {
+                    rows: [row({ orders_created_month: ['2024-01-01', '2024-01-01'], orders_category: ['乳品', '乳品'], orders_amount: [1, ''] })],
+                    fields: CARTESIAN_FIELDS as unknown as Record<string, unknown>,
+                },
+                size: { width: 400, height: 300 },
+                context: {},
+            },
+        ],
+    },
+
+    // 自定义范围（数值 X 轴上的字符串 min）过滤后为 0 行 → NO_DATA
+    // （前端的 hasCustomRange 只认 axes.xAxis[0].min 为字符串，而 min / max 只在 value 轴上给出）
+    'cartesian-filtered-empty': {
+        version: 1,
+        charts: [
+            {
+                id: 'filtered',
+                type: 'cartesian',
+                chart: {
+                    chartConfig: {
+                        type: 'cartesian',
+                        config: {
+                            layout: { xField: 'orders_size', yField: ['orders_amount'] },
+                            eChartsConfig: {
+                                series: [
+                                    {
+                                        encode: { xRef: { field: 'orders_size' }, yRef: { field: 'orders_amount' } },
+                                        type: 'line',
+                                    },
+                                ],
+                                xAxis: [{ min: '2025' }],
+                            },
+                        },
+                    },
+                    metricQuery: { dimensions: ['orders_size'], metrics: ['orders_amount'] },
+                },
+                results: {
+                    rows: months.map((m, i) => row({ orders_size: [2020 + i, `${2020 + i}`], orders_amount: [1, ''] })),
+                    fields: {
+                        ...CARTESIAN_FIELDS,
+                        orders_size: {
+                            fieldType: 'dimension',
+                            type: 'number',
+                            name: 'size',
+                            table: 'orders',
+                            tableLabel: 'Orders',
+                            label: 'Size',
+                            hidden: false,
+                        },
+                    } as unknown as Record<string, unknown>,
+                },
+                size: { width: 400, height: 300 },
+                context: {},
+            },
+        ],
+    },
+
+    // pie：指标全是 null → EMPTY_RENDER（原因：值全是 null）
+    'pie-all-null': {
+        version: 1,
+        charts: [
+            {
+                id: 'pie-null',
+                type: 'pie',
+                chart: {
+                    chartConfig: {
+                        type: 'pie',
+                        config: { metricId: 'orders_amount', groupFieldIds: ['orders_category'] },
+                    },
+                    metricQuery: { dimensions: ['orders_category'], metrics: ['orders_amount'] },
+                },
+                results: {
+                    rows: [
+                        row({ orders_category: ['乳品', '乳品'], orders_amount: [null, '∅'] }),
+                        row({ orders_category: ['饮料', '饮料'], orders_amount: [null, '∅'] }),
+                    ],
+                    fields: CARTESIAN_FIELDS as unknown as Record<string, unknown>,
+                },
+                size: { width: 400, height: 300 },
+                context: {},
+            },
+        ],
+    },
+
+    // 真实 fixture（匿名化）
+    ...REAL_ERROR_FIXTURES,
 };

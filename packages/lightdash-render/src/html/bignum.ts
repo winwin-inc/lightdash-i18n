@@ -167,7 +167,7 @@ export const buildBigNumberHtml = ({
     const config = asObject(chartConfig.config) as BigNumber;
     const rows = results.rows as ResultRow[];
     if (rows.length === 0) {
-        throw new ChartBuildError('EMPTY_RENDER', 'results.rows 为空');
+        throw new ChartBuildError('NO_DATA', '结果为空：results.rows 为 0 行');
     }
     const metricQueryRaw = results.metricQuery ?? chart.metricQuery;
     const itemsMap: ItemsMap = buildItemsMap(results.fields, metricQueryRaw);

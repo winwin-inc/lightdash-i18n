@@ -7,6 +7,12 @@
  * 前端把透视列展平成 `metric.dim.value` 列并把同一 x 的多行合并成一行，这里做同样的展开，
  * 但系列取数直接按 pivotValues 过滤（与 useEchartsCartesianConfig.ts `rowMatchesPivot`
  * 的口径一致：raw === value 或 String(raw) === String(value)）。
+ *
+ * 取值口径：
+ *   - 同一 (x, 透视值) 有多行时取**最后一行**（前端 `pivotedRowMap[hash] = {...acc, ...pivotedRow}`
+ *     后出现的行覆盖先出现的，不是求和）；
+ *   - 合并基准线列取同 x 的首个非空 raw（前端 `applyBaselineMergedColumns`：只排除 null / undefined，
+ *     数值字符串也算有值）。
  */
 import {
     hashFieldReference,
@@ -81,11 +87,20 @@ export type SeriesSpec = {
     mergedBaseline: boolean;
 };
 
+export type ColumnStat = {
+    /** 取到了值的格子数（透视系列：按透视值匹配到了行） */
+    matched: number;
+    /** 取到的值是 null 的格子数 */
+    nulls: number;
+};
+
 export type WideDataset = {
     /** ECharts dataset.source 行：[xField, ...series 列] */
     rows: Record<string, unknown>[];
     /** 每个列名的有效（有限数值）数据点数 */
     validPoints: Record<string, number>;
+    /** 每个列名的取值统计（空渲染诊断用） */
+    stats: Record<string, ColumnStat>;
 };
 
 const isFiniteNumber = (value: unknown): value is number =>
@@ -107,8 +122,10 @@ export const buildWideDataset = ({
     specs: SeriesSpec[];
 }): WideDataset => {
     const validPoints: Record<string, number> = {};
+    const stats: Record<string, ColumnStat> = {};
     specs.forEach(({ columnKey }) => {
         validPoints[columnKey] = 0;
+        stats[columnKey] = { matched: 0, nulls: 0 };
     });
 
     const anyPivot = specs.some(
@@ -118,18 +135,29 @@ export const buildWideDataset = ({
     const bump = (columnKey: string, value: unknown) => {
         if (isFiniteNumber(value)) validPoints[columnKey] = (validPoints[columnKey] ?? 0) + 1;
     };
+    /** 记录一格取值：matched = 取到了值（透视系列按透视值匹配到了行） */
+    const record = (columnKey: string, matched: boolean, value: unknown) => {
+        if (!matched) return;
+        stats[columnKey].matched += 1;
+        if (value === null) stats[columnKey].nulls += 1;
+        bump(columnKey, value);
+    };
 
     if (!anyPivot) {
         const wideRows = rows.map((row) => {
-            const out: Record<string, unknown> = { [xField]: cellValue(row, xField) };
+            const out: Record<string, unknown> = {
+                [xField]: row[xField] === undefined ? null : cellValue(row, xField),
+            };
             specs.forEach(({ columnKey, yField }) => {
-                const value = cellValue(row, yField);
+                // 结果行里没有的键按 null（空点）处理：ECharts 的 dataset 行必须每行同构，缺键会错位
+                const hasCell = row[yField] !== undefined;
+                const value = hasCell ? cellValue(row, yField) : null;
                 out[columnKey] = value;
-                bump(columnKey, value);
+                record(columnKey, hasCell, value);
             });
             return out;
         });
-        return { rows: wideRows, validPoints };
+        return { rows: wideRows, validPoints, stats };
     }
 
     // 透视：按 x 首次出现顺序去重
@@ -142,6 +170,9 @@ export const buildWideDataset = ({
         xKeys.add(key);
         xValues.push(value);
     });
+    if (xValues.length === 0) {
+        return { rows: [], validPoints, stats };
+    }
 
     const wideRows = xValues.map((xValue) => {
         const matching = rows.filter(
@@ -149,27 +180,28 @@ export const buildWideDataset = ({
         );
         const out: Record<string, unknown> = { [xField]: xValue };
         specs.forEach(({ columnKey, yField, pivotValues, mergedBaseline }) => {
-            let value: unknown = undefined;
+            let value: unknown;
+            let matched: boolean;
             if (mergedBaseline) {
-                // 基准线只随 x 变化：取同 x 的第一行非空值
-                const firstNonNull = matching
-                    .map((row) => cellValue(row, yField))
-                    .find(
-                        (v) =>
-                            v !== undefined &&
-                            v !== null &&
-                            typeof v === 'number' &&
-                            Number.isFinite(v),
-                    );
-                value = firstNonNull;
+                // 基准线只随 x 变化：取同 x 的首个非空值（raw 非 null / undefined 即可，数值字符串也算）
+                value = matching
+                    .map((row) => cellRaw(row, yField))
+                    .find((raw) => raw !== undefined && raw !== null);
+                matched = value !== undefined;
             } else {
-                const row = matching.find((r) => rowMatchesPivot(r, pivotValues));
+                // 同一 (x, 透视值) 多行时后出现的覆盖先出现的（前端合并口径）
+                const matches = matching.filter((r) => rowMatchesPivot(r, pivotValues));
+                const row = matches[matches.length - 1];
                 value = row ? cellValue(row, yField) : undefined;
+                matched = row !== undefined;
             }
-            out[columnKey] = value;
-            bump(columnKey, value);
+            // 没有匹配行时该列为 null（空点）。前端 legacy 合并出的行是「稀疏」的（没有这个键），
+            // 但 ECharts 的 dataset 缺键会整列错位（实测：翻转堆叠柱全部叠到第一个类目），
+            // 前端线上走的是 SQL 透视（pivotDetails，行是完整的），所以离线按完整行给。
+            out[columnKey] = value === undefined ? null : value;
+            record(columnKey, matched, value);
         });
         return out;
     });
-    return { rows: wideRows, validPoints };
+    return { rows: wideRows, validPoints, stats };
 };

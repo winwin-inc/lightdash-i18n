@@ -4,8 +4,10 @@
  *   - 单元格取值：fe/hooks/useColumns.tsx（DATE / TIMESTAMP 用后端 formatted，其余 formatItemValue）
  *   - 条件格式：fe/components/common/Table/ScrollableTable/TableBody.tsx +
  *     @lightdash/common utils/conditionalFormatting + fe/utils/colorUtils（插值 / readableColor）
+ *   - 列合计（showColumnCalculation）：fe/hooks/useCalculateTotal.ts（只对指标字段求合计）+
+ *     components/common/Table/ScrollableTable/TableFooter.tsx（表尾一行，行号列写 "Total"）
  *   - 样式常量：fe/components/common/Table/Table.styles.ts、constants.ts、TableProvider.tsx（行号列）
- * 透视表（pivotConfig.columns）由 VTable Canvas 绘制，离线按普通表渲染并标 degraded。
+ * 透视表（pivotConfig.columns 非空且有指标）见 html/pivotTable.ts；分页只影响交互，离线渲染全部行。
  */
 import {
     isField,
@@ -14,17 +16,17 @@ import {
     getItemId,
     getConditionalFormattingConfig,
     getConditionalFormattingColor,
-    convertFormattedValue,
+    formatItemValue,
     type ItemsMap,
     type ResultRow,
     type TableChart,
     type ColumnProperties,
     type TableCellAlignment,
     type ConditionalFormattingConfig,
-    type ConditionalFormattingMinMaxMap,
-    type ConditionalFormattingColorRange,
-    type ConditionalFormattingMinMax,
     type ConditionalFormattingRowFields,
+    isMetric,
+    isDimension,
+    isTableCalculation,
 } from '../common';
 import {
     buildItemsMap,
@@ -33,113 +35,65 @@ import {
     cellDisplayValue,
     type MetricQueryLike,
 } from '../option/format';
-import { interpolateHex, readableColor } from '../utils/color';
+import { readableColor } from '../utils/color';
 import { escapeAttr, escapeHtml } from '../utils/html';
 import { ChartBuildError } from '../option/series';
+import { buildPivotTableHtml, computePivotTableData } from './pivotTable';
+import { getColorFromRange, buildMinMaxMap } from './conditionalFormat';
 import type { ChartDefinition, Results, Context, Size } from '../contract';
+import {
+    ROW_HEIGHT_PX,
+    resultsTotalText,
+    TABLE_CSS,
+    type HtmlBuildResult,
+} from './tableShared';
 
+export { ROW_HEIGHT_PX, resultsTotalText, TABLE_CSS, type HtmlBuildResult };
 export const SMALL_TEXT_LENGTH = 35;
-export const ROW_HEIGHT_PX = 34;
 
-
-export type HtmlBuildResult = {
-    html: string;
-    /** 实际内容高度（估算），不小于请求高度 */
-    height: number;
-    degraded: string[];
-    warnings: string[];
-};
+/** fe/components/common/Table/TableProvider.tsx `rowColumn.footer` */
+export const TABLE_TOTAL_LABEL = 'Total';
 
 const asObject = (value: unknown): Record<string, unknown> =>
     value && typeof value === 'object' && !Array.isArray(value)
         ? (value as Record<string, unknown>)
         : {};
 
-/** fe/utils/colorUtils.ts `getColorFromRange`（srgb 空间线性插值） */
-export const getColorFromRange = (
-    value: number,
-    colorRange: ConditionalFormattingColorRange,
-    minMaxRange: ConditionalFormattingMinMax,
-): string | undefined => {
-    const min = minMaxRange.min;
-    const max = minMaxRange.max;
-    if (min > max || value < min || value > max) return undefined;
-    if (min === max) return interpolateHex(colorRange.start, colorRange.end, 1);
-    return interpolateHex(
-        colorRange.start,
-        colorRange.end,
-        (value - min) / (max - min),
-    );
-};
+export { getColorFromRange, buildMinMaxMap } from './conditionalFormat';
 
-/** 条件格式 'auto' 范围用的 minMaxMap（useTableConfig.ts:680-745） */
-export const buildMinMaxMap = ({
-    itemsMap,
-    rows,
-    conditionalFormattings,
-    columnProperties,
-    visibleFieldIds,
-}: {
-    itemsMap: ItemsMap;
-    rows: ResultRow[];
-    conditionalFormattings: ConditionalFormattingConfig[] | undefined;
-    columnProperties: Record<string, ColumnProperties>;
-    visibleFieldIds: Set<string>;
-}): ConditionalFormattingMinMaxMap | undefined => {
-    const needing = new Set<string>();
-    conditionalFormattings?.forEach((config) => {
-        if (config?.target?.fieldId) needing.add(config.target.fieldId);
-    });
-    Object.entries(columnProperties).forEach(([fieldId, props]) => {
-        if (props?.displayStyle === 'bar') needing.add(fieldId);
-    });
-    if (needing.size === 0) return undefined;
-    if (rows.length === 0) return {};
-
-    const map: ConditionalFormattingMinMaxMap = {};
-    Object.entries(itemsMap).forEach(([fieldId, field]) => {
-        if (!isNumericItem(field) || !needing.has(fieldId)) return;
-        if (!visibleFieldIds.has(fieldId)) return;
-        if (!(fieldId in rows[0]!)) return;
-        const values = rows
-            .map((row) => row[fieldId]?.value.raw)
-            .filter((v) => v !== undefined && v !== null && v !== '')
-            .map((v) => Number(v))
-            .filter((v) => !Number.isNaN(v))
-            .map((v) => convertFormattedValue(v, field))
-            .filter((v): v is number => typeof v === 'number');
-        if (values.length === 0) return;
-        map[fieldId] = { min: Math.min(...values), max: Math.max(...values) };
-    });
-    return map;
-};
-
-const TABLE_CSS = `
-.ldr-table{display:flex;flex-direction:column;min-width:100%;overflow:hidden;font-feature-settings:'tnum';font-family:Inter,sans-serif;color:#1c2127}
-.ldr-table table{border-spacing:0;font-size:14px;background-color:#fff;width:100%;border-left:1px solid #dcdcdd;border-right:1px solid #dcdcdd;border-bottom:1px solid #dcdcdd}
-.ldr-table th,.ldr-table td{padding:11px 11px 6px;text-align:left;vertical-align:top;max-width:300px;box-sizing:border-box}
-.ldr-table th{color:#1c2127;font-weight:600;position:relative;border-top:1px solid #dcdcdd;box-shadow:inset 1px 0 0 0 rgba(17,20,24,.15)}
-.ldr-table td{color:#1c2127;font-size:13px;padding:8.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:${ROW_HEIGHT_PX}px;box-shadow:inset 1px 1px 0 0 rgba(17,20,24,.15)}
-.ldr-table tbody td:not(:first-child){box-shadow:inset 1px 1px 0 0 rgba(17,20,24,.15)}
-.ldr-table tbody tr.ldr-row-odd td{background-color:rgba(241,243,245,.3)}
-.ldr-table .ldr-wrap{white-space:normal}
-.ldr-table .ldr-preline{white-space:pre-line}
-.ldr-table .ldr-th{display:flex;flex-direction:row;align-items:flex-start;justify-content:flex-start;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px}
-.ldr-table .ldr-th-regular{font-weight:400;opacity:.7;white-space:nowrap}
-.ldr-table .ldr-th-bold{font-weight:600;overflow:hidden;text-overflow:ellipsis}
-.ldr-table .ldr-rownum{width:VAR_ROWNUM_WIDTH;min-width:VAR_ROWNUM_WIDTH;max-width:VAR_ROWNUM_WIDTH}
-.ldr-table .ldr-footer{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:space-between;align-items:center;flex-shrink:0;margin-top:10px;gap:8px}
-.ldr-table .ldr-count{font-size:12px;color:#868e96;line-height:1}
-`;
-
-/** "共 N 条"（zh）/ "Total N rows"（en）：fe/locales components_common_table.pagination.total_data_* */
-export const resultsTotalText = (count: number, locale: string): string => {
-    const formatted = count.toLocaleString('en-US');
-    if (locale.toLowerCase().startsWith('zh')) {
-        return `共 ${formatted} 条`;
-    }
-    return `Total ${formatted} rows`;
-};
+export const getFieldLabelFor =
+    (
+        itemsMap: ItemsMap,
+        columnProperties: Record<string, ColumnProperties>,
+        showTableNames: boolean,
+        rows: ResultRow[],
+    ) =>
+    (fieldId: string): string => {
+        const item = itemsMap[fieldId];
+        const labelOverride = columnProperties[fieldId]?.name;
+        if (!item) {
+            if (labelOverride) return labelOverride;
+            const cell = rows[0]?.[fieldId];
+            return fieldId && cell ? fieldId : 'Undefined';
+        }
+        if (isField(item)) {
+            if (!labelOverride) {
+                return showTableNames
+                    ? `${item.tableLabel ?? ''} ${item.label}`.trim()
+                    : item.label;
+            }
+            const prefix = `${item.tableLabel ?? ''} `;
+            const withoutPrefix = labelOverride.startsWith(prefix)
+                ? labelOverride.slice(prefix.length)
+                : labelOverride;
+            return showTableNames ? `${prefix}${withoutPrefix}` : labelOverride;
+        }
+        if (isCustomDimension(item)) return labelOverride ?? item.name;
+        if (labelOverride) return labelOverride;
+        return 'displayName' in item
+            ? String(item.displayName ?? 'Undefined')
+            : 'Undefined';
+    };
 
 export const buildTableHtml = ({
     chart,
@@ -165,7 +119,7 @@ export const buildTableHtml = ({
     const config = asObject(chartConfig.config) as TableChart;
     const rows = results.rows as ResultRow[];
     if (rows.length === 0) {
-        throw new ChartBuildError('EMPTY_RENDER', 'results.rows 为空');
+        throw new ChartBuildError('NO_DATA', '结果为空：results.rows 为 0 行');
     }
     const metricQueryRaw = results.metricQuery ?? chart.metricQuery;
     const metricQuery: MetricQueryLike = readMetricQuery(metricQueryRaw);
@@ -185,27 +139,6 @@ export const buildTableHtml = ({
         config.columns,
     ) as Record<string, ColumnProperties>;
 
-    const pivotColumns = Array.isArray(
-        (chart.pivotConfig as Record<string, unknown> | undefined)?.columns,
-    )
-        ? ((chart.pivotConfig as { columns: string[] }).columns ?? [])
-        : [];
-    if (pivotColumns.length > 0) {
-        degraded.push('pivotTable');
-        warnings.push(
-            '透视表（pivotConfig.columns）离线按普通表格渲染，不含小计 / 行分组 / 指标转置',
-        );
-    }
-    if (config.showSubtotals || config.showRowGrouping) {
-        degraded.push('subtotals');
-    }
-    if (config.showColumnCalculation) degraded.push('columnCalculation');
-    if (config.metricsAsRows) degraded.push('metricsAsRows');
-    if (config.enablePagination) degraded.push('pagination');
-    if (Object.values(columnProperties).some((p) => p?.frozen)) {
-        degraded.push('frozenColumns');
-    }
-
     const showTableNames = config.showTableNames === undefined ? true : config.showTableNames;
     const hideRowNumbers = config.hideRowNumbers === undefined ? false : config.hideRowNumbers;
     const showResultsTotal = config.showResultsTotal ?? false;
@@ -213,37 +146,108 @@ export const buildTableHtml = ({
     const conditionalFormattings = Array.isArray(config.conditionalFormattings)
         ? (config.conditionalFormattings as ConditionalFormattingConfig[])
         : undefined;
+    const metricsAsRows = config.metricsAsRows ?? false;
+    const getFieldLabel = getFieldLabelFor(itemsMap, columnProperties, showTableNames, rows);
+
+    // 透视维度（fe/hooks/usePivotDimensions.ts）：pivotConfig.columns 里仍在 metricQuery.dimensions 中的
+    const pivotConfigRaw = chart.pivotConfig as Record<string, unknown> | undefined;
+    const pivotColumns = Array.isArray(pivotConfigRaw?.columns)
+        ? (pivotConfigRaw!.columns as unknown[]).filter(
+              (c): c is string => typeof c === 'string',
+          )
+        : [];
+    const pivotDimensions = pivotColumns.filter((key) =>
+        metricQuery.dimensions.includes(key),
+    );
+    const columnsLimitRaw = pivotConfigRaw?.columnsLimit;
+    const columnsLimit =
+        typeof columnsLimitRaw === 'number' &&
+        Number.isInteger(columnsLimitRaw) &&
+        columnsLimitRaw > 0
+            ? columnsLimitRaw
+            : undefined;
+
+    const isColumnVisible = (fieldId: string): boolean => {
+        // 透视「列」维度必须可见（它们定义表头分组）；其余看列配置
+        if (pivotDimensions.includes(fieldId)) return true;
+        return columnProperties[fieldId]?.visible !== false;
+    };
+
+    // 小计要后端单独的 subtotal 查询（useCalculateSubtotals）；前端只在非 metricsAsRows 且 ≥ 2 个行维度时可用
+    const unpivotedDimensionCount = metricQuery.dimensions.length - pivotDimensions.length;
+    if (
+        (config.showSubtotals || config.showRowGrouping) &&
+        !metricsAsRows &&
+        (pivotDimensions.length > 0 ? unpivotedDimensionCount > 1 : metricQuery.dimensions.length > 1)
+    ) {
+        degraded.push('subtotals');
+    }
+
+    // ---------- 透视表（useTableConfig `isPivotTableEnabled`：有指标、有行、有透视维度）----------
+    if (metricQuery.metrics.length > 0 && pivotDimensions.length > 0) {
+        const hiddenMetricFieldIds = selectedItemIds.filter((fieldId) => {
+            const field = itemsMap[fieldId];
+            return (
+                !isColumnVisible(fieldId) &&
+                !!field &&
+                ((isField(field) && isMetric(field)) || isTableCalculation(field))
+            );
+        });
+        const hiddenDimensionFieldIds = selectedItemIds.filter((fieldId) => {
+            const field = itemsMap[fieldId];
+            if (!field || isColumnVisible(fieldId)) return false;
+            if (pivotDimensions.includes(fieldId)) return false;
+            return isDimension(field) || isCustomDimension(field);
+        });
+        const pivotData = computePivotTableData({
+            pivotDimensions,
+            metricsAsRows,
+            columnOrder: columnOrderConfig,
+            hiddenMetricFieldIds,
+            hiddenDimensionFieldIds,
+            columnTotals: config.showColumnCalculation ?? false,
+            rowTotals: config.showRowCalculation ?? false,
+            metricQuery,
+            rows,
+            itemsMap,
+            getFieldLabel,
+            columnsLimit,
+        });
+        // minMaxMap（useTableConfig）：按字段 id 在原始结果行上取最小 / 最大，只算可见字段
+        const pivotMinMaxMap =
+            buildMinMaxMap({
+                itemsMap,
+                rows,
+                conditionalFormattings,
+                columnProperties,
+                visibleFieldIds: new Set(selectedItemIds.filter((id) => isColumnVisible(id))),
+            }) ?? undefined;
+        const pivotHtml = buildPivotTableHtml({
+            data: pivotData,
+            itemsMap,
+            getFieldLabel,
+            context,
+            size,
+            hideRowNumbers,
+            cellAlignment,
+            pivotRowDimensionAlignment: config.pivotRowDimensionAlignment ?? 'left',
+            showResultsTotal,
+            columnProperties,
+            conditionalFormattings,
+            minMaxMap: pivotMinMaxMap,
+        });
+        // 条形图列（displayStyle=bar）在透视表里未实现
+        if (Object.values(columnProperties).some((p) => p?.displayStyle === 'bar')) {
+            degraded.push('displayBar');
+        }
+        pivotHtml.degraded.unshift(...degraded);
+        return pivotHtml;
+    }
+
+    // 非透视表：分页 / 冻结列只影响交互，metricsAsRows 没有透视维度时不生效（useTableConfig），都不算降级
 
     // ---------- 列 ----------
-    const visibleColumns = columns.filter((id) => {
-        if (pivotColumns.includes(id)) return true;
-        return columnProperties[id]?.visible !== false;
-    });
-
-    const getFieldLabel = (fieldId: string): string => {
-        const item = itemsMap[fieldId];
-        const labelOverride = columnProperties[fieldId]?.name;
-        if (!item) {
-            if (labelOverride) return labelOverride;
-            const cell = rows[0]?.[fieldId];
-            return fieldId && cell ? fieldId : 'Undefined';
-        }
-        if (isField(item)) {
-            if (!labelOverride) {
-                return showTableNames
-                    ? `${item.tableLabel ?? ''} ${item.label}`.trim()
-                    : item.label;
-            }
-            const prefix = `${item.tableLabel ?? ''} `;
-            const withoutPrefix = labelOverride.startsWith(prefix)
-                ? labelOverride.slice(prefix.length)
-                : labelOverride;
-            return showTableNames ? `${prefix}${withoutPrefix}` : labelOverride;
-        }
-        if (isCustomDimension(item)) return labelOverride ?? item.name;
-        if (labelOverride) return labelOverride;
-        return 'displayName' in item ? String(item.displayName ?? 'Undefined') : 'Undefined';
-    };
+    const visibleColumns = columns.filter((id) => isColumnVisible(id));
 
     const headerParts = (fieldId: string): { regular?: string; bold: string } => {
         const item = itemsMap[fieldId];
@@ -402,14 +406,65 @@ export const buildTableHtml = ({
         })
         .join('\n');
 
+    // ---------- 列合计（showColumnCalculation → TableFooter）----------
+    // 前端的合计来自后端 calculate-total（全量行）；离线只能对拿到的 rows 求和，行数被截断时提示
+    const totalsRow = config.showColumnCalculation
+        ? (() => {
+              if (
+                  typeof results.totalResults === 'number' &&
+                  results.totalResults > rows.length
+              ) {
+                  warnings.push(
+                      `列合计只累加了返回的 ${rows.length} 行（共 ${results.totalResults} 行），与前端的全量合计可能不同`,
+                  );
+              }
+              // useCalculateTotal `getCalculationColumnFields`：只对指标字段求合计
+              const totals: Record<string, number> = {};
+              visibleColumns.forEach((fieldId) => {
+                  const field = itemsMap[fieldId];
+                  if (!field || !isField(field) || !isMetric(field)) return;
+                  let sum = 0;
+                  rows.forEach((row) => {
+                      const raw = row[fieldId]?.value.raw;
+                      if (raw === null || raw === undefined || raw === '') return;
+                      const num = Number(raw);
+                      if (Number.isFinite(num)) sum += num;
+                  });
+                  totals[fieldId] = sum;
+              });
+              // FooterCell：数值项右对齐、其余左对齐；合计为 0 时前端不显示（`totals[itemId] ? … : null`）
+              const cells = visibleColumns
+                  .map((fieldId) => {
+                      const field = itemsMap[fieldId];
+                      const numeric = isNumericItem(field);
+                      const props = columnProperties[fieldId];
+                      const style = [
+                          `text-align:${cellAlignment ?? (numeric ? 'right' : 'left')}!important`,
+                          typeof props?.width === 'number'
+                              ? `width:${props.width}px;min-width:${props.width}px;max-width:${props.width}px`
+                              : '',
+                      ]
+                          .filter(Boolean)
+                          .join(';');
+                      const text =
+                          totals[fieldId] && field
+                              ? formatItemValue(field, totals[fieldId])
+                              : '';
+                      return `<th class="ldr-footer-cell${text ? '' : ' ldr-footer-spacer'}" style="${style}">${escapeHtml(text)}</th>`;
+                  })
+                  .join('');
+              return `<tfoot><tr>${
+                  hideRowNumbers
+                      ? ''
+                      : `<th class="ldr-footer-cell" style="text-align:left!important">${TABLE_TOTAL_LABEL}</th>`
+              }${cells}</tr></tfoot>`;
+          })()
+        : '';
+
     const total = results.totalResults ?? rows.length;
     const footer = showResultsTotal
         ? `<div class="ldr-footer"><span class="ldr-count">${resultsTotalText(total, context.locale)}</span></div>`
         : '';
-
-    if (rows.length === 0) {
-        throw new ChartBuildError('EMPTY_RENDER', 'results.rows 为空');
-    }
 
     const css = TABLE_CSS.replaceAll(
         'VAR_ROWNUM_WIDTH',
@@ -420,7 +475,7 @@ export const buildTableHtml = ({
             context.fontFamily || 'Inter, sans-serif',
         )}">`,
         `<style>${css}</style>`,
-        `<table><thead>${headerRow}</thead><tbody>${bodyRows}</tbody></table>`,
+        `<table><thead>${headerRow}</thead><tbody>${bodyRows}</tbody>${totalsRow}</table>`,
         footer,
         '</div>',
     ].join('');
@@ -430,6 +485,7 @@ export const buildTableHtml = ({
     const height =
         headerHeight +
         rows.length * ROW_HEIGHT_PX +
+        (totalsRow ? ROW_HEIGHT_PX : 0) +
         (showResultsTotal ? 10 + 12 : 0) +
         2;
 

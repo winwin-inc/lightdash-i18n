@@ -28,3 +28,6 @@ declare module '@lightdash/common/dist/esm/utils/colors.js' {
 declare module '@lightdash/common/dist/esm/types/metricQuery.js' {
     export * from '@lightdash/common';
 }
+declare module '@lightdash/common/dist/esm/pivot/pivotQueryResults.js' {
+    export * from '@lightdash/common';
+}

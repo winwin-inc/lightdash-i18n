@@ -1,0 +1,348 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "4vpbr",
+      "type": "cartesian",
+      "chart": {
+        "chartConfig": {
+          "type": "cartesian",
+          "config": {
+            "layout": {
+              "stack": "stack",
+              "xField": "mengniu_category_pack",
+              "yField": [
+                "1111"
+              ],
+              "flipAxes": true
+            },
+            "eChartsConfig": {
+              "xAxis": [
+                {
+                  "name": " ",
+                  "inverse": false,
+                  "sortType": "bar_totals"
+                }
+              ],
+              "yAxis": [
+                {
+                  "name": ""
+                },
+                {
+                  "name": ""
+                }
+              ],
+              "legend": {
+                "show": false
+              },
+              "series": [
+                {
+                  "type": "bar",
+                  "label": {
+                    "show": true,
+                    "position": "right"
+                  },
+                  "stack": "1111",
+                  "encode": {
+                    "xRef": {
+                      "field": "mengniu_category_pack"
+                    },
+                    "yRef": {
+                      "field": "1111",
+                      "pivotValues": [
+                        {
+                          "field": "mengniu_category_pack",
+                          "value": "示例2c17"
+                        }
+                      ]
+                    }
+                  },
+                  "yAxisIndex": 0,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "bar",
+                  "label": {
+                    "show": true,
+                    "position": "right"
+                  },
+                  "stack": "1111",
+                  "encode": {
+                    "xRef": {
+                      "field": "mengniu_category_pack"
+                    },
+                    "yRef": {
+                      "field": "1111",
+                      "pivotValues": [
+                        {
+                          "field": "mengniu_category_pack",
+                          "value": "示例78c8"
+                        }
+                      ]
+                    }
+                  },
+                  "yAxisIndex": 0,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "bar",
+                  "label": {
+                    "show": true,
+                    "position": "right"
+                  },
+                  "stack": "1111",
+                  "encode": {
+                    "xRef": {
+                      "field": "mengniu_category_pack"
+                    },
+                    "yRef": {
+                      "field": "1111",
+                      "pivotValues": [
+                        {
+                          "field": "mengniu_category_pack",
+                          "value": "示例bb80"
+                        }
+                      ]
+                    }
+                  },
+                  "yAxisIndex": 0,
+                  "isFilteredOut": false
+                }
+              ],
+              "tooltip": ""
+            }
+          }
+        },
+        "metricQuery": {
+          "exploreName": "mengniu_category",
+          "dimensions": [
+            "mengniu_category_pack"
+          ],
+          "metrics": [
+            "mengniu_category_total_amt",
+            "mengniu_category_total_cls_amt"
+          ],
+          "filters": {},
+          "sorts": [
+            {
+              "fieldId": "mengniu_category_total_amt",
+              "descending": true
+            }
+          ],
+          "limit": 500,
+          "metricOverrides": {},
+          "tableCalculations": [
+            {
+              "name": "1111",
+              "displayName": "1111",
+              "sql": "${mengniu_category.total_amt}/${mengniu_category.total_cls_amt}",
+              "format": {
+                "type": "percent",
+                "round": 2,
+                "separator": "commaPeriod"
+              },
+              "type": "number"
+            },
+            {
+              "name": "types",
+              "displayName": "types",
+              "sql": "if( ${mengniu_category_pack} = '其他厂商_品牌_其他' ,1,0)",
+              "format": {
+                "type": "default",
+                "separator": "default"
+              },
+              "type": "number"
+            }
+          ],
+          "additionalMetrics": [],
+          "customDimensions": []
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "mengniu_category_pack",
+            "mengniu_category_total_amt",
+            "mengniu_category_total_cls_amt",
+            "1111",
+            "types"
+          ]
+        },
+        "pivotConfig": {
+          "columns": [
+            "mengniu_category_pack"
+          ]
+        }
+      },
+      "results": {
+        "totalResults": 3,
+        "warnings": [],
+        "fields": {
+          "1111": {
+            "name": "1111",
+            "displayName": "1111",
+            "format": {
+              "type": "percent",
+              "round": 2,
+              "separator": "commaPeriod"
+            },
+            "type": "number",
+            "sql": "${mengniu_category.total_amt}/${mengniu_category.total_cls_amt}"
+          },
+          "mengniu_category_pack": {
+            "sql": "${TABLE}.pack",
+            "name": "pack",
+            "type": "string",
+            "index": 8,
+            "label": "组合装或单支装",
+            "table": "mengniu_category",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "品类分析",
+            "compiledSql": "\"mengniu_category\".pack",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "mengniu_category"
+            ]
+          },
+          "mengniu_category_total_amt": {
+            "sql": "sum(amt)",
+            "name": "total_amt",
+            "type": "number",
+            "index": 1,
+            "label": "品牌销售额",
+            "table": "mengniu_category",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "品类分析",
+            "compiledSql": "sum(amt)",
+            "tablesReferences": [
+              "mengniu_category"
+            ],
+            "dimensionReference": "mengniu_category_amt"
+          },
+          "mengniu_category_total_cls_amt": {
+            "sql": "sum(distinct cls_amt)",
+            "name": "total_cls_amt",
+            "type": "number",
+            "index": 3,
+            "label": "类目销售额",
+            "table": "mengniu_category",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "品类分析",
+            "compiledSql": "sum(distinct cls_amt)",
+            "tablesReferences": [
+              "mengniu_category"
+            ],
+            "dimensionReference": "mengniu_category_cls_amt"
+          },
+          "types": {
+            "name": "types",
+            "displayName": "types",
+            "format": {
+              "type": "default",
+              "separator": "default"
+            },
+            "type": "number",
+            "sql": "if( ${mengniu_category_pack} = '其他厂商_品牌_其他' ,1,0)"
+          }
+        },
+        "columns": {
+          "1111": {
+            "type": "number",
+            "label": "1111",
+            "format": "#,##0.00%",
+            "reference": "1111",
+            "separator": "commaPeriod",
+            "name": "1111"
+          },
+          "types": {
+            "type": "number",
+            "label": "types",
+            "reference": "types",
+            "formatOptions": {
+              "type": "default",
+              "separator": "default"
+            },
+            "name": "types"
+          },
+          "mengniu_category_pack": {
+            "type": "string",
+            "label": "品类分析 组合装或单支装",
+            "reference": "mengniu_category_pack",
+            "provenance": {
+              "fieldId": "mengniu_category_pack"
+            },
+            "name": "mengniu_category_pack"
+          },
+          "mengniu_category_total_amt": {
+            "type": "number",
+            "label": "品类分析 品牌销售额",
+            "format": "#,##0.000",
+            "reference": "mengniu_category_total_amt",
+            "provenance": {
+              "fieldId": "mengniu_category_total_amt"
+            },
+            "name": "mengniu_category_total_amt"
+          },
+          "mengniu_category_total_cls_amt": {
+            "type": "number",
+            "label": "品类分析 类目销售额",
+            "format": "#,##0.000",
+            "reference": "mengniu_category_total_cls_amt",
+            "provenance": {
+              "fieldId": "mengniu_category_total_cls_amt"
+            },
+            "name": "mengniu_category_total_cls_amt"
+          }
+        },
+        "rows": [
+          {
+            "1111": 0.38,
+            "mengniu_category_pack": "示例2c17",
+            "mengniu_category_total_amt": 1373925903.17,
+            "mengniu_category_total_cls_amt": 1989530010.08,
+            "types": 0
+          },
+          {
+            "1111": 0.03,
+            "mengniu_category_pack": "示例78c8",
+            "mengniu_category_total_amt": 100589274.17,
+            "mengniu_category_total_cls_amt": 1989530010.08,
+            "types": 0
+          },
+          {
+            "1111": 0,
+            "mengniu_category_pack": "示例bb80",
+            "mengniu_category_total_amt": 953079.38,
+            "mengniu_category_total_cls_amt": 1989530010.08,
+            "types": 0
+          }
+        ]
+      },
+      "size": {
+        "width": 720,
+        "height": 460
+      },
+      "context": {
+        "isDashboard": true,
+        "minimal": false,
+        "titleHidden": false,
+        "fontFamily": "Noto Sans CJK SC",
+        "locale": "zh-CN"
+      }
+    }
+  ]
+}

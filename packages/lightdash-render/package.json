@@ -1,6 +1,6 @@
 {
     "name": "lightdash-render",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "private": true,
     "description": "Lightdash 标准图表离线渲染层：ECharts 6 SSR 出 SVG，table / big_number / markdown 出 HTML 片段",
     "type": "module",

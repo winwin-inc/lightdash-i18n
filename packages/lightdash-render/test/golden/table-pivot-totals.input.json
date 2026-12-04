@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "pivot-totals",
+      "type": "table",
+      "chart": {
+        "chartConfig": {
+          "type": "table",
+          "config": {
+            "showTableNames": false,
+            "showColumnCalculation": true,
+            "showRowCalculation": true,
+            "showResultsTotal": true,
+            "conditionalFormattings": [
+              {
+                "target": {
+                  "fieldId": "orders_amount",
+                  "tableName": "orders"
+                },
+                "color": "#ffe3e3",
+                "colorApplyTo": "font",
+                "rules": [
+                  {
+                    "operator": "greaterThan",
+                    "values": [
+                      150
+                    ]
+                  },
+                  {
+                    "operator": "equals",
+                    "values": [
+                      "饮料"
+                    ],
+                    "compareTarget": {
+                      "fieldId": "orders_category"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "pivotConfig": {
+          "columns": [
+            "orders_created_month"
+          ]
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "orders_category",
+            "orders_created_month",
+            "orders_amount"
+          ]
+        },
+        "metricQuery": {
+          "dimensions": [
+            "orders_category",
+            "orders_created_month"
+          ],
+          "metrics": [
+            "orders_amount"
+          ]
+        }
+      },
+      "results": {
+        "rows": [
+          {
+            "orders_category": {
+              "value": {
+                "raw": "乳品",
+                "formatted": "乳品"
+              }
+            },
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-01-01",
+                "formatted": "2024-01-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 100,
+                "formatted": ""
+              }
+            }
+          },
+          {
+            "orders_category": {
+              "value": {
+                "raw": "饮料",
+                "formatted": "饮料"
+              }
+            },
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-01-01",
+                "formatted": "2024-01-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 200,
+                "formatted": ""
+              }
+            }
+          },
+          {
+            "orders_category": {
+              "value": {
+                "raw": "饮料",
+                "formatted": "饮料"
+              }
+            },
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-01-01",
+                "formatted": "2024-01-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 250,
+                "formatted": ""
+              }
+            }
+          },
+          {
+            "orders_category": {
+              "value": {
+                "raw": "零食",
+                "formatted": "零食"
+              }
+            },
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-01-01",
+                "formatted": "2024-01-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": null,
+                "formatted": "∅"
+              }
+            }
+          },
+          {
+            "orders_category": {
+              "value": {
+                "raw": "乳品",
+                "formatted": "乳品"
+              }
+            },
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-02-01",
+                "formatted": "2024-02-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 101,
+                "formatted": ""
+              }
+            }
+          },
+          {
+            "orders_category": {
+              "value": {
+                "raw": "饮料",
+                "formatted": "饮料"
+              }
+            },
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-02-01",
+                "formatted": "2024-02-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 201,
+                "formatted": ""
+              }
+            }
+          },
+          {
+            "orders_category": {
+              "value": {
+                "raw": "饮料",
+                "formatted": "饮料"
+              }
+            },
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-02-01",
+                "formatted": "2024-02-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 251,
+                "formatted": ""
+              }
+            }
+          },
+          {
+            "orders_category": {
+              "value": {
+                "raw": "零食",
+                "formatted": "零食"
+              }
+            },
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-02-01",
+                "formatted": "2024-02-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": null,
+                "formatted": "∅"
+              }
+            }
+          },
+          {
+            "orders_category": {
+              "value": {
+                "raw": "乳品",
+                "formatted": "乳品"
+              }
+            },
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-03-01",
+                "formatted": "2024-03-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 102,
+                "formatted": ""
+              }
+            }
+          },
+          {
+            "orders_category": {
+              "value": {
+                "raw": "饮料",
+                "formatted": "饮料"
+              }
+            },
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-03-01",
+                "formatted": "2024-03-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 202,
+                "formatted": ""
+              }
+            }
+          },
+          {
+            "orders_category": {
+              "value": {
+                "raw": "饮料",
+                "formatted": "饮料"
+              }
+            },
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-03-01",
+                "formatted": "2024-03-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 252,
+                "formatted": ""
+              }
+            }
+          },
+          {
+            "orders_category": {
+              "value": {
+                "raw": "零食",
+                "formatted": "零食"
+              }
+            },
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-03-01",
+                "formatted": "2024-03-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": null,
+                "formatted": "∅"
+              }
+            }
+          }
+        ],
+        "fields": {
+          "orders_created_month": {
+            "fieldType": "dimension",
+            "type": "date",
+            "name": "created_month",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Created month",
+            "timeInterval": "MONTH",
+            "hidden": false
+          },
+          "orders_amount": {
+            "fieldType": "metric",
+            "type": "sum",
+            "name": "amount",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Amount",
+            "round": 2,
+            "hidden": false
+          },
+          "orders_count": {
+            "fieldType": "metric",
+            "type": "count",
+            "name": "count",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Order count",
+            "hidden": false
+          },
+          "orders_category": {
+            "fieldType": "dimension",
+            "type": "string",
+            "name": "category",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Category",
+            "hidden": false,
+            "colors": {
+              "乳品": "#ff0000"
+            }
+          },
+          "orders_margin": {
+            "fieldType": "metric",
+            "type": "average",
+            "name": "margin",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Margin",
+            "format": "percent",
+            "hidden": false
+          }
+        }
+      },
+      "size": {
+        "width": 720,
+        "height": 300
+      },
+      "context": {}
+    }
+  ]
+}

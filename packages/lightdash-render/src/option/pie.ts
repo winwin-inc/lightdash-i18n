@@ -14,7 +14,7 @@ import {
     type ResultRow,
     type PieChart,
 } from '../common';
-import { buildItemsMap, readMetricQuery } from './format';
+import { buildItemsMap, readMetricQuery, describeItemType } from './format';
 import { resolvePalette, createKeyColorAssigner } from './colors';
 import { ChartBuildError } from './series';
 import type { ChartDefinition, Results, Context } from '../contract';
@@ -378,10 +378,44 @@ export const buildPieOption = ({
         (item) => typeof item.value === 'number' && item.value > 0,
     ).length;
 
-    if (config.groupValueOptionOverrides && Object.keys(config.groupValueOptionOverrides).length > 0) {
-        // P1：分组级标签覆盖按基础版实现（标签位置 / 显示值 / 百分比 / 模板），其余键忽略
-        degraded.push('groupValueOptionOverrides');
-    }
+    // groupValueOptionOverrides 的键就是 PieChartValueOptions 的子集（valueLabel / showValue / showPercentage /
+    // useCustomFormat / labelTemplate，见 fe/hooks/usePieChartConfig.ts:170-280），上面已逐扇区应用，不再降级。
 
-    return { option, expectedPoints, degraded, warnings };
+    return {
+        option,
+        expectedPoints,
+        explainEmpty:
+            expectedPoints > 0
+                ? undefined
+                : () => {
+                      // 诊断：metricId 的值全为 null / 全是非数值 / 全为 0
+                      const values = rows.map((row) => row[metricId]?.value.raw);
+                      const nonNumeric: string[] = [];
+                      let numericCount = 0;
+                      let negativeCount = 0;
+                      values.forEach((value) => {
+                          if (value === null || value === undefined) return;
+                          const num = Number(value);
+                          if (Number.isNaN(num)) {
+                              if (nonNumeric.length < 3) nonNumeric.push(JSON.stringify(value));
+                          } else {
+                              numericCount += 1;
+                              if (num < 0) negativeCount += 1;
+                          }
+                      });
+                      const fieldDesc = `metricId=${metricId}（${describeItemType(selectedMetric)}）`;
+                      if (numericCount === 0 && nonNumeric.length === 0) {
+                          return `${fieldDesc} 的 ${values.length} 个值全是 null`;
+                      }
+                      if (numericCount === 0) {
+                          return `${fieldDesc} 的值都不是数值（示例：${nonNumeric.join(', ')}）`;
+                      }
+                      if (negativeCount === numericCount) {
+                          return `${fieldDesc} 的值全是负数，饼图不绘制负值扇区`;
+                      }
+                      return `${fieldDesc} 的 ${numericCount} 个数值全是 0，没有可绘制的扇区`;
+                  },
+        degraded,
+        warnings,
+    };
 };

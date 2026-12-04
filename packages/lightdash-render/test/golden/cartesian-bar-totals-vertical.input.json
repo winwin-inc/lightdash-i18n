@@ -1,0 +1,344 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "bw8kk",
+      "type": "cartesian",
+      "chart": {
+        "chartConfig": {
+          "type": "cartesian",
+          "config": {
+            "layout": {
+              "stack": "stack",
+              "xField": "btsl_huashang_group_sales_merchant_name",
+              "yField": [
+                "btsl_huashang_group_sales_total_rate"
+              ],
+              "showGridY": false
+            },
+            "eChartsConfig": {
+              "xAxis": [
+                {
+                  "name": " ",
+                  "inverse": true,
+                  "sortType": "bar_totals"
+                }
+              ],
+              "legend": {
+                "top": "0px"
+              },
+              "series": [
+                {
+                  "name": "河南平顶山金盛美",
+                  "type": "bar",
+                  "label": {
+                    "show": true,
+                    "position": "top"
+                  },
+                  "stack": "btsl_huashang_group_sales_total_rate",
+                  "encode": {
+                    "xRef": {
+                      "field": "btsl_huashang_group_sales_merchant_name"
+                    },
+                    "yRef": {
+                      "field": "btsl_huashang_group_sales_total_rate",
+                      "pivotValues": [
+                        {
+                          "field": "btsl_huashang_group_sales_merchant_name",
+                          "value": "示例5a2d"
+                        }
+                      ]
+                    }
+                  },
+                  "yAxisIndex": 0,
+                  "isFilteredOut": false
+                },
+                {
+                  "name": "江苏徐州欢乐买",
+                  "type": "bar",
+                  "label": {
+                    "show": true,
+                    "position": "top"
+                  },
+                  "stack": "btsl_huashang_group_sales_total_rate",
+                  "encode": {
+                    "xRef": {
+                      "field": "btsl_huashang_group_sales_merchant_name"
+                    },
+                    "yRef": {
+                      "field": "btsl_huashang_group_sales_total_rate",
+                      "pivotValues": [
+                        {
+                          "field": "btsl_huashang_group_sales_merchant_name",
+                          "value": "示例2714"
+                        }
+                      ]
+                    }
+                  },
+                  "yAxisIndex": 0,
+                  "isFilteredOut": false
+                },
+                {
+                  "name": "陕西宝鸡多美汇",
+                  "type": "bar",
+                  "label": {
+                    "show": true,
+                    "position": "top"
+                  },
+                  "stack": "btsl_huashang_group_sales_total_rate",
+                  "encode": {
+                    "xRef": {
+                      "field": "btsl_huashang_group_sales_merchant_name"
+                    },
+                    "yRef": {
+                      "field": "btsl_huashang_group_sales_total_rate",
+                      "pivotValues": [
+                        {
+                          "field": "btsl_huashang_group_sales_merchant_name",
+                          "value": "示例a470"
+                        }
+                      ]
+                    }
+                  },
+                  "yAxisIndex": 0,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "bar",
+                  "stack": "btsl_huashang_group_sales_total_rate",
+                  "encode": {
+                    "xRef": {
+                      "field": "btsl_huashang_group_sales_merchant_name"
+                    },
+                    "yRef": {
+                      "field": "btsl_huashang_group_sales_total_rate",
+                      "pivotValues": [
+                        {
+                          "field": "btsl_huashang_group_sales_merchant_name",
+                          "value": "示例ce46"
+                        }
+                      ]
+                    }
+                  },
+                  "yAxisIndex": 0,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "bar",
+                  "stack": "btsl_huashang_group_sales_total_rate",
+                  "encode": {
+                    "xRef": {
+                      "field": "btsl_huashang_group_sales_merchant_name"
+                    },
+                    "yRef": {
+                      "field": "btsl_huashang_group_sales_total_rate",
+                      "pivotValues": [
+                        {
+                          "field": "btsl_huashang_group_sales_merchant_name",
+                          "value": "示例0da2"
+                        }
+                      ]
+                    }
+                  },
+                  "yAxisIndex": 0,
+                  "isFilteredOut": false
+                }
+              ],
+              "tooltip": ""
+            }
+          }
+        },
+        "metricQuery": {
+          "exploreName": "btsl_huashang_group_sales",
+          "dimensions": [
+            "btsl_huashang_group_sales_cls3",
+            "btsl_huashang_group_sales_merchant_name"
+          ],
+          "metrics": [
+            "btsl_huashang_group_sales_total_rate"
+          ],
+          "filters": {
+            "dimensions": {
+              "id": "ee9f3adc-13e5-4eec-a1ad-2420aa20c2fd",
+              "and": [
+                {
+                  "id": "34f1b8ae-7695-493b-9e3b-5ff046c31f2f",
+                  "target": {
+                    "fieldId": "btsl_huashang_group_sales_cls3"
+                  },
+                  "values": [
+                    "示例ccc5"
+                  ],
+                  "operator": "equals",
+                  "required": false
+                }
+              ]
+            }
+          },
+          "sorts": [
+            {
+              "fieldId": "btsl_huashang_group_sales_cls3",
+              "descending": false
+            }
+          ],
+          "limit": 500,
+          "metricOverrides": {
+            "btsl_huashang_group_sales_total_rate": {
+              "formatOptions": {
+                "type": "percent",
+                "round": 2,
+                "separator": "default"
+              }
+            }
+          },
+          "tableCalculations": [],
+          "additionalMetrics": [],
+          "customDimensions": []
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "btsl_huashang_group_sales_cls3",
+            "btsl_huashang_group_sales_merchant_name",
+            "btsl_huashang_group_sales_total_rate"
+          ]
+        },
+        "pivotConfig": {
+          "columns": [
+            "btsl_huashang_group_sales_merchant_name"
+          ]
+        }
+      },
+      "results": {
+        "totalResults": 5,
+        "warnings": [],
+        "fields": {
+          "btsl_huashang_group_sales_cls3": {
+            "sql": "${TABLE}.cls3",
+            "name": "cls3",
+            "type": "string",
+            "index": 4,
+            "label": "三级类目",
+            "table": "btsl_huashang_group_sales",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "华商汇_集团+连锁表",
+            "compiledSql": "\"btsl_huashang_group_sales\".cls3",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "btsl_huashang_group_sales"
+            ]
+          },
+          "btsl_huashang_group_sales_merchant_name": {
+            "sql": "${TABLE}.merchant_name",
+            "name": "merchant_name",
+            "type": "string",
+            "index": 5,
+            "label": "企业名称",
+            "table": "btsl_huashang_group_sales",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "华商汇_集团+连锁表",
+            "compiledSql": "\"btsl_huashang_group_sales\".merchant_name",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "btsl_huashang_group_sales"
+            ]
+          },
+          "btsl_huashang_group_sales_total_rate": {
+            "sql": "sum(rate)",
+            "name": "total_rate",
+            "type": "number",
+            "index": 5,
+            "label": "销售额占比",
+            "table": "btsl_huashang_group_sales",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "华商汇_集团+连锁表",
+            "compiledSql": "sum(rate)",
+            "tablesReferences": [
+              "btsl_huashang_group_sales"
+            ],
+            "dimensionReference": "btsl_huashang_group_sales_rate",
+            "format": "#,##0.00%"
+          }
+        },
+        "columns": {
+          "btsl_huashang_group_sales_cls3": {
+            "type": "string",
+            "label": "华商汇_集团+连锁表 三级类目",
+            "reference": "btsl_huashang_group_sales_cls3",
+            "provenance": {
+              "fieldId": "btsl_huashang_group_sales_cls3"
+            },
+            "name": "btsl_huashang_group_sales_cls3"
+          },
+          "btsl_huashang_group_sales_total_rate": {
+            "type": "number",
+            "label": "华商汇_集团+连锁表 销售额占比",
+            "format": "#,##0.00%",
+            "reference": "btsl_huashang_group_sales_total_rate",
+            "provenance": {
+              "fieldId": "btsl_huashang_group_sales_total_rate"
+            },
+            "name": "btsl_huashang_group_sales_total_rate"
+          },
+          "btsl_huashang_group_sales_merchant_name": {
+            "type": "string",
+            "label": "华商汇_集团+连锁表 企业名称",
+            "reference": "btsl_huashang_group_sales_merchant_name",
+            "provenance": {
+              "fieldId": "btsl_huashang_group_sales_merchant_name"
+            },
+            "name": "btsl_huashang_group_sales_merchant_name"
+          }
+        },
+        "rows": [
+          {
+            "btsl_huashang_group_sales_cls3": "示例ccc5",
+            "btsl_huashang_group_sales_merchant_name": "示例ce46",
+            "btsl_huashang_group_sales_total_rate": 970.32
+          },
+          {
+            "btsl_huashang_group_sales_cls3": "示例ccc5",
+            "btsl_huashang_group_sales_merchant_name": "示例5a2d",
+            "btsl_huashang_group_sales_total_rate": 611.44
+          },
+          {
+            "btsl_huashang_group_sales_cls3": "示例ccc5",
+            "btsl_huashang_group_sales_merchant_name": "示例0da2",
+            "btsl_huashang_group_sales_total_rate": 353.91
+          },
+          {
+            "btsl_huashang_group_sales_cls3": "示例ccc5",
+            "btsl_huashang_group_sales_merchant_name": "示例a470",
+            "btsl_huashang_group_sales_total_rate": 339.84
+          },
+          {
+            "btsl_huashang_group_sales_cls3": "示例ccc5",
+            "btsl_huashang_group_sales_merchant_name": "示例2714",
+            "btsl_huashang_group_sales_total_rate": 970.61
+          }
+        ]
+      },
+      "size": {
+        "width": 720,
+        "height": 460
+      },
+      "context": {
+        "isDashboard": true,
+        "minimal": false,
+        "titleHidden": false,
+        "fontFamily": "Noto Sans CJK SC",
+        "locale": "zh-CN"
+      }
+    }
+  ]
+}

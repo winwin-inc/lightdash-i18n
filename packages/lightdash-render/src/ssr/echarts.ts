@@ -36,6 +36,11 @@ export interface EchartsRenderInput {
     backgroundColor?: string;
     /** 构建阶段统计的有效数据点数（见各 option 构建器），0 视为空渲染 */
     expectedPoints: number;
+    /**
+     * 有效数据点为 0 时的原因说明（构建器按字段 / 值分布诊断）；缺省用通用文案。
+     * 只在 expectedPoints <= 0 时调用。
+     */
+    explainEmpty?: () => string | undefined;
 }
 
 export interface EchartsRenderResult {
@@ -212,6 +217,10 @@ export const renderEchartsOption = (
     });
     let svg: string;
     let seriesInfo: ReturnType<typeof countSeriesLeaves>;
+    // ECharts 在非 production 下会跑一些「两次布局结果必须一致」的开发期断言（轴标签换行 / 留白重排时
+    // 会抛出空 message 的 Error）；打包产物里 NODE_ENV 已内联成 production，这里让 tsx / 测试路径与之一致
+    const previousNodeEnv = process.env.NODE_ENV;
+    if (previousNodeEnv !== 'production') process.env.NODE_ENV = 'production';
     try {
         chart.setOption({
             ...option,
@@ -221,17 +230,25 @@ export const renderEchartsOption = (
         svg = chart.renderToSVGString();
         seriesInfo = countSeriesLeaves(chart);
     } finally {
+        if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+        else process.env.NODE_ENV = previousNodeEnv;
         chart.dispose();
     }
 
     const totalLeaves = seriesInfo.reduce((acc, s) => acc + s.leaves, 0);
     const totalData = seriesInfo.reduce((acc, s) => acc + s.count, 0);
-    if (expectedPoints <= 0 || totalLeaves <= 0 || totalData <= 0) {
+    if (expectedPoints <= 0) {
+        const reason = input.explainEmpty?.();
+        throw new RenderError(
+            'EMPTY_RENDER',
+            `输出里没有任何有效数据点${reason ? `：${reason}` : '（有效数据点 0）'}`,
+        );
+    }
+    if (totalLeaves <= 0 || totalData <= 0) {
         throw new RenderError(
             'EMPTY_RENDER',
             `输出里没有任何系列图元（有效数据点 ${expectedPoints}，图元 ${totalLeaves}，数据项 ${totalData}）`,
-        );
-    }
+        );    }
     if (!/<svg[\s>]/.test(svg)) {
         throw new RenderError('RENDER_FAILED', 'ECharts 未输出 <svg> 文档');
     }

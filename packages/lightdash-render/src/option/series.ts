@@ -13,6 +13,7 @@
 import {
     CartesianSeriesType,
     StackType,
+    formatItemValue,
     type ItemsMap,
     type Item,
     type PivotReference,
@@ -429,29 +430,40 @@ export const getSeriesTotals = (
     return totals;
 };
 
-/** 堆叠合计行：`getStackTotalRows`（混合 line / scatter 时不出合计） */
+/**
+ * 堆叠合计行：`getStackTotalRows`（混合 line / scatter 时不出合计）。
+ * 每行 [轴类目, 0, 合计]：翻转图里类目在 y，所以 0 和类目要换位置。
+ */
 export const getStackTotalRows = (
     rows: Record<string, unknown>[],
     series: BuiltSeries[],
     xField: string,
+    flipAxes = false,
 ): [unknown, unknown, number][] => {
     const isNonStackable = series.some(
         (s) => s.type === 'line' || s.type === 'scatter',
     );
     if (isNonStackable) return [];
-    return rows.map((row) => [
-        row[xField],
-        0,
-        series.reduce((acc, s) => acc + toNumberOrZero(row[s.columnKey]), 0),
-    ]);
+    return rows.map((row) => {
+        const total = series.reduce(
+            (acc, s) => acc + toNumberOrZero(row[s.columnKey]),
+            0,
+        );
+        return flipAxes ? [0, row[xField], total] : [row[xField], 0, total];
+    });
 };
 
-/** `getStackTotalSeries`：用一条值恒为 0 的系列把合计画在堆叠顶部 */
+/**
+ * `getStackTotalSeries`（useEchartsCartesianConfig.ts:4131-4183）：用一条值恒为 0 的系列把合计画在
+ * 堆叠顶部。标签文案只对**透视系列**给出（`series[0].pivotReference?.field` 有值才格式化合计，
+ * 非透视堆叠前端出的是空串，离线照搬）。
+ */
 export const getStackTotalSeries = (
     rows: Record<string, unknown>[],
     series: BuiltSeries[],
     xField: string,
     itemsMap: ItemsMap,
+    flipAxes = false,
 ): Array<Record<string, unknown> & { __stackTotal?: true }> => {
     const groups = new Map<string, BuiltSeries[]>();
     series.forEach((serie) => {
@@ -461,14 +473,15 @@ export const getStackTotalSeries = (
         else groups.set(serie.validStack, [serie]);
     });
 
-    const totals = getStackTotalRows(rows, series, xField);
+    const totals = getStackTotalRows(rows, series, xField, flipAxes);
 
     return Array.from(groups.entries()).reduce<
         Array<Record<string, unknown> & { __stackTotal?: true }>
     >((acc, [stack, stackSeries]) => {
         const first = stackSeries[0];
         if (!first || !first.spec.stackLabel?.show) return acc;
-        const field: Item | undefined = itemsMap[first.yField];
+        const pivotField: string | undefined = first.pivotReference?.field;
+        const item: Item | undefined = pivotField ? itemsMap[pivotField] : undefined;
         return [
             ...acc,
             {
@@ -481,16 +494,17 @@ export const getStackTotalSeries = (
                         const data = params.data as
                             | [unknown, unknown, number]
                             | undefined;
-                        if (!field || !data) return '';
-                        return seriesValueFormatter(field, data[2]);
+                        if (!pivotField || !item || !data) return '';
+                        return formatItemValue(item, data[2], true);
                     },
                     fontWeight: 'bold',
-                    position: 'top',
+                    position: flipAxes ? 'right' : 'top',
                 },
                 labelLayout: { hideOverlap: true },
                 tooltip: { show: false },
                 data: totals,
-                yAxisIndex: first.yAxisIndex,
+                // 前端写的是 yAxisIndex: series[0].yAxisIndex；翻转图的运行时系列 yAxisIndex 为 undefined
+                yAxisIndex: flipAxes ? undefined : first.yAxisIndex,
                 __stackTotal: true,
             },
         ];
@@ -692,24 +706,40 @@ export const mergeLegendSettings = (
     };
 };
 
-/** 渲染系列 → ECharts series 项（`getSimpleSeries` / `getPivotSeries` 的 encode 口径） */
+/** 系列的内联数据（bar_totals 类目注入：每个柱系列只留一个 [类目, 值] 点） */
+export type InlineSeriesData = {
+    data: unknown[][];
+    encode: Record<string, unknown>;
+};
+
+/**
+ * 渲染系列 → ECharts series 项（`getSimpleSeries` / `getPivotSeries` 的 encode 口径）。
+ * 前端不给系列设 `id`（ECharts 遇到重复 id 会直接报错），离线同样不设。
+ * encode.x 取系列自己的 `encode.xRef.field`（前端 `hashFieldReference(series.encode.xRef)`）。
+ */
 export const toEchartsSeries = (
     serie: BuiltSeries,
     { xField, flipAxes }: { xField: string; flipAxes: boolean },
-): Record<string, unknown> => ({
+    inline?: InlineSeriesData,
+): Record<string, unknown> => {
+    const xHash: string = serie.spec.encode?.xRef?.field ?? xField;
+    const columnKey = serie.columnKey;
+    return {
     type: serie.type,
     name: serie.name,
-    id: serie.columnKey,
     xAxisIndex: flipAxes ? serie.yAxisIndex : undefined,
     yAxisIndex: flipAxes ? undefined : serie.yAxisIndex,
     emphasis: { focus: 'series' },
     connectNulls: true,
-    encode: {
-        x: flipAxes ? serie.columnKey : xField,
-        y: flipAxes ? xField : serie.columnKey,
-        tooltip: [serie.columnKey],
-        seriesName: [serie.columnKey],
-    },
+    encode: inline
+        ? inline.encode
+        : {
+              x: flipAxes ? columnKey : xHash,
+              y: flipAxes ? xHash : columnKey,
+              tooltip: [columnKey],
+              seriesName: columnKey,
+          },
+    ...(inline ? { data: inline.data } : {}),
     ...(serie.color ? { color: serie.color } : {}),
     ...(serie.validStack ? { stack: serie.validStack } : {}),
     ...(serie.areaStyle ? { areaStyle: serie.areaStyle } : {}),
@@ -723,7 +753,8 @@ export const toEchartsSeries = (
     ...(serie.label ? { label: serie.label } : {}),
     ...(serie.labelLayout ? { labelLayout: serie.labelLayout } : {}),
     ...(serie.markLine ? { markLine: serie.markLine } : {}),
-});
+    };
+};
 
 /** 配置系列在 metadata 里的 key（前端 `calculateSeriesLikeIdentifier(series).join('.')`） */
 export const getMetadataKey = (serie: Series): string =>

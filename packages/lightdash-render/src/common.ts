@@ -71,6 +71,7 @@ import { TimeFrames } from '@lightdash/common/dist/esm/types/timeFrames.js';
 import { StackType } from '@lightdash/common/dist/esm/visualizations/types/index.js';
 import { isHexCodeColor } from '@lightdash/common/dist/esm/utils/colors.js';
 import { hasFormatOptions } from '@lightdash/common/dist/esm/types/metricQuery.js';
+import { pivotQueryResults } from '@lightdash/common/dist/esm/pivot/pivotQueryResults.js';
 import type {
     Item,
     ItemsMap,
@@ -109,6 +110,8 @@ import type {
     ConditionalFormattingMinMaxMap,
     ConditionalFormattingRowFields,
     ConditionalFormattingWithFilterOperator,
+    PivotConfig,
+    PivotData,
 } from '@lightdash/common';
 
 export type { currencies };
@@ -160,6 +163,12 @@ export {
     StackType,
     isHexCodeColor,
     hasFormatOptions,
+    /**
+     * 透视表引擎：与前端 SimpleTable 在 worker 里调用的是同一个函数
+     * （fe/hooks/tableVisualization/useTableConfig.ts:557-575），行列透视 / 合计 / metricsAsRows 口径一致。
+     * 依赖只有 lodash/isNumber、lodash/last、types/errors、utils/formatting，可以直接深路径打包。
+     */
+    pivotQueryResults,
 };
 
 export type {
@@ -200,6 +209,8 @@ export type {
     ConditionalFormattingMinMaxMap,
     ConditionalFormattingRowFields,
     ConditionalFormattingWithFilterOperator,
+    PivotConfig,
+    PivotData,
 };
 
 // ---------------------------------------------------------------------------

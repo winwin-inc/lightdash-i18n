@@ -1,6 +1,11 @@
 /**
  * 渲染入口：RenderRequest → RenderResponse。按 type 分派，图表级错误进 charts[].error，
  * 协议级错误由 CLI 处理（退出码）。所有 chart 的 console.* 都截获进对应 warnings。
+ *
+ * 结果分类：
+ *   - results.rows 为 0 行（或 cartesian 按自定义范围过滤后为 0 行）→ NO_DATA（「无数据」，不是渲染失败）；
+ *   - rows 非空但没有任何有效数据点 → EMPTY_RENDER，message 里给出原因（字段缺失 / 不是数值 / 全是 null …）；
+ *   - 其余异常 → INVALID_CHART / RENDER_FAILED。
  */
 import {
     DEFAULT_CONTEXT,
@@ -107,6 +112,13 @@ const renderSingleChart = (
             renderMarkdown({ markdown: chart.markdown ?? '', context, size: chart.size }),
         );
     }
+    // 空结果不是渲染错误：所有需要 results 的类型统一报 NO_DATA（Python 侧据此出「无数据」占位）
+    if (results!.rows.length === 0) {
+        throw new ChartBuildError(
+            'NO_DATA',
+            `结果为空：${chart.type} 的 results.rows 为 0 行`,
+        );
+    }
     const args = { chart: chart.chart!, results: results!, context, fontFamily };
     switch (chart.type as ChartType) {
         case 'cartesian':
@@ -127,6 +139,7 @@ const renderSingleChart = (
                 height: chart.size.height,
                 backgroundColor: context.minimal ? 'transparent' : '#ffffff',
                 expectedPoints: built.expectedPoints,
+                explainEmpty: built.explainEmpty,
             });
             return {
                 kind: 'svg',

@@ -37,7 +37,7 @@ export const ECHARTS_SERIES_TYPES = [
 
 export type EchartsSeriesType = (typeof ECHARTS_SERIES_TYPES)[number];
 
-/** chart 级错误码 */
+/** chart 级错误码（NO_DATA 为 v1 之后新增，Python 侧按 code 识别「无数据」） */
 export const CHART_ERROR_CODES = [
     /** 请求不合法（缺字段、类型不对）——由 CLI 在协议层转成退出码 2 */
     'INVALID_REQUEST',
@@ -51,6 +51,11 @@ export const CHART_ERROR_CODES = [
     'EMPTY_RENDER',
     /** 渲染过程抛异常 */
     'RENDER_FAILED',
+    /**
+     * 查询结果为空（results.rows 0 行，或按图表自定义范围过滤后 0 行）：是数据问题而非渲染失败，
+     * 调度层据此出「无数据」占位。v1 契约之后新增，只增不改。
+     */
+    'NO_DATA',
 ] as const;
 
 export type ChartErrorCode = (typeof CHART_ERROR_CODES)[number];

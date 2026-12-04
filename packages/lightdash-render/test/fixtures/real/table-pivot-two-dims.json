@@ -1,0 +1,564 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "5izym",
+      "type": "table",
+      "chart": {
+        "chartConfig": {
+          "type": "table",
+          "config": {
+            "columns": {
+              "222": {
+                "visible": false
+              },
+              "1111": {
+                "visible": false
+              },
+              "4444": {
+                "name": "品类整体单店单品数"
+              },
+              "mengniu_branch_month_2_month": {
+                "name": ""
+              },
+              "mengniu_branch_product_id_3333": {
+                "visible": false
+              },
+              "mengniu_branch_total_cls_branch": {
+                "visible": false
+              },
+              "mengniu_branch_total_pro_branch": {
+                "visible": false
+              },
+              "mengniu_branch_total_brand_branch": {
+                "visible": false
+              }
+            },
+            "cellAlignment": "center",
+            "metricsAsRows": false,
+            "showSubtotals": false,
+            "hideRowNumbers": true,
+            "showTableNames": false,
+            "showResultsTotal": false,
+            "pivotAutoFillWidth": true,
+            "showRowCalculation": false,
+            "showColumnCalculation": false,
+            "conditionalFormattings": [],
+            "pivotMetricHeaderPosition": "top",
+            "pivotRowDimensionAlignment": "center"
+          }
+        },
+        "metricQuery": {
+          "exploreName": "mengniu_branch",
+          "dimensions": [
+            "mengniu_branch_month_2_month",
+            "mengniu_branch_channel",
+            "mengniu_branch_group_name",
+            "mengniu_branch_brand_name"
+          ],
+          "metrics": [
+            "mengniu_branch_total_cls_branch",
+            "mengniu_branch_total_brand_branch",
+            "mengniu_branch_total_pro_branch",
+            "mengniu_branch_product_id_3333"
+          ],
+          "filters": {
+            "dimensions": {
+              "id": "39455e82-f1ef-4fb8-95b9-fe94ad6f3f40",
+              "and": [
+                {
+                  "id": "fc92ab9c-72a2-4de6-b871-c3d42293b431",
+                  "target": {
+                    "fieldId": "mengniu_branch_group_name"
+                  },
+                  "values": [
+                    "示例bd5f"
+                  ],
+                  "operator": "equals",
+                  "required": false
+                },
+                {
+                  "id": "67e2f347-f83c-4f0a-9828-03e427701c2f",
+                  "target": {
+                    "fieldId": "mengniu_branch_month_2_month"
+                  },
+                  "values": [
+                    2
+                  ],
+                  "operator": "inThePast",
+                  "required": false,
+                  "settings": {
+                    "completed": false,
+                    "unitOfTime": "months"
+                  }
+                }
+              ]
+            }
+          },
+          "sorts": [
+            {
+              "fieldId": "mengniu_branch_month_2_month",
+              "descending": true
+            },
+            {
+              "fieldId": "222",
+              "descending": false
+            }
+          ],
+          "limit": 500,
+          "metricOverrides": {},
+          "tableCalculations": [
+            {
+              "name": "1111",
+              "displayName": "1111",
+              "sql": "cast(${mengniu_branch.total_pro_branch} as float)/${mengniu_branch.total_cls_branch}",
+              "format": {
+                "type": "number",
+                "round": 2,
+                "separator": "commaPeriod"
+              },
+              "type": "number"
+            },
+            {
+              "name": "222",
+              "displayName": "222",
+              "sql": "case when ${mengniu_branch.channel}= '大卖场' then 1 \nwhen ${mengniu_branch.channel}= '大超市' then 2 \nwhen ${mengniu_branch.channel}= '小超市' then 3\nwhen ${mengniu_branch.channel}= '便利店' then 4\nwhen ${mengniu_branch.channel}= '食杂店' then 5\nelse 6\nend\n",
+              "format": {
+                "type": "default",
+                "separator": "default"
+              },
+              "type": "number"
+            },
+            {
+              "name": "4444",
+              "displayName": "4444",
+              "sql": "cast(${mengniu_branch.total_pro_branch} as float)/(${mengniu_branch.total_cls_branch}/${mengniu_branch.product_id_3333})",
+              "format": {
+                "type": "number",
+                "round": 2,
+                "separator": "commaPeriod"
+              },
+              "type": "number"
+            }
+          ],
+          "additionalMetrics": [
+            {
+              "name": "product_id_3333",
+              "label": "3333",
+              "description": "Count distinct of 商品条码 on the table 在售门店数 ",
+              "uuid": "2de6eb33-e69a-459b-a9c3-9113480e300e",
+              "sql": "${TABLE}.product_id",
+              "table": "mengniu_branch",
+              "type": "count_distinct",
+              "baseDimensionName": "product_id",
+              "formatOptions": {
+                "type": "default",
+                "separator": "default"
+              }
+            }
+          ],
+          "customDimensions": []
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "mengniu_branch_month_2_month",
+            "mengniu_branch_channel",
+            "mengniu_branch_group_name",
+            "mengniu_branch_brand_name",
+            "1111",
+            "mengniu_branch_total_cls_branch",
+            "mengniu_branch_total_brand_branch",
+            "mengniu_branch_total_pro_branch",
+            "222",
+            "mengniu_branch_product_id_3333",
+            "4444"
+          ]
+        },
+        "pivotConfig": {
+          "columns": [
+            "mengniu_branch_month_2_month",
+            "mengniu_branch_channel"
+          ]
+        }
+      },
+      "results": {
+        "totalResults": 5,
+        "warnings": [],
+        "fields": {
+          "222": {
+            "name": "222",
+            "displayName": "222",
+            "format": {
+              "type": "default",
+              "separator": "default"
+            },
+            "type": "number",
+            "sql": "case when ${mengniu_branch.channel}= '大卖场' then 1 \nwhen ${mengniu_branch.channel}= '大超市' then 2 \nwhen ${mengniu_branch.channel}= '小超市' then 3\nwhen ${mengniu_branch.channel}= '便利店' then 4\nwhen ${mengniu_branch.channel}= '食杂店' then 5\nelse 6\nend\n"
+          },
+          "1111": {
+            "name": "1111",
+            "displayName": "1111",
+            "format": {
+              "type": "number",
+              "round": 2,
+              "separator": "commaPeriod"
+            },
+            "type": "number",
+            "sql": "cast(${mengniu_branch.total_pro_branch} as float)/${mengniu_branch.total_cls_branch}"
+          },
+          "4444": {
+            "name": "4444",
+            "displayName": "4444",
+            "format": {
+              "type": "number",
+              "round": 2,
+              "separator": "commaPeriod"
+            },
+            "type": "number",
+            "sql": "cast(${mengniu_branch.total_pro_branch} as float)/(${mengniu_branch.total_cls_branch}/${mengniu_branch.product_id_3333})"
+          },
+          "mengniu_branch_month_2_month": {
+            "sql": "DATE_TRUNC('MONTH', ${TABLE}.month_2)",
+            "name": "month_2_month",
+            "type": "date",
+            "index": 1,
+            "label": "月份_2 month",
+            "table": "mengniu_branch",
+            "groups": [
+              "月份_2"
+            ],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "在售门店数",
+            "compiledSql": "DATE_TRUNC('MONTH', \"mengniu_branch\".month_2)",
+            "timeInterval": "MONTH",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "mengniu_branch"
+            ],
+            "timeIntervalBaseDimensionName": "month_2"
+          },
+          "mengniu_branch_channel": {
+            "sql": "${TABLE}.channel",
+            "name": "channel",
+            "type": "string",
+            "index": 3,
+            "label": "业态",
+            "table": "mengniu_branch",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "在售门店数",
+            "compiledSql": "\"mengniu_branch\".channel",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "mengniu_branch"
+            ]
+          },
+          "mengniu_branch_group_name": {
+            "sql": "${TABLE}.group_name",
+            "name": "group_name",
+            "type": "string",
+            "index": 4,
+            "label": "集团",
+            "table": "mengniu_branch",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "在售门店数",
+            "compiledSql": "\"mengniu_branch\".group_name",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "mengniu_branch"
+            ]
+          },
+          "mengniu_branch_brand_name": {
+            "sql": "${TABLE}.brand_name",
+            "name": "brand_name",
+            "type": "string",
+            "index": 5,
+            "label": "品牌",
+            "table": "mengniu_branch",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "在售门店数",
+            "compiledSql": "\"mengniu_branch\".brand_name",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "mengniu_branch"
+            ]
+          },
+          "mengniu_branch_total_cls_branch": {
+            "sql": "sum(cls_branch)",
+            "name": "total_cls_branch",
+            "type": "number",
+            "index": 0,
+            "label": "类目门店数",
+            "table": "mengniu_branch",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "在售门店数",
+            "compiledSql": "sum(cls_branch)",
+            "tablesReferences": [
+              "mengniu_branch"
+            ],
+            "dimensionReference": "mengniu_branch_cls_branch"
+          },
+          "mengniu_branch_total_brand_branch": {
+            "sql": "sum(brand_branch)",
+            "name": "total_brand_branch",
+            "type": "number",
+            "index": 2,
+            "label": "品牌门店数",
+            "table": "mengniu_branch",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "在售门店数",
+            "compiledSql": "sum(brand_branch)",
+            "tablesReferences": [
+              "mengniu_branch"
+            ],
+            "dimensionReference": "mengniu_branch_brand_branch"
+          },
+          "mengniu_branch_total_pro_branch": {
+            "sql": "sum(pro_branch)",
+            "name": "total_pro_branch",
+            "type": "number",
+            "index": 1,
+            "label": "商品门店数",
+            "table": "mengniu_branch",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "在售门店数",
+            "compiledSql": "sum(pro_branch)",
+            "tablesReferences": [
+              "mengniu_branch"
+            ],
+            "dimensionReference": "mengniu_branch_pro_branch"
+          },
+          "mengniu_branch_product_id_3333": {
+            "fieldType": "metric",
+            "name": "product_id_3333",
+            "label": "3333",
+            "sql": "${TABLE}.product_id",
+            "table": "mengniu_branch",
+            "tableLabel": "在售门店数",
+            "type": "count_distinct",
+            "hidden": false,
+            "groups": [],
+            "filters": [],
+            "formatOptions": {
+              "type": "default",
+              "separator": "default"
+            }
+          }
+        },
+        "columns": {
+          "222": {
+            "type": "number",
+            "label": "222",
+            "reference": "222",
+            "formatOptions": {
+              "type": "default",
+              "separator": "default"
+            },
+            "name": "222"
+          },
+          "1111": {
+            "type": "number",
+            "label": "1111",
+            "format": "#,##0.00",
+            "reference": "1111",
+            "separator": "commaPeriod",
+            "name": "1111"
+          },
+          "4444": {
+            "type": "number",
+            "label": "4444",
+            "format": "#,##0.00",
+            "reference": "4444",
+            "separator": "commaPeriod",
+            "name": "4444"
+          },
+          "mengniu_branch_channel": {
+            "type": "string",
+            "label": "在售门店数 业态",
+            "reference": "mengniu_branch_channel",
+            "provenance": {
+              "fieldId": "mengniu_branch_channel"
+            },
+            "name": "mengniu_branch_channel"
+          },
+          "mengniu_branch_brand_name": {
+            "type": "string",
+            "label": "在售门店数 品牌",
+            "reference": "mengniu_branch_brand_name",
+            "provenance": {
+              "fieldId": "mengniu_branch_brand_name"
+            },
+            "name": "mengniu_branch_brand_name"
+          },
+          "mengniu_branch_group_name": {
+            "type": "string",
+            "label": "在售门店数 集团",
+            "reference": "mengniu_branch_group_name",
+            "provenance": {
+              "fieldId": "mengniu_branch_group_name"
+            },
+            "name": "mengniu_branch_group_name"
+          },
+          "mengniu_branch_month_2_month": {
+            "type": "timestamp",
+            "label": "在售门店数 月份_2 month",
+            "reference": "mengniu_branch_month_2_month",
+            "provenance": {
+              "fieldId": "mengniu_branch_month_2_month"
+            },
+            "timeInterval": "MONTH",
+            "name": "mengniu_branch_month_2_month"
+          },
+          "mengniu_branch_product_id_3333": {
+            "type": "number",
+            "label": "在售门店数 3333",
+            "reference": "mengniu_branch_product_id_3333",
+            "provenance": {
+              "fieldId": "mengniu_branch_product_id_3333"
+            },
+            "formatOptions": {
+              "type": "default",
+              "separator": "default"
+            },
+            "name": "mengniu_branch_product_id_3333"
+          },
+          "mengniu_branch_total_cls_branch": {
+            "type": "number",
+            "label": "在售门店数 类目门店数",
+            "format": "#,##0.000",
+            "reference": "mengniu_branch_total_cls_branch",
+            "provenance": {
+              "fieldId": "mengniu_branch_total_cls_branch"
+            },
+            "name": "mengniu_branch_total_cls_branch"
+          },
+          "mengniu_branch_total_pro_branch": {
+            "type": "number",
+            "label": "在售门店数 商品门店数",
+            "format": "#,##0.000",
+            "reference": "mengniu_branch_total_pro_branch",
+            "provenance": {
+              "fieldId": "mengniu_branch_total_pro_branch"
+            },
+            "name": "mengniu_branch_total_pro_branch"
+          },
+          "mengniu_branch_total_brand_branch": {
+            "type": "number",
+            "label": "在售门店数 品牌门店数",
+            "format": "#,##0.000",
+            "reference": "mengniu_branch_total_brand_branch",
+            "provenance": {
+              "fieldId": "mengniu_branch_total_brand_branch"
+            },
+            "name": "mengniu_branch_total_brand_branch"
+          }
+        },
+        "rows": [
+          {
+            "222": 1,
+            "1111": 0.0,
+            "4444": 25.58,
+            "mengniu_branch_month_2_month": "2002-06-08T00:00:00+08:00",
+            "mengniu_branch_channel": "示例7158",
+            "mengniu_branch_group_name": "示例bd5f",
+            "mengniu_branch_brand_name": "示例cf0c",
+            "mengniu_branch_total_cls_branch": "4252790",
+            "mengniu_branch_total_brand_branch": "1118439",
+            "mengniu_branch_total_pro_branch": "21964",
+            "mengniu_branch_product_id_3333": "s_a26ed8"
+          },
+          {
+            "222": 2,
+            "1111": 0.01,
+            "4444": 18.43,
+            "mengniu_branch_month_2_month": "2002-06-08T00:00:00+08:00",
+            "mengniu_branch_channel": "示例3e25",
+            "mengniu_branch_group_name": "示例bd5f",
+            "mengniu_branch_brand_name": "示例cf0c",
+            "mengniu_branch_total_cls_branch": "7587820",
+            "mengniu_branch_total_brand_branch": "3157627",
+            "mengniu_branch_total_pro_branch": "63748",
+            "mengniu_branch_product_id_3333": "s_a26ed8"
+          },
+          {
+            "222": 4,
+            "1111": 0.01,
+            "4444": 18.07,
+            "mengniu_branch_month_2_month": "2002-06-08T00:00:00+08:00",
+            "mengniu_branch_channel": "示例4d6a",
+            "mengniu_branch_group_name": "示例bd5f",
+            "mengniu_branch_brand_name": "示例cf0c",
+            "mengniu_branch_total_cls_branch": "70908727",
+            "mengniu_branch_total_brand_branch": "18466271",
+            "mengniu_branch_total_pro_branch": "223971",
+            "mengniu_branch_product_id_3333": "s_a26ed8"
+          },
+          {
+            "222": 4,
+            "1111": 0.0,
+            "4444": 21.22,
+            "mengniu_branch_month_2_month": "2002-06-08T00:00:00+08:00",
+            "mengniu_branch_channel": "示例c48c",
+            "mengniu_branch_group_name": "示例bd5f",
+            "mengniu_branch_brand_name": "示例cf0c",
+            "mengniu_branch_total_cls_branch": "16781775",
+            "mengniu_branch_total_brand_branch": "3875750",
+            "mengniu_branch_total_pro_branch": "76613",
+            "mengniu_branch_product_id_3333": "s_a26ed8"
+          },
+          {
+            "222": 3,
+            "1111": 0.0,
+            "4444": 8.24,
+            "mengniu_branch_month_2_month": "2002-06-08T00:00:00+08:00",
+            "mengniu_branch_channel": "示例ca5e",
+            "mengniu_branch_group_name": "示例bd5f",
+            "mengniu_branch_brand_name": "示例cf0c",
+            "mengniu_branch_total_cls_branch": "13572938",
+            "mengniu_branch_total_brand_branch": "5564703",
+            "mengniu_branch_total_pro_branch": "104005",
+            "mengniu_branch_product_id_3333": "s_a26ed8"
+          }
+        ]
+      },
+      "size": {
+        "width": 720,
+        "height": 460
+      },
+      "context": {
+        "isDashboard": true,
+        "minimal": false,
+        "titleHidden": false,
+        "fontFamily": "Noto Sans CJK SC",
+        "locale": "zh-CN"
+      }
+    }
+  ]
+}

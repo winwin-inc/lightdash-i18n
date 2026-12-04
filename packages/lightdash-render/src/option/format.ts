@@ -19,6 +19,7 @@ import {
     getDateGroupLabel,
     friendlyName,
     isCustomDimension,
+    isDimension,
     isField,
     isMetric,
     isTableCalculation,
@@ -66,6 +67,17 @@ export const getField = (
     itemsMap: ItemsMap,
     fieldId: string | undefined,
 ): Item | undefined => (fieldId ? itemsMap[fieldId] : undefined);
+
+/** 字段的种类与类型（空渲染诊断文案用） */
+export const describeItemType = (item: Item | undefined): string => {
+    if (!item) return '不在 results.fields 中';
+    const type = 'type' in item ? item.type : undefined;
+    if (isDimension(item)) return `维度 type=${String(type)}`;
+    if (isMetric(item)) return `指标 type=${String(type)}`;
+    if (isTableCalculation(item)) return `表计算 type=${String(type ?? '未指定')}`;
+    if (isCustomDimension(item)) return '自定义维度';
+    return `type=${String(type ?? '未知')}`;
+};
 
 /** useEchartsCartesianConfig.ts `getLabelFromField` */
 export const getLabelFromField = (

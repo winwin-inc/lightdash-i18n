@@ -1,0 +1,58 @@
+<svg width="560" height="320" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 560 320">
+<rect width="560" height="320" x="0" y="0" fill="#ffffff"></rect>
+<path d="M78.5 70L78.5 290" fill="none" pointer-events="visible" stroke="#dbdee4" class="zr-cls-0"></path>
+<path d="M151.5 70L151.5 290" fill="none" pointer-events="visible" stroke="#dbdee4" class="zr-cls-0"></path>
+<path d="M223.5 70L223.5 290" fill="none" pointer-events="visible" stroke="#dbdee4" class="zr-cls-0"></path>
+<path d="M296.5 70L296.5 290" fill="none" pointer-events="visible" stroke="#dbdee4" class="zr-cls-0"></path>
+<path d="M369.5 70L369.5 290" fill="none" pointer-events="visible" stroke="#dbdee4" class="zr-cls-0"></path>
+<path d="M442.5 70L442.5 290" fill="none" pointer-events="visible" stroke="#dbdee4" class="zr-cls-0"></path>
+<path d="M515.5 70L515.5 290" fill="none" pointer-events="visible" stroke="#dbdee4" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;font-weight:bold;" y="-6" transform="matrix(0,-1,1,0,34,180)" fill="#54555a">指标</text>
+<path d="M78.5 290L78.5 70" fill="none" pointer-events="visible" stroke="#54555a" stroke-linecap="round" class="zr-cls-0"></path>
+<path d="M78 253.5L73 253.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M78 180.5L73 180.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M78 106.5L73 106.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:sans-serif;" transform="translate(70 253.3333)" fill="#54555a">乳品</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:sans-serif;" transform="translate(70 180)" fill="#54555a">饮料</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:sans-serif;" transform="translate(70 106.6667)" fill="#54555a">零食</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" y="6" transform="translate(78 298)" fill="#54555a">0.00</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" y="6" transform="translate(150.8333 298)" fill="#54555a">300.00</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" y="6" transform="translate(223.6667 298)" fill="#54555a">600.00</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" y="6" transform="translate(296.5 298)" fill="#54555a">900.00</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" y="6" transform="translate(369.3333 298)" fill="#54555a">1,200.00</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" y="6" transform="translate(442.1667 298)" fill="#54555a">1,500.00</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" y="6" transform="translate(515 298)" fill="#54555a">1,800.00</text>
+<path d="M78 228l242.8 0l0 50.6l-242.8 0Z" fill="#fc8452" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr-cls-1"></path>
+<path d="M78 154.7l315.6 0l0 50.6l-315.6 0Z" fill="#fc8452" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr-cls-1"></path>
+<path d="M78 81.4l388.4 0l0 50.6l-388.4 0Z" fill="#fc8452" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr-cls-1"></path>
+<path d="M320.8 228l2.4 0l0 50.6l-2.4 0Z" fill="#5470c6" ecmeta_series_index="1" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr-cls-2"></path>
+<path d="M393.6 154.7l3.4 0l0 50.6l-3.4 0Z" fill="#5470c6" ecmeta_series_index="1" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr-cls-2"></path>
+<path d="M466.4 81.4l4.4 0l0 50.6l-4.4 0Z" fill="#5470c6" ecmeta_series_index="1" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr-cls-2"></path>
+<path d="M-5 -5l153.1 0l0 24l-153.1 0Z" transform="translate(208.44 286)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#b7b9be" stroke-width="0" class="zr-cls-0"></path>
+<path d="M2.5 0L7.5 0A2.5 2.5 0 0 1 10 2.5L10 11.5A2.5 2.5 0 0 1 7.5 14L2.5 14A2.5 2.5 0 0 1 0 11.5L0 2.5A2.5 2.5 0 0 1 2.5 0" transform="translate(208.44 286)" fill="#fc8452" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:sans-serif;" x="15" y="7" transform="translate(208.44 286)" fill="#54555a">Amount</text>
+<path d="M0 0l56.5 0l0 14l-56.5 0Z" transform="translate(208.44 286)" fill="none" pointer-events="visible" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="legend" class="zr-cls-3"></path>
+<path d="M2.5 0L7.5 0A2.5 2.5 0 0 1 10 2.5L10 11.5A2.5 2.5 0 0 1 7.5 14L2.5 14A2.5 2.5 0 0 1 0 11.5L0 2.5A2.5 2.5 0 0 1 2.5 0" transform="translate(272.96 286)" fill="#5470c6" ecmeta_series_index="1" ecmeta_data_index="1" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:sans-serif;" xml:space="preserve" x="15" y="7" transform="translate(272.96 286)" fill="#54555a">Order count</text>
+<path d="M0 0l78.6 0l0 14l-78.6 0Z" transform="translate(272.96 286)" fill="none" pointer-events="visible" ecmeta_series_index="1" ecmeta_data_index="1" ecmeta_ssr_type="legend" class="zr-cls-3"></path>
+<style ><![CDATA[
+.zr-cls-0:hover {
+pointer-events:none;
+}
+.zr-cls-1:hover {
+cursor:pointer;
+fill:rgba(255,145,90,1);
+}
+.zr-cls-2:hover {
+cursor:pointer;
+fill:rgba(92,123,217,1);
+}
+.zr-cls-3:hover {
+cursor:pointer;
+fill:rgba(0,0,0,0);
+}
+
+]]>
+
+</style>
+</svg>

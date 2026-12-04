@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "1729928124321",
+      "type": "cartesian",
+      "chart": {
+        "chartConfig": {
+          "type": "cartesian",
+          "config": {
+            "layout": {
+              "stack": "stack",
+              "xField": "algo_branch_brand_v2_atype",
+              "yField": [
+                "algo_branch_brand_v2_poi__"
+              ],
+              "flipAxes": true,
+              "showGridY": false
+            },
+            "metadata": {
+              "algo_branch_brand_v2_poi__.超市": {
+                "color": "#fc8452"
+              },
+              "algo_branch_brand_v2_poi__.便利店": {
+                "color": "#5470c6"
+              },
+              "algo_branch_brand_v2_poi__.折扣超市": {
+                "color": "#fac858"
+              },
+              "algo_branch_brand_v2_poi__.零食量贩": {
+                "color": "#91cc75"
+              }
+            },
+            "eChartsConfig": {
+              "grid": {
+                "top": "0px",
+                "left": "10px",
+                "right": "10px",
+                "bottom": "5px",
+                "containLabel": true
+              },
+              "xAxis": [
+                {
+                  "name": "连锁业态",
+                  "inverse": true,
+                  "sortType": "default"
+                }
+              ],
+              "legend": {
+                "show": false
+              },
+              "series": [
+                {
+                  "type": "bar",
+                  "color": "#5470c6",
+                  "label": {
+                    "show": true,
+                    "position": "right"
+                  },
+                  "stack": "algo_branch_brand_v2_poi__",
+                  "encode": {
+                    "xRef": {
+                      "field": "algo_branch_brand_v2_atype"
+                    },
+                    "yRef": {
+                      "field": "algo_branch_brand_v2_poi__",
+                      "pivotValues": [
+                        {
+                          "field": "algo_branch_brand_v2_atype",
+                          "value": "便利店"
+                        }
+                      ]
+                    }
+                  },
+                  "yAxisIndex": 0,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "bar",
+                  "color": "#fc8452",
+                  "label": {
+                    "show": true,
+                    "position": "right"
+                  },
+                  "stack": "algo_branch_brand_v2_poi__",
+                  "encode": {
+                    "xRef": {
+                      "field": "algo_branch_brand_v2_atype"
+                    },
+                    "yRef": {
+                      "field": "algo_branch_brand_v2_poi__",
+                      "pivotValues": [
+                        {
+                          "field": "algo_branch_brand_v2_atype",
+                          "value": "超市"
+                        }
+                      ]
+                    }
+                  },
+                  "yAxisIndex": 0,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "bar",
+                  "color": "#91cc75",
+                  "label": {
+                    "show": true,
+                    "position": "right"
+                  },
+                  "stack": "algo_branch_brand_v2_poi__",
+                  "encode": {
+                    "xRef": {
+                      "field": "algo_branch_brand_v2_atype"
+                    },
+                    "yRef": {
+                      "field": "algo_branch_brand_v2_poi__",
+                      "pivotValues": [
+                        {
+                          "field": "algo_branch_brand_v2_atype",
+                          "value": "零食量贩"
+                        }
+                      ]
+                    }
+                  },
+                  "yAxisIndex": 0,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "bar",
+                  "color": "#fac858",
+                  "label": {
+                    "show": true,
+                    "position": "right"
+                  },
+                  "stack": "algo_branch_brand_v2_poi__",
+                  "encode": {
+                    "xRef": {
+                      "field": "algo_branch_brand_v2_atype"
+                    },
+                    "yRef": {
+                      "field": "algo_branch_brand_v2_poi__",
+                      "pivotValues": [
+                        {
+                          "field": "algo_branch_brand_v2_atype",
+                          "value": "折扣超市"
+                        }
+                      ]
+                    }
+                  },
+                  "yAxisIndex": 0,
+                  "isFilteredOut": false
+                }
+              ],
+              "tooltip": ""
+            }
+          }
+        },
+        "metricQuery": {
+          "exploreName": "algo_branch_brand_v2",
+          "dimensions": [
+            "algo_branch_brand_v2_atype"
+          ],
+          "metrics": [
+            "algo_branch_brand_v2_brand__",
+            "algo_branch_brand_v2_poi__"
+          ],
+          "filters": {},
+          "sorts": [
+            {
+              "fieldId": "algo_branch_brand_v2_brand__",
+              "descending": true
+            }
+          ],
+          "limit": 500,
+          "metricOverrides": {},
+          "tableCalculations": [],
+          "additionalMetrics": [
+            {
+              "name": "brand__",
+              "label": "连锁品牌总数",
+              "description": "Count distinct of 连锁品牌数量 on the table POI信息表-V2 ",
+              "uuid": "b6e6f139-bbb5-4765-90f7-0e7f522b8279",
+              "sql": "${TABLE}.brand",
+              "table": "algo_branch_brand_v2",
+              "type": "count_distinct",
+              "baseDimensionName": "brand",
+              "formatOptions": {
+                "type": "default",
+                "separator": "default"
+              }
+            },
+            {
+              "name": "poi__",
+              "label": "连锁门店总数",
+              "description": "Count distinct of 连锁门店总数 on the table POI信息表-V2 ",
+              "uuid": "967e5eae-1d55-417e-a8dd-b9f24403b3b1",
+              "sql": "${TABLE}.poi",
+              "table": "algo_branch_brand_v2",
+              "type": "count_distinct",
+              "baseDimensionName": "poi",
+              "formatOptions": {
+                "type": "number",
+                "separator": "commaPeriod"
+              }
+            }
+          ],
+          "customDimensions": []
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "algo_branch_brand_v2_atype",
+            "algo_branch_brand_v2_brand__",
+            "algo_branch_brand_v2_poi__"
+          ]
+        },
+        "pivotConfig": {
+          "columns": [
+            "algo_branch_brand_v2_atype"
+          ]
+        }
+      },
+      "results": {
+        "totalResults": 0,
+        "warnings": [
+          {
+            "message": "Join **\"dim_ld_employee_provinces\"** is missing a join relationship type. This can prevent data duplication in joins. [Read more](https://docs.lightdash.com/references/joins#sql-fanouts)",
+            "tables": [
+              "dim_ld_employee_provinces"
+            ]
+          }
+        ],
+        "fields": {
+          "algo_branch_brand_v2_atype": {
+            "sql": "${TABLE}.atype",
+            "name": "atype",
+            "type": "string",
+            "index": 9,
+            "label": "连锁业态",
+            "table": "algo_branch_brand_v2",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "POI信息表-V2",
+            "compiledSql": "\"algo_branch_brand_v2\".atype",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "algo_branch_brand_v2"
+            ]
+          },
+          "algo_branch_brand_v2_brand__": {
+            "fieldType": "metric",
+            "name": "brand__",
+            "label": "连锁品牌总数",
+            "sql": "${TABLE}.brand",
+            "table": "algo_branch_brand_v2",
+            "tableLabel": "POI信息表-V2",
+            "type": "count_distinct",
+            "hidden": false,
+            "groups": [],
+            "filters": [],
+            "formatOptions": {
+              "type": "default",
+              "separator": "default"
+            }
+          },
+          "algo_branch_brand_v2_poi__": {
+            "fieldType": "metric",
+            "name": "poi__",
+            "label": "连锁门店总数",
+            "sql": "${TABLE}.poi",
+            "table": "algo_branch_brand_v2",
+            "tableLabel": "POI信息表-V2",
+            "type": "count_distinct",
+            "hidden": false,
+            "groups": [],
+            "filters": [],
+            "formatOptions": {
+              "type": "number",
+              "separator": "commaPeriod"
+            }
+          }
+        },
+        "columns": {},
+        "rows": []
+      },
+      "size": {
+        "width": 720,
+        "height": 460
+      },
+      "context": {
+        "isDashboard": true,
+        "minimal": false,
+        "titleHidden": false,
+        "fontFamily": "Noto Sans CJK SC",
+        "locale": "zh-CN"
+      }
+    }
+  ]
+}
