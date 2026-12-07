@@ -1,7 +1,7 @@
 /**
  * Python 调度层 ↔ TS 渲染层 的请求 / 响应契约。
  *
- * 字段与 lightdash-hub `src/cli/render/contract/render-contract.schema.json` 一一对应；
+ * 字段与 lightdash-hub `src/cli/render/renderer/contract/render-contract.schema.json` 一一对应；
  * 这里用 zod 做「请求不合法 → 退出码 2」的校验，同时给响应一个自检 schema。
  *
  * chart / results 内部按契约「原样透传，渲染层只读需要的键」，因此只约束到对象层级，
@@ -13,6 +13,9 @@ export const CONTRACT_VERSION = 1 as const;
 
 export const RENDERER_NAME = 'lightdash-render';
 
+/**
+ * 渲染层支持的 chart type。`custom`（Vega-Lite）只做 spec 预处理，输出 `kind: "vega-spec"`，引擎在 Python 侧。
+ */
 export const CHART_TYPES = [
     'cartesian',
     'pie',
@@ -21,6 +24,7 @@ export const CHART_TYPES = [
     'table',
     'big_number',
     'markdown',
+    'custom',
 ] as const;
 
 export type ChartType = (typeof CHART_TYPES)[number];
@@ -41,7 +45,7 @@ export type EchartsSeriesType = (typeof ECHARTS_SERIES_TYPES)[number];
 export const CHART_ERROR_CODES = [
     /** 请求不合法（缺字段、类型不对）——由 CLI 在协议层转成退出码 2 */
     'INVALID_REQUEST',
-    /** 图表定义缺少渲染所需信息（layout / series / metricId …） */
+    /** 图表定义不合法 / 缺少渲染所需信息（layout / series / metricId …；custom 的 Vega-Lite spec 不是 JSON、不是对象 …） */
     'INVALID_CHART',
     /** 图表引用的字段在 results.fields / rows 中不存在 */
     'MISSING_FIELD',
@@ -201,10 +205,15 @@ export const RenderChartErrorSchema = z
 
 export type RenderChartError = z.infer<typeof RenderChartErrorSchema>;
 
+/** 响应里的产物类型：svg（ECharts SSR）/ html（table、big_number、markdown 片段）/ vega-spec（归一化后的 Vega-Lite spec JSON） */
+export const RESULT_KINDS = ['svg', 'html', 'vega-spec'] as const;
+
+export type ResultKind = (typeof RESULT_KINDS)[number];
+
 export const RenderChartResultSchema = z
     .object({
         id: z.string(),
-        kind: z.enum(['svg', 'html']),
+        kind: z.enum(RESULT_KINDS),
         body: z.string(),
         width: z.number().int().min(0),
         height: z.number().int().min(0),

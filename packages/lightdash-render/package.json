@@ -1,8 +1,8 @@
 {
     "name": "lightdash-render",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "private": true,
-    "description": "Lightdash 标准图表离线渲染层：ECharts 6 SSR 出 SVG，table / big_number / markdown 出 HTML 片段",
+    "description": "Lightdash 离线渲染层：ECharts 6 SSR 出 SVG，table / big_number / markdown 出 HTML 片段，custom（Vega-Lite）出归一化后的 spec JSON",
     "type": "module",
     "license": "MIT",
     "engines": {

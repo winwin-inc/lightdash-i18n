@@ -6,6 +6,7 @@
  *   - results.rows 为 0 行（或 cartesian 按自定义范围过滤后为 0 行）→ NO_DATA（「无数据」，不是渲染失败）；
  *   - rows 非空但没有任何有效数据点 → EMPTY_RENDER，message 里给出原因（字段缺失 / 不是数值 / 全是 null …）；
  *   - 其余异常 → INVALID_CHART / RENDER_FAILED。
+ * custom（Vega-Lite）不走引擎：只做与前端一致的 spec 预处理，产出 `kind: "vega-spec"`（见 src/vega/custom.ts）。
  */
 import {
     DEFAULT_CONTEXT,
@@ -25,7 +26,8 @@ import {
     buildItemsMap,
 } from './option/format';
 import { normalizeResultRows } from './option/rows';
-import type { Results } from './contract';
+import type { Results, ResultKind } from './contract';
+import type { ResultRow } from './common';
 import {
     captureConsole,
     RenderError,
@@ -40,6 +42,7 @@ import { buildBigNumberHtml } from './html/bignum';
 import { renderMarkdown } from './html/markdown';
 import { ChartBuildError } from './option/series';
 import type { HtmlBuildResult } from './html/table';
+import { buildCustomSpec } from './vega/custom';
 
 export type RenderOptions = {
     /**
@@ -50,7 +53,7 @@ export type RenderOptions = {
 };
 
 export type RenderedChart = {
-    kind: 'svg' | 'html';
+    kind: ResultKind;
     body: string;
     width: number;
     height: number;
@@ -154,6 +157,14 @@ const renderSingleChart = (
             return toRendered(buildTableHtml({ ...args, size: chart.size }));
         case 'big_number':
             return toRendered(buildBigNumberHtml({ ...args, size: chart.size }));
+        case 'custom':
+            return buildCustomSpec({
+                chart: chart.chart!,
+                rows: results!.rows as ResultRow[],
+                itemsMap,
+                size: chart.size,
+                context,
+            });
         default:
             throw new ChartBuildError(
                 'UNSUPPORTED_CHART_TYPE',

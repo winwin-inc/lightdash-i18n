@@ -1,0 +1,71 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "autosize": {
+    "contains": "padding",
+    "type": "fit"
+  },
+  "data": {
+    "values": [
+      {
+        "amount": 120,
+        "cat": "乳品",
+        "region": "华东",
+        "share": 0.4
+      },
+      {
+        "amount": 90,
+        "cat": "饮料",
+        "region": "华东",
+        "share": 0.3
+      },
+      {
+        "amount": 60,
+        "cat": "零食",
+        "region": "华北",
+        "share": 0.2
+      },
+      {
+        "amount": 30,
+        "cat": "乳品",
+        "region": "华南",
+        "share": 0.1
+      }
+    ]
+  },
+  "encoding": {
+    "color": {
+      "field": "region",
+      "type": "nominal"
+    },
+    "x": {
+      "axis": {
+        "labels": false
+      },
+      "field": "cat",
+      "type": "nominal"
+    },
+    "y": {
+      "axis": {
+        "title": "销售额"
+      },
+      "field": "amount",
+      "type": "quantitative"
+    }
+  },
+  "height": 360,
+  "mark": {
+    "tooltip": true,
+    "type": "bar"
+  },
+  "transform": [
+    {
+      "sort": [
+        {
+          "field": "amount",
+          "order": "descending"
+        }
+      ]
+    }
+  ],
+  "width": 640
+}

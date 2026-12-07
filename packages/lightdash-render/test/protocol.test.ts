@@ -8,8 +8,8 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateRenderResponse, type RenderResponse } from '../src/contract';
-import { FIXTURES, ERROR_FIXTURES } from './fixtures';
+import { validateRenderResponse, type RenderResponse, type RenderChartResult } from '../src/contract';
+import { FIXTURES, ERROR_FIXTURES, REAL_FIXTURES } from './fixtures';
 
 const PKG_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // 版本以 package.json 为准（发版时只改一处）
@@ -58,6 +58,31 @@ test('protocol: 合法批量 → 退出码 0，stdout 恰好一行 JSON，响应
     assert.equal(response.renderer.version, PKG_VERSION);
     assert.match(response.renderer.echarts, /^6\./);
     assert.match(response.renderer.common ?? '', /^\d+\.\d+\.\d+$/);
+});
+
+test('protocol: custom（Vega-Lite）走 CLI → kind vega-spec，body 是归一化 spec 的 JSON', () => {
+    const request = {
+        version: 1,
+        charts: [
+            ...FIXTURES['custom-single-view']!.charts,
+            ...ERROR_FIXTURES['custom-invalid-json']!.charts,
+            ...REAL_FIXTURES['custom-02026']!.charts,
+        ],
+    };
+    const { status, stdout, stderr } = runCli(JSON.stringify(request));
+    assert.equal(status, 0, stderr);
+    assert.equal(stdout.trimEnd().split('\n').length, 1, `stdout 有多行:\n${stdout.slice(0, 500)}`);
+    const response = JSON.parse(stdout) as RenderResponse;
+    assert.equal(validateRenderResponse(response), null);
+    const [single, invalid, real] = response.charts as Array<RenderChartResult & { kind: string; body: string }>;
+    assert.equal(single!.kind, 'vega-spec');
+    assert.equal(single!.error, null);
+    assert.equal(JSON.parse(single!.body).width, 640);
+    assert.equal(invalid!.error?.code, 'INVALID_CHART');
+    assert.equal(real!.kind, 'vega-spec');
+    assert.equal(JSON.parse(real!.body).vconcat.length, 2);
+    // stdout 恰好是响应 JSON：spec body 里的换行 / 引号都已转义
+    assert.equal(JSON.parse(stdout).charts.length, 3);
 });
 
 test('protocol: 一个 chart 失败不影响其它 chart（图表级错误进 charts[].error）', () => {

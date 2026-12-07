@@ -8,6 +8,7 @@ import {
     validateRenderResponse,
     RequestValidationError,
     RenderResponseSchema,
+    CHART_TYPES,
 } from '../src/contract';
 import { renderRequest } from '../src/render';
 import { FIXTURES } from './fixtures';
@@ -38,12 +39,23 @@ test('contract: charts 至少 1 个', () => {
     assert.throws(() => parseRenderRequest({ version: 1, charts: [] }));
 });
 
-test('contract: type 只能是契约里的 7 种', () => {
+test('contract: type 只能是契约里的枚举（含 custom）；未知类型被拒', () => {
+    assert.equal(CHART_TYPES.length, 8);
     const bad = {
         version: 1,
-        charts: [{ ...VALID.charts[0]!, type: 'custom' }],
+        charts: [{ ...VALID.charts[0]!, type: 'xml' }],
     } as unknown;
     assert.throws(() => parseRenderRequest(bad), RequestValidationError);
+    // custom 合法，且要求带 chart 与 results（与其它非 markdown 类型一致）
+    assert.equal(parseRenderRequest(FIXTURES['custom-single-view']!).charts[0]!.type, 'custom');
+    assert.throws(
+        () =>
+            parseRenderRequest({
+                version: 1,
+                charts: [{ ...FIXTURES['custom-single-view']!.charts[0]!, results: undefined }],
+            }),
+        RequestValidationError,
+    );
 });
 
 test('contract: markdown 必须带 markdown，其它类型必须带 chart 与 results', () => {
@@ -179,6 +191,15 @@ test('contract: 渲染响应通过 RenderResponse 自检；非法响应被拒绝
             version: 1,
             renderer: { name: 'x', version: '1', echarts: '6' },
             charts: [{ id: 'a', kind: 'xml', body: '', width: 1, height: 1, warnings: [], degraded: [], error: null }],
+        }),
+        null,
+    );
+    // vega-spec（custom 的产物）是合法 kind
+    assert.equal(
+        validateRenderResponse({
+            version: 1,
+            renderer: { name: 'x', version: '1', echarts: '6' },
+            charts: [{ id: 'a', kind: 'vega-spec', body: '{}', width: 1, height: 1, warnings: ['external-asset: image'], degraded: [], error: null }],
         }),
         null,
     );

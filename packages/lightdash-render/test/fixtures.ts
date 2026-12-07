@@ -23,6 +23,7 @@ import realPieEmptyRows from './fixtures/real/pie-empty-rows.json';
 import realTableEmptyRows from './fixtures/real/table-empty-rows.json';
 import realCartesianStringYField from './fixtures/real/cartesian-string-yfield.json';
 import realCartesianNonNumeric from './fixtures/real/cartesian-non-numeric-values.json';
+import realCustom02026 from './fixtures/real/custom-02026.json';
 
 /** 真实 fixture（匿名化）→ golden */
 export const REAL_FIXTURES: Record<string, RenderRequest> = {
@@ -44,6 +45,8 @@ export const REAL_FIXTURES: Record<string, RenderRequest> = {
     'table-pagination': realTablePagination as unknown as RenderRequest,
     // 列合计（showColumnCalculation）：表尾 Total 行，行数被截断时给出 warning
     'table-column-totals': realTableColumnTotals as unknown as RenderRequest,
+    // custom（Vega-Lite）：vconcat 复合图，lightdash.responsive.mobile + height {signal} + 作者 padding（差异评估缺口 1/5/6）
+    'custom-02026': realCustom02026 as unknown as RenderRequest,
 };
 
 /** 真实 fixture（匿名化）→ 期望出错 / 无数据（不进 golden） */
@@ -183,6 +186,222 @@ const FLAT_FIELDS = {
         hidden: false,
     },
 } as const;
+
+// ---------------------------------------------------------------------------
+// custom（Vega-Lite）：结果行用 REST 扁平形态；fields 只给 rewrite / itemsMap 用得到的元数据
+// ---------------------------------------------------------------------------
+
+const CUSTOM_FIELDS = {
+    cat: { name: 'cat', fieldType: 'dimension', type: 'string', label: '品类', table: 'orders', tableLabel: '订单' },
+    region: { name: 'region', fieldType: 'dimension', type: 'string', label: '大区', table: 'orders', tableLabel: '订单' },
+    amount: { name: 'amount', fieldType: 'metric', type: 'sum', label: '销售额', table: 'orders', tableLabel: '订单' },
+    share: { name: 'share', fieldType: 'metric', type: 'average', label: '占比', table: 'orders', tableLabel: '订单' },
+};
+
+const CUSTOM_ROWS = [
+    { cat: '乳品', region: '华东', amount: 120, share: 0.4 },
+    { cat: '饮料', region: '华东', amount: 90, share: 0.3 },
+    { cat: '零食', region: '华北', amount: 60, share: 0.2 },
+    { cat: '乳品', region: '华南', amount: 30, share: 0.1 },
+];
+
+const CUSTOM_CONTEXT = { isDashboard: false, minimal: false, titleHidden: false, fontFamily: '', locale: 'zh-CN' } as const;
+
+/** 单 chart 的 custom 请求（口径同 Python vega.normalized_spec：default_context(is_dashboard=False)） */
+const customRequest = (
+    id: string,
+    spec: unknown,
+    overrides: Partial<RenderRequest['charts'][number]> = {},
+): RenderRequest => ({
+    version: 1,
+    charts: [
+        {
+            id,
+            type: 'custom',
+            chart: {
+                chartConfig: { type: 'custom', config: { spec } },
+                metricQuery: { dimensions: ['cat', 'region'], metrics: ['amount', 'share'] },
+                tableConfig: undefined,
+                pivotConfig: undefined,
+            },
+            results: {
+                rows: CUSTOM_ROWS as unknown as Record<string, unknown>[],
+                fields: CUSTOM_FIELDS as unknown as Record<string, unknown>,
+                totalResults: 4,
+            },
+            size: { width: 640, height: 360 },
+            context: { ...CUSTOM_CONTEXT },
+            ...overrides,
+        },
+    ],
+});
+
+/** 单视图：width "container"、height {signal}、根级 data.format（随根级 data 被替换而丢弃） */
+const SPEC_SINGLE_VIEW = {
+    $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+    data: { name: 'values', format: { parse: { amount: 'number' } } },
+    width: 'container',
+    height: { signal: 'chartAutoHeight' },
+    transform: [{ sort: [{ field: 'amount', order: 'descending' }] }],
+    mark: { type: 'bar', tooltip: true },
+    encoding: {
+        x: { field: 'cat', type: 'nominal', axis: { labels: false } },
+        y: { field: 'amount', type: 'quantitative', axis: { title: '销售额' } },
+        color: { field: 'region', type: 'nominal' },
+    },
+};
+
+/** 复合视图（vconcat）：作者 padding / spacing，顶层 autosize fit（复合不支持 fit → pad） */
+const SPEC_COMPOSITE = {
+    $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+    data: { name: 'values' },
+    spacing: 0,
+    padding: { top: 0, left: 10, right: 140, bottom: 0 },
+    autosize: { type: 'fit', contains: 'padding' },
+    vconcat: [
+        {
+            layer: [
+                {
+                    mark: { type: 'bar', width: { band: 0.5 } },
+                    encoding: {
+                        x: { field: 'cat', type: 'ordinal', axis: null },
+                        y: { field: 'amount', type: 'quantitative' },
+                    },
+                },
+                {
+                    mark: { type: 'line', point: true },
+                    encoding: {
+                        x: { field: 'cat', type: 'ordinal', axis: null },
+                        y: { field: 'share', type: 'quantitative' },
+                        color: { datum: '占比', type: 'nominal' },
+                    },
+                },
+            ],
+            width: 'container',
+            height: { signal: 'chartAutoHeight' },
+            resolve: { scale: { y: 'independent' } },
+        },
+        {
+            mark: { type: 'text', align: 'center' },
+            encoding: {
+                text: { field: 'cat', type: 'nominal' },
+                x: { field: 'cat', type: 'ordinal', axis: null },
+            },
+            width: 'container',
+            height: 110,
+        },
+    ],
+};
+
+/** facet：没有作者 padding → 复合图轴预留 padding，子视图按 region 唯一值数分像素 */
+const SPEC_FACET = {
+    $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+    data: { name: 'values' },
+    facet: { field: 'region', type: 'nominal', header: { title: '大区' } },
+    spec: {
+        mark: 'bar',
+        encoding: {
+            x: { field: 'cat', type: 'nominal' },
+            y: { field: 'amount', type: 'quantitative' },
+        },
+    },
+};
+
+/** 嵌套 {name:"values"}：layer[].data 与 lookup.from.data 都要内联；作者 autosize none 保留 */
+const SPEC_NESTED = {
+    $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+    data: { name: 'values' },
+    width: 'container',
+    height: 'container',
+    autosize: 'none',
+    layer: [
+        {
+            data: { name: 'values', format: { type: 'json' } },
+            mark: { type: 'circle', size: 200 },
+            encoding: {
+                x: { field: 'cat', type: 'nominal' },
+                y: { field: 'amount', type: 'quantitative' },
+            },
+        },
+        {
+            transform: [
+                {
+                    lookup: 'cat',
+                    from: { data: { name: 'values' }, key: 'cat', fields: ['share'] },
+                    as: 'looked_up_share',
+                },
+            ],
+            mark: { type: 'text', dy: -10 },
+            encoding: {
+                x: { field: 'cat', type: 'nominal' },
+                y: { field: 'amount', type: 'quantitative' },
+                text: { field: 'looked_up_share', type: 'quantitative', format: '.0%' },
+            },
+        },
+    ],
+};
+
+/** 外部资源：layer[].data.url、lookup from.data.url、image mark、href 字面量——保留并逐处 warning */
+const SPEC_EXTERNAL = {
+    $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+    width: 'container',
+    height: 'container',
+    layer: [
+        {
+            data: {
+                url: 'https://example.invalid/regions.topo.json',
+                format: { type: 'topojson', feature: 'regions' },
+            },
+            mark: 'geoshape',
+            encoding: { color: { field: 'properties.name', type: 'nominal' } },
+        },
+        {
+            transform: [
+                {
+                    lookup: 'cat',
+                    from: { data: { url: 'https://example.invalid/lookup.json' }, key: 'id' },
+                    fields: ['name'],
+                },
+            ],
+            mark: 'point',
+            encoding: {
+                x: { field: 'cat', type: 'nominal' },
+                y: { field: 'amount', type: 'quantitative' },
+                href: { value: 'https://example.invalid/detail' },
+            },
+        },
+        {
+            mark: { type: 'image' },
+            encoding: {
+                x: { field: 'cat', type: 'nominal' },
+                url: { field: 'logo_url' },
+            },
+        },
+    ],
+};
+
+/** rewrite：encoding 用字段 label（含表名），应改成 fieldId；rewrite / lightdash 键删掉，mobile spec 忽略 */
+const SPEC_REWRITE = {
+    $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+    rewrite: true,
+    lightdash: {
+        responsive: {
+            mobile: { mark: 'point', encoding: { x: { field: '销售额', type: 'quantitative' } } },
+        },
+    },
+    width: 'container',
+    height: 'container',
+    layer: [
+        {
+            data: { name: 'values' },
+            mark: 'bar',
+            encoding: {
+                x: { field: '品类', type: 'nominal' },
+                y: { field: '订单 销售额', type: 'quantitative' },
+            },
+        },
+    ],
+};
 
 export const FIXTURES: Record<string, RenderRequest> = {
     // 单折线 + 时间轴 + 数据标签
@@ -1154,6 +1373,14 @@ export const FIXTURES: Record<string, RenderRequest> = {
         ],
     },
 
+    // custom（Vega-Lite）：预处理后输出归一化 spec（kind vega-spec），见 test/vega.test.ts 的逐条断言
+    'custom-single-view': customRequest('single', SPEC_SINGLE_VIEW),
+    'custom-composite': customRequest('composite', SPEC_COMPOSITE),
+    'custom-facet': customRequest('facet', SPEC_FACET, { size: { width: 720, height: 460 } }),
+    'custom-nested-values': customRequest('nested', SPEC_NESTED),
+    'custom-external-url': customRequest('external', SPEC_EXTERNAL),
+    'custom-rewrite': customRequest('rewrite', SPEC_REWRITE),
+
     // 真实 fixture（匿名化）
     ...REAL_FIXTURES,
 };
@@ -1404,6 +1631,19 @@ export const ERROR_FIXTURES: Record<string, RenderRequest> = {
             },
         ],
     },
+
+    // custom：结果为空 → NO_DATA（与其它类型统一）
+    'custom-empty-rows': customRequest('empty', SPEC_SINGLE_VIEW, {
+        results: { rows: [], fields: CUSTOM_FIELDS as unknown as Record<string, unknown>, totalResults: 0 },
+    }),
+    // custom：spec 是非法 JSON 字符串 → INVALID_CHART
+    'custom-invalid-json': customRequest('bad-json', '{"mark": '),
+    // custom：spec 是合法 JSON 但不是对象 → INVALID_CHART
+    'custom-spec-not-object': customRequest('not-object', '[1, 2]'),
+    // custom：$schema 是 Vega（非 Vega-Lite）→ INVALID_CHART
+    'custom-not-vega-lite': customRequest('vega', { $schema: 'https://vega.github.io/schema/vega/v5.json', marks: [] }),
+    // custom：没有 spec → INVALID_CHART
+    'custom-missing-spec': customRequest('missing', undefined),
 
     // 真实 fixture（匿名化）
     ...REAL_ERROR_FIXTURES,

@@ -13,6 +13,9 @@
  *   5. node_modules/.pnpm/<name>@<version>/node_modules/<name>：优先 pnpm-lock.yaml 里 frontend 锁定的版本，
  *      其次满足 frontend 声明范围的最高版本
  *   6. node_modules 软链指向的 workspace（realpath）下的 packages/<name>（已 build dist）
+ *
+ * 本包直接 import 前端 packages/frontend/src/components/CustomVisualization/ 的纯函数（custom 图预处理）：
+ * 这些文件里的裸导入（@lightdash/common）由 workspaceDepsPlugin 一并解析，并改写成叶子模块。
  */
 import { createRequire } from 'node:module';
 import {
@@ -219,29 +222,51 @@ export const buildBundle = async ({ minify = true } = {}) => {
     const ownPackage = readJson(path.join(pkgDir, 'package.json'));
 
     const pkgPrefix = `${pkgDir}${path.sep}`;
+    // 直接 import 进来的前端文件（packages/frontend/src/components/CustomVisualization/*）：它们裸导入
+    // @lightdash/common，从 packages/frontend 位置解析不到（共享 node_modules 软链下没有包级 node_modules），
+    // 走同一套 resolveWorkspaceDep；并且把裸包名改成叶子模块——整包 index.js 会带进 pegjs / moment-timezone
+    // 且运行时报 "Dynamic require of crypto is not supported"（见 src/common.ts 头注释）
+    const frontendVisPrefix = `${path.join(
+        root,
+        'packages',
+        'frontend',
+        'src',
+        'components',
+        'CustomVisualization',
+    )}${path.sep}`;
+    const FRONTEND_LEAF_IMPORTS = {
+        // rewriteVegaSpecFieldLabels.ts 只用 getItemLabel / getItemLabelWithoutTableName（类型 ItemsMap 编译期擦除）
+        '@lightdash/common': '@lightdash/common/dist/esm/utils/item.js',
+    };
     const resolutions = new Map();
 
-    /** 只拦截本包源码里的裸导入；node_modules 内部的相互引用按各自位置正常解析 */
+    /** 拦截本包源码与 CustomVisualization 下前端文件的裸导入；node_modules 内部的相互引用按各自位置正常解析 */
     const workspaceDepsPlugin = {
         name: 'lightdash-render-workspace-deps',
         setup(pluginBuild) {
             pluginBuild.onResolve({ filter: /^[^./]/ }, (args) => {
                 if (args.path.startsWith('node:')) return undefined;
-                if (args.importer && !args.importer.startsWith(pkgPrefix)) return undefined;
-                if (resolutions.has(args.path)) return { path: resolutions.get(args.path) };
-                const resolved = resolveWorkspaceDep(args.path, {
+                const importer = args.importer ?? '';
+                const fromOwnPackage = importer.startsWith(pkgPrefix);
+                const fromFrontendVis = importer.startsWith(frontendVisPrefix);
+                if (!fromOwnPackage && !fromFrontendVis) return undefined;
+                const specifier = fromFrontendVis
+                    ? (FRONTEND_LEAF_IMPORTS[args.path] ?? args.path)
+                    : args.path;
+                if (resolutions.has(specifier)) return { path: resolutions.get(specifier) };
+                const resolved = resolveWorkspaceDep(specifier, {
                     log: (m) => console.error(`  ${m}`),
                 });
                 if (!resolved) {
                     return {
                         errors: [
                             {
-                                text: `无法解析依赖 ${args.path}（见 scripts/build.mjs 头注释的解析顺序）`,
+                                text: `无法解析依赖 ${specifier}（见 scripts/build.mjs 头注释的解析顺序）`,
                             },
                         ],
                     };
                 }
-                resolutions.set(args.path, resolved);
+                resolutions.set(specifier, resolved);
                 return { path: resolved };
             });
         },

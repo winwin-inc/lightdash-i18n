@@ -1,0 +1,99 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "autosize": {
+    "contains": "padding",
+    "type": "fit"
+  },
+  "data": {
+    "values": [
+      {
+        "amount": 120,
+        "cat": "乳品",
+        "region": "华东",
+        "share": 0.4
+      },
+      {
+        "amount": 90,
+        "cat": "饮料",
+        "region": "华东",
+        "share": 0.3
+      },
+      {
+        "amount": 60,
+        "cat": "零食",
+        "region": "华北",
+        "share": 0.2
+      },
+      {
+        "amount": 30,
+        "cat": "乳品",
+        "region": "华南",
+        "share": 0.1
+      }
+    ]
+  },
+  "height": 360,
+  "layer": [
+    {
+      "data": {
+        "format": {
+          "feature": "regions",
+          "type": "topojson"
+        },
+        "url": "https://example.invalid/regions.topo.json"
+      },
+      "encoding": {
+        "color": {
+          "field": "properties.name",
+          "type": "nominal"
+        }
+      },
+      "mark": "geoshape"
+    },
+    {
+      "encoding": {
+        "href": {
+          "value": "https://example.invalid/detail"
+        },
+        "x": {
+          "field": "cat",
+          "type": "nominal"
+        },
+        "y": {
+          "field": "amount",
+          "type": "quantitative"
+        }
+      },
+      "mark": "point",
+      "transform": [
+        {
+          "fields": [
+            "name"
+          ],
+          "from": {
+            "data": {
+              "url": "https://example.invalid/lookup.json"
+            },
+            "key": "id"
+          },
+          "lookup": "cat"
+        }
+      ]
+    },
+    {
+      "encoding": {
+        "url": {
+          "field": "logo_url"
+        },
+        "x": {
+          "field": "cat",
+          "type": "nominal"
+        }
+      },
+      "mark": {
+        "type": "image"
+      }
+    }
+  ],
+  "width": 640
+}

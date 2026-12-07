@@ -15,7 +15,8 @@
  * 状态口径同 Python `RenderedChart.status`：
  *   error=null → 有 degraded 为 degraded，否则 rendered
  *   error.code = UNSUPPORTED_CHART_TYPE → unsupported；NO_DATA → empty（结果为空，不是渲染错误）；其余 → error
- * custom（Vega-Lite）不走本包，只计数为 custom。
+ * custom（Vega-Lite）自 0.3.0 起由本包做 spec 预处理（kind vega-spec，见 src/vega/）；本脚本仍只把 custom 计数、
+ * 不送渲染（报告口径不变：spec 的引擎在 Python 侧 vl-convert，不在这里）。
  *
  * 只读本地文件、不触网、不写仓库内文件；报告默认写到 /tmp。
  */

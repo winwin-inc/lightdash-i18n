@@ -1,0 +1,1149 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "02026",
+      "type": "custom",
+      "chart": {
+        "chartConfig": {
+          "type": "custom",
+          "config": {
+            "spec": {
+              "data": {
+                "name": "values"
+              },
+              "width": "container",
+              "config": {
+                "view": {
+                  "stroke": "transparent"
+                }
+              },
+              "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+              "padding": {
+                "top": 0,
+                "left": 10,
+                "right": 140,
+                "bottom": 0
+              },
+              "spacing": 0,
+              "vconcat": [
+                {
+                  "layer": [
+                    {
+                      "mark": {
+                        "type": "bar",
+                        "width": {
+                          "band": 0.5
+                        }
+                      },
+                      "encoding": {
+                        "y": {
+                          "axis": {
+                            "grid": false,
+                            "ticks": false,
+                            "title": "",
+                            "domain": false,
+                            "tickSize": 0,
+                            "tickCount": 10,
+                            "labelColor": "#333",
+                            "titleAngle": -90,
+                            "titleColor": "#333",
+                            "labelPadding": 10,
+                            "titlePadding": 6,
+                            "labelFontSize": 10,
+                            "titleFontSize": 15,
+                            "titleFontWeight": "bold"
+                          },
+                          "type": "quantitative",
+                          "field": "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_",
+                          "scale": {
+                            "nice": true,
+                            "zero": true
+                          }
+                        },
+                        "color": {
+                          "datum": "TOP100新品数",
+                          "scale": {
+                            "range": [
+                              "#ed7d31",
+                              "#4472c4"
+                            ],
+                            "domain": [
+                              "TOP100新品数",
+                              "新品销售额占比(占TOP100SKU)"
+                            ]
+                          },
+                          "legend": {
+                            "anchor": "middle",
+                            "orient": "none",
+                            "columns": 2,
+                            "legendX": {
+                              "expr": "width / 2 - 100"
+                            },
+                            "legendY": -30,
+                            "labelLimit": 0,
+                            "symbolSize": 50,
+                            "symbolType": "square",
+                            "labelFontSize": 12
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "mark": {
+                        "type": "line",
+                        "point": {
+                          "fill": "#4472c4",
+                          "size": 30,
+                          "stroke": "#4472c4",
+                          "strokeWidth": 2
+                        },
+                        "interpolate": "linear",
+                        "strokeWidth": 1.6
+                      },
+                      "encoding": {
+                        "y": {
+                          "axis": {
+                            "grid": false,
+                            "ticks": false,
+                            "title": "",
+                            "domain": false,
+                            "format": ".2%",
+                            "orient": "right",
+                            "tickSize": 0,
+                            "tickCount": 6,
+                            "labelColor": "#333",
+                            "titleAngle": 90,
+                            "titleColor": "#333",
+                            "labelPadding": 10,
+                            "titlePadding": 10,
+                            "labelFontSize": 10,
+                            "titleFontSize": 15,
+                            "titleFontWeight": "bold"
+                          },
+                          "type": "quantitative",
+                          "field": "_",
+                          "scale": {
+                            "nice": true,
+                            "zero": true
+                          }
+                        },
+                        "color": {
+                          "datum": "新品销售额占比(占TOP100SKU)",
+                          "scale": {
+                            "range": [
+                              "#ed7d31",
+                              "#4472c4"
+                            ],
+                            "domain": [
+                              "TOP100新品数",
+                              "新品销售额占比(占TOP100SKU)"
+                            ]
+                          },
+                          "legend": {
+                            "symbolType": "circle"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "mark": {
+                        "dy": -8,
+                        "type": "text",
+                        "align": "center",
+                        "color": "#070707",
+                        "baseline": "bottom",
+                        "fontSize": 12,
+                        "fontFamily": "sans-serif",
+                        "fontWeight": "bold"
+                      },
+                      "encoding": {
+                        "y": {
+                          "type": "quantitative",
+                          "field": "_"
+                        },
+                        "text": {
+                          "type": "quantitative",
+                          "field": "_",
+                          "format": ".1%"
+                        }
+                      }
+                    }
+                  ],
+                  "width": "container",
+                  "height": {
+                    "signal": "chartAutoHeight"
+                  },
+                  "resolve": {
+                    "scale": {
+                      "y": "independent"
+                    }
+                  },
+                  "encoding": {
+                    "x": {
+                      "sort": {
+                        "field": "_",
+                        "order": "descending"
+                      },
+                      "type": "ordinal",
+                      "field": "report_newproduct_hotsales_cls_4",
+                      "scale": {
+                        "padding": 0
+                      }
+                    }
+                  }
+                },
+                {
+                  "view": {
+                    "stroke": "transparent"
+                  },
+                  "layer": [
+                    {
+                      "mark": {
+                        "type": "rect",
+                        "stroke": "#999",
+                        "strokeWidth": 1.5
+                      },
+                      "encoding": {
+                        "fill": {
+                          "value": "transparent"
+                        }
+                      }
+                    },
+                    {
+                      "mark": {
+                        "type": "rule",
+                        "stroke": "#999",
+                        "strokeWidth": 1
+                      },
+                      "encoding": {
+                        "x": {
+                          "value": 0
+                        },
+                        "y": {
+                          "value": 36
+                        },
+                        "x2": {
+                          "value": "width"
+                        }
+                      }
+                    },
+                    {
+                      "mark": {
+                        "type": "rule",
+                        "stroke": "#999",
+                        "strokeWidth": 1
+                      },
+                      "encoding": {
+                        "x": {
+                          "value": 0
+                        },
+                        "y": {
+                          "value": 72
+                        },
+                        "x2": {
+                          "value": "width"
+                        }
+                      }
+                    },
+                    {
+                      "mark": {
+                        "type": "rule",
+                        "stroke": "#999",
+                        "strokeWidth": 1
+                      },
+                      "encoding": {
+                        "x": {
+                          "value": 0
+                        },
+                        "y": {
+                          "value": 0
+                        },
+                        "y2": {
+                          "value": "height"
+                        }
+                      }
+                    },
+                    {
+                      "mark": {
+                        "dx": -10,
+                        "type": "text",
+                        "align": "right",
+                        "color": "#333",
+                        "baseline": "middle",
+                        "fontSize": 12,
+                        "fontFamily": "sans-serif",
+                        "fontWeight": "normal"
+                      },
+                      "encoding": {
+                        "x": {
+                          "value": 0
+                        },
+                        "y": {
+                          "value": 18
+                        },
+                        "text": {
+                          "value": "四级类目"
+                        }
+                      }
+                    },
+                    {
+                      "mark": {
+                        "dx": -10,
+                        "type": "text",
+                        "align": "right",
+                        "color": "#333",
+                        "baseline": "middle",
+                        "fontSize": 12,
+                        "fontFamily": "sans-serif",
+                        "fontWeight": "normal"
+                      },
+                      "encoding": {
+                        "x": {
+                          "value": 0
+                        },
+                        "y": {
+                          "value": 54
+                        },
+                        "text": {
+                          "value": "TOP100新品数"
+                        }
+                      }
+                    },
+                    {
+                      "mark": {
+                        "dx": -10,
+                        "type": "text",
+                        "align": "right",
+                        "color": "#333",
+                        "baseline": "middle",
+                        "fontSize": 12,
+                        "fontFamily": "sans-serif",
+                        "fontWeight": "normal"
+                      },
+                      "encoding": {
+                        "x": {
+                          "value": 0
+                        },
+                        "y": {
+                          "value": 90
+                        },
+                        "text": {
+                          "value": "新品销售额占比"
+                        }
+                      }
+                    },
+                    {
+                      "mark": {
+                        "dy": -38,
+                        "type": "text",
+                        "wrap": true,
+                        "align": "center",
+                        "color": "#333",
+                        "width": 68,
+                        "baseline": "middle",
+                        "fontSize": 9,
+                        "lineBreak": "\n",
+                        "fontFamily": "sans-serif"
+                      },
+                      "encoding": {
+                        "text": {
+                          "field": "report_newproduct_hotsales_cls_4"
+                        }
+                      }
+                    },
+                    {
+                      "mark": {
+                        "dy": 0,
+                        "type": "text",
+                        "align": "center",
+                        "color": "#ed7d31",
+                        "baseline": "middle",
+                        "fontSize": 13,
+                        "fontFamily": "sans-serif"
+                      },
+                      "encoding": {
+                        "text": {
+                          "field": "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_",
+                          "format": ".0f"
+                        }
+                      }
+                    },
+                    {
+                      "mark": {
+                        "dy": 38,
+                        "type": "text",
+                        "align": "center",
+                        "color": "#4472c4",
+                        "baseline": "middle",
+                        "fontSize": 13,
+                        "fontFamily": "sans-serif"
+                      },
+                      "encoding": {
+                        "text": {
+                          "field": "_",
+                          "format": ".1%"
+                        }
+                      }
+                    }
+                  ],
+                  "width": "container",
+                  "height": 110,
+                  "encoding": {
+                    "x": {
+                      "sort": {
+                        "field": "_",
+                        "order": "descending"
+                      },
+                      "type": "ordinal",
+                      "field": "report_newproduct_hotsales_cls_4",
+                      "scale": {
+                        "padding": 0
+                      }
+                    }
+                  }
+                }
+              ],
+              "autosize": {
+                "type": "fit",
+                "contains": "padding"
+              },
+              "lightdash": {
+                "responsive": {
+                  "mobile": {
+                    "data": {
+                      "name": "values"
+                    },
+                    "width": "container",
+                    "config": {
+                      "axis": {
+                        "grid": false
+                      },
+                      "view": {
+                        "stroke": "transparent"
+                      },
+                      "legend": {
+                        "disable": true
+                      }
+                    },
+                    "height": "container",
+                    "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+                    "hconcat": [
+                      {
+                        "layer": [
+                          {
+                            "mark": {
+                              "type": "bar",
+                              "height": 20,
+                              "cornerRadius": 3
+                            },
+                            "encoding": {
+                              "x": {
+                                "axis": {
+                                  "title": "TOP100 SKU数量",
+                                  "domain": true,
+                                  "format": "d",
+                                  "tickCount": 4,
+                                  "domainColor": "#555",
+                                  "domainWidth": 1,
+                                  "labelFontSize": 8,
+                                  "titleFontSize": 11,
+                                  "titleFontWeight": "bold"
+                                },
+                                "type": "quantitative",
+                                "field": "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_",
+                                "scale": {
+                                  "nice": false,
+                                  "zero": true
+                                }
+                              },
+                              "y": {
+                                "axis": {
+                                  "ticks": false,
+                                  "domain": true,
+                                  "domainColor": "#555",
+                                  "domainWidth": 1,
+                                  "labelPadding": 2,
+                                  "labelFontSize": 11,
+                                  "labelLineHeight": 14
+                                },
+                                "type": "nominal",
+                                "field": "report_newproduct_hotsales_cls_4"
+                              },
+                              "color": {
+                                "value": "#e67022"
+                              },
+                              "tooltip": {
+                                "content": [
+                                  {
+                                    "type": "nominal",
+                                    "field": "report_newproduct_hotsales_cls_4",
+                                    "title": "4级类目名称："
+                                  },
+                                  {
+                                    "type": "quantitative",
+                                    "field": "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_",
+                                    "title": "TOP100 SKU数量：",
+                                    "format": ".0f"
+                                  },
+                                  {
+                                    "type": "quantitative",
+                                    "field": "_",
+                                    "title": "新品销售额占比(占TOP100SKU)：",
+                                    "format": ".1%"
+                                  }
+                                ],
+                                "padding": 10,
+                                "fontSize": 12
+                              }
+                            }
+                          },
+                          {
+                            "mark": {
+                              "dx": 1,
+                              "type": "text",
+                              "align": "left",
+                              "fontSize": 10,
+                              "fontWeight": "bold"
+                            },
+                            "encoding": {
+                              "x": {
+                                "type": "quantitative",
+                                "field": "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_"
+                              },
+                              "y": {
+                                "type": "nominal",
+                                "field": "report_newproduct_hotsales_cls_4"
+                              },
+                              "text": {
+                                "field": "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_",
+                                "format": "d"
+                              },
+                              "color": {
+                                "value": "#111111"
+                              }
+                            }
+                          }
+                        ],
+                        "width": "70%"
+                      },
+                      {
+                        "layer": [
+                          {
+                            "mark": {
+                              "type": "circle",
+                              "color": "#0764f0",
+                              "opacity": 0.7
+                            },
+                            "encoding": {
+                              "x": {
+                                "value": 10
+                              },
+                              "y": {
+                                "type": "nominal",
+                                "field": "report_newproduct_hotsales_cls_4"
+                              },
+                              "size": {
+                                "type": "quantitative",
+                                "field": "_",
+                                "scale": {
+                                  "range": [
+                                    30,
+                                    500
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "mark": {
+                              "fill": "#111111",
+                              "type": "text",
+                              "align": "left",
+                              "fontSize": 10
+                            },
+                            "encoding": {
+                              "x": {
+                                "value": 28
+                              },
+                              "y": {
+                                "type": "nominal",
+                                "field": "report_newproduct_hotsales_cls_4"
+                              },
+                              "text": {
+                                "field": "_",
+                                "format": ".1%"
+                              }
+                            }
+                          }
+                        ],
+                        "width": "30%"
+                      }
+                    ],
+                    "padding": {
+                      "top": 10,
+                      "left": 0,
+                      "right": 0,
+                      "bottom": 10
+                    },
+                    "autosize": {
+                      "type": "fit",
+                      "contains": "padding"
+                    },
+                    "transform": [
+                      {
+                        "as": "_share_label_y",
+                        "calculate": "datum['_']"
+                      },
+                      {
+                        "sort": [
+                          {
+                            "field": "_",
+                            "order": "descending"
+                          }
+                        ]
+                      },
+                      {
+                        "frame": [
+                          null,
+                          null
+                        ],
+                        "window": [
+                          {
+                            "as": "row_idx",
+                            "op": "row_number"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "breakpoint": 768
+                }
+              },
+              "transform": [
+                {
+                  "as": "_share_label_y",
+                  "calculate": "datum['_']"
+                },
+                {
+                  "sort": [
+                    {
+                      "field": "_",
+                      "order": "descending"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "metricQuery": {
+          "exploreName": "report_newproduct_hotsales",
+          "dimensions": [
+            "report_newproduct_hotsales_cls_2",
+            "report_newproduct_hotsales_region_name",
+            "report_newproduct_hotsales_cls_4"
+          ],
+          "metrics": [
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_",
+            "report_newproduct_hotsales_total_amount",
+            "report_newproduct_hotsales_total_cls2_top100_amount"
+          ],
+          "filters": {
+            "dimensions": {
+              "id": "a353b69a-e8f7-4111-b5d0-97decdfe88de",
+              "and": [
+                {
+                  "id": "52c4354c-f9db-4a2f-b156-d995cd976bc5",
+                  "target": {
+                    "fieldId": "report_newproduct_hotsales_region_name"
+                  },
+                  "values": [
+                    "示例5cfe"
+                  ],
+                  "operator": "equals",
+                  "required": false
+                },
+                {
+                  "id": "2b20f6b5-8a0c-4446-b938-7d92b61d2285",
+                  "target": {
+                    "fieldId": "report_newproduct_hotsales_cls_2"
+                  },
+                  "values": [
+                    "示例91ba"
+                  ],
+                  "operator": "equals",
+                  "required": false
+                },
+                {
+                  "id": "b398d9eb-b1dc-4066-aefd-46e86cd6809f",
+                  "target": {
+                    "fieldId": "report_newproduct_hotsales_channel"
+                  },
+                  "values": [
+                    "全部业态"
+                  ],
+                  "operator": "equals",
+                  "required": false
+                }
+              ]
+            }
+          },
+          "sorts": [
+            {
+              "fieldId": "_",
+              "descending": true
+            },
+            {
+              "fieldId": "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_",
+              "descending": true
+            }
+          ],
+          "limit": 500,
+          "metricOverrides": {},
+          "tableCalculations": [
+            {
+              "name": "_",
+              "displayName": "销售额占比",
+              "sql": "${report_newproduct_hotsales.total_amount}/${report_newproduct_hotsales.total_cls2_top100_amount}",
+              "format": {
+                "type": "percent",
+                "round": 2,
+                "separator": "default"
+              },
+              "type": "number"
+            }
+          ],
+          "additionalMetrics": [
+            {
+              "name": "product_id_t_o_p100_s_k_u_",
+              "label": "TOP100SKU数",
+              "description": "Count distinct of 商品条码 on the table 新品热卖 ",
+              "uuid": "c7388694-56d2-4dba-a71c-de0136fb5090",
+              "sql": "${TABLE}.product_id",
+              "table": "report_newproduct_hotsales",
+              "type": "count_distinct",
+              "baseDimensionName": "product_id",
+              "formatOptions": {
+                "type": "default",
+                "separator": "default"
+              }
+            }
+          ],
+          "customDimensions": []
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "report_newproduct_hotsales_cls_2",
+            "report_newproduct_hotsales_region_name",
+            "report_newproduct_hotsales_cls_4",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_",
+            "report_newproduct_hotsales_total_amount",
+            "_",
+            "report_newproduct_hotsales_total_cls2_top100_amount"
+          ]
+        }
+      },
+      "results": {
+        "totalResults": 21,
+        "warnings": [],
+        "fields": {
+          "report_newproduct_hotsales_cls_2": {
+            "sql": "${TABLE}.cls_2",
+            "name": "cls_2",
+            "type": "string",
+            "index": 1,
+            "label": "二级类目",
+            "table": "report_newproduct_hotsales",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "新品热卖",
+            "compiledSql": "\"report_newproduct_hotsales\".cls_2",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "report_newproduct_hotsales"
+            ]
+          },
+          "report_newproduct_hotsales_region_name": {
+            "sql": "${TABLE}.region_name",
+            "name": "region_name",
+            "type": "string",
+            "index": 10,
+            "label": "大区",
+            "table": "report_newproduct_hotsales",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "新品热卖",
+            "compiledSql": "\"report_newproduct_hotsales\".region_name",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "report_newproduct_hotsales"
+            ]
+          },
+          "report_newproduct_hotsales_cls_4": {
+            "sql": "${TABLE}.cls_4",
+            "name": "cls_4",
+            "type": "string",
+            "index": 3,
+            "label": "四级类目",
+            "table": "report_newproduct_hotsales",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "新品热卖",
+            "compiledSql": "\"report_newproduct_hotsales\".cls_4",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "report_newproduct_hotsales"
+            ]
+          },
+          "report_newproduct_hotsales_total_amount": {
+            "sql": "sum(amount)",
+            "name": "total_amount",
+            "type": "number",
+            "index": 0,
+            "label": "销售额",
+            "table": "report_newproduct_hotsales",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "新品热卖",
+            "compiledSql": "sum(amount)",
+            "tablesReferences": [
+              "report_newproduct_hotsales"
+            ],
+            "dimensionReference": "report_newproduct_hotsales_amount"
+          },
+          "report_newproduct_hotsales_total_cls2_top100_amount": {
+            "sql": "max(cls2_top100_amount)",
+            "name": "total_cls2_top100_amount",
+            "type": "number",
+            "index": 4,
+            "label": "二级类分大区TOP100销售总额",
+            "table": "report_newproduct_hotsales",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "新品热卖",
+            "compiledSql": "max(cls2_top100_amount)",
+            "tablesReferences": [
+              "report_newproduct_hotsales"
+            ],
+            "dimensionReference": "report_newproduct_hotsales_cls2_top100_amount"
+          },
+          "_": {
+            "name": "_",
+            "displayName": "销售额占比",
+            "format": {
+              "type": "percent",
+              "round": 2,
+              "separator": "default"
+            },
+            "type": "number",
+            "sql": "${report_newproduct_hotsales.total_amount}/${report_newproduct_hotsales.total_cls2_top100_amount}"
+          },
+          "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": {
+            "fieldType": "metric",
+            "name": "product_id_t_o_p100_s_k_u_",
+            "label": "TOP100SKU数",
+            "sql": "${TABLE}.product_id",
+            "table": "report_newproduct_hotsales",
+            "tableLabel": "新品热卖",
+            "type": "count_distinct",
+            "hidden": false,
+            "groups": [],
+            "filters": [],
+            "formatOptions": {
+              "type": "default",
+              "separator": "default"
+            }
+          }
+        },
+        "columns": {
+          "_": {
+            "type": "number",
+            "label": "销售额占比",
+            "format": "#,##0.00%",
+            "reference": "_",
+            "separator": "default",
+            "name": "_"
+          },
+          "report_newproduct_hotsales_cls_2": {
+            "type": "string",
+            "label": "新品热卖 二级类目",
+            "reference": "report_newproduct_hotsales_cls_2",
+            "provenance": {
+              "fieldId": "report_newproduct_hotsales_cls_2"
+            },
+            "name": "report_newproduct_hotsales_cls_2"
+          },
+          "report_newproduct_hotsales_cls_4": {
+            "type": "string",
+            "label": "新品热卖 四级类目",
+            "reference": "report_newproduct_hotsales_cls_4",
+            "provenance": {
+              "fieldId": "report_newproduct_hotsales_cls_4"
+            },
+            "name": "report_newproduct_hotsales_cls_4"
+          },
+          "report_newproduct_hotsales_region_name": {
+            "type": "string",
+            "label": "新品热卖 大区",
+            "reference": "report_newproduct_hotsales_region_name",
+            "provenance": {
+              "fieldId": "report_newproduct_hotsales_region_name"
+            },
+            "name": "report_newproduct_hotsales_region_name"
+          },
+          "report_newproduct_hotsales_total_amount": {
+            "type": "number",
+            "label": "新品热卖 销售额",
+            "format": "#,##0.000",
+            "reference": "report_newproduct_hotsales_total_amount",
+            "provenance": {
+              "fieldId": "report_newproduct_hotsales_total_amount"
+            },
+            "name": "report_newproduct_hotsales_total_amount"
+          },
+          "report_newproduct_hotsales_total_cls2_top100_amount": {
+            "type": "number",
+            "label": "新品热卖 二级类分大区TOP100销售总额",
+            "format": "#,##0.000",
+            "reference": "report_newproduct_hotsales_total_cls2_top100_amount",
+            "provenance": {
+              "fieldId": "report_newproduct_hotsales_total_cls2_top100_amount"
+            },
+            "name": "report_newproduct_hotsales_total_cls2_top100_amount"
+          },
+          "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": {
+            "type": "number",
+            "label": "新品热卖 TOP100SKU数",
+            "reference": "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_",
+            "provenance": {
+              "fieldId": "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_"
+            },
+            "formatOptions": {
+              "type": "default",
+              "separator": "default"
+            },
+            "name": "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_"
+          }
+        },
+        "rows": [
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例d5fb",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_47913a",
+            "report_newproduct_hotsales_total_amount": 40446231.08,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67,
+            "_": 1.16
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例4431",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_a5f929",
+            "report_newproduct_hotsales_total_amount": 19765274.8,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67,
+            "_": 0.93
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例d8ac",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_f06037",
+            "report_newproduct_hotsales_total_amount": 23537407.51,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67,
+            "_": 0.6
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例702c",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_b80b9a",
+            "report_newproduct_hotsales_total_amount": 14854903.04,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67,
+            "_": 0.23
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例585f",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_bed560",
+            "report_newproduct_hotsales_total_amount": 8942783.86,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67,
+            "_": 0.5
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例e217",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_b09128",
+            "report_newproduct_hotsales_total_amount": 11148200.57,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67,
+            "_": 0.33
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例b605",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_c61d3e",
+            "report_newproduct_hotsales_total_amount": 4392958.3,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67,
+            "_": 0.24
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例d286",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_843248",
+            "report_newproduct_hotsales_total_amount": 3119152.03,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67,
+            "_": 0.25
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例a10c",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_b8b8fc",
+            "report_newproduct_hotsales_total_amount": 7559441.44,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67,
+            "_": 0.23
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例0730",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_5b7b7d",
+            "report_newproduct_hotsales_total_amount": 2239621.11,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67,
+            "_": 0.11
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例37a2",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_5163c7",
+            "report_newproduct_hotsales_total_amount": 2572299.75,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67,
+            "_": 0.04
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例6d2b",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_f22534",
+            "report_newproduct_hotsales_total_amount": 3457304.64,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67,
+            "_": 0.04
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例390f",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_5b7b7d",
+            "report_newproduct_hotsales_total_amount": 1724439.09,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67,
+            "_": 0.08
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例8ca6",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_c61d3e",
+            "report_newproduct_hotsales_total_amount": 1575101.84,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 35364273.42,
+            "_": 0.05
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例58ac",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_5b7b7d",
+            "report_newproduct_hotsales_total_amount": 1656746.74,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67,
+            "_": 0.04
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例0869",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_1a6e61",
+            "report_newproduct_hotsales_total_amount": 1449499.46,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67,
+            "_": 0.05
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例97fd",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_d2fec0",
+            "report_newproduct_hotsales_total_amount": 592734.17,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 35364273.42,
+            "_": 0.04
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例f543",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_9d7f1f",
+            "report_newproduct_hotsales_total_amount": 754896.66,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67,
+            "_": 0.01
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例cec7",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_f22534",
+            "report_newproduct_hotsales_total_amount": 461904.76,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 35364273.42,
+            "_": 0.01
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例eace",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_9d7f1f",
+            "report_newproduct_hotsales_total_amount": 160729.44,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 25532334.87,
+            "_": 0.01
+          },
+          {
+            "report_newproduct_hotsales_cls_2": "示例91ba",
+            "report_newproduct_hotsales_region_name": "示例5cfe",
+            "report_newproduct_hotsales_cls_4": "示例a511",
+            "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_9d7f1f",
+            "report_newproduct_hotsales_total_amount": 51856.57,
+            "report_newproduct_hotsales_total_cls2_top100_amount": 19484505.19,
+            "_": 0.0
+          }
+        ]
+      },
+      "size": {
+        "width": 720,
+        "height": 460
+      },
+      "context": {
+        "isDashboard": false,
+        "minimal": false,
+        "titleHidden": false,
+        "fontFamily": "",
+        "locale": "zh-CN"
+      }
+    }
+  ]
+}

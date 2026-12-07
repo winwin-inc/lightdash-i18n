@@ -6,6 +6,7 @@ export {
     RENDERER_NAME,
     CHART_TYPES,
     CHART_ERROR_CODES,
+    RESULT_KINDS,
     ContextSchema,
     SizeSchema,
     RenderRequestSchema,
@@ -18,6 +19,7 @@ export {
     type Context,
     type Size,
     type ChartType,
+    type ResultKind,
     type ChartDefinition,
     type Results,
     type RenderChart,
@@ -38,3 +40,4 @@ export { buildTableHtml } from './html/table';
 export { buildBigNumberHtml } from './html/bignum';
 export { renderMarkdown, renderInline } from './html/markdown';
 export { renderEchartsOption, captureConsole, RenderError } from './ssr/echarts';
+export { buildCustomSpec, parseCustomSpec } from './vega/custom';
