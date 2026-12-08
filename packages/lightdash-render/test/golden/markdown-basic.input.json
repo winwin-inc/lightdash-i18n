@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "defaults": {
+    "locale": "zh-CN"
+  },
+  "charts": [
+    {
+      "id": "md",
+      "type": "markdown",
+      "markdown": "# 标题一\n\n第一行 **加粗** _斜体_ ~~删除~~ `code` 与 [链接](https://example.com \"t\")。\n第二行成为 <br>。\n\n- 项目 A\n  - 子项 *em*\n- 项目 B\n\n1. 一\n2. 二\n\n| 列1 | 列2 |\n|:---|---:|\n| a | b |\n\n> 引用 **粗**\n\n```js\nconst x = '<b>';\n```\n\n<div class=\"raw\" onclick=\"alert(1)\">原始 <b>HTML</b><script>alert(1)</script><a href=\"javascript:alert(1)\">x</a><img src=\"https://example.com/a.png\" alt=\"图\" onerror=\"x()\"></div>\n\n自动链接 <https://example.com/x?a=1&b=2> 与 <mail@example.com>。",
+      "size": {
+        "width": 480,
+        "height": 600
+      },
+      "context": {}
+    }
+  ]
+}

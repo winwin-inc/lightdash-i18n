@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "pie-flat",
+      "type": "pie",
+      "chart": {
+        "chartConfig": {
+          "type": "pie",
+          "config": {
+            "metricId": "_",
+            "groupFieldIds": [
+              "brand_name"
+            ],
+            "isDonut": false,
+            "valueLabel": "outside",
+            "showValue": true,
+            "showPercentage": true
+          }
+        },
+        "metricQuery": {
+          "dimensions": [
+            "brand_name"
+          ],
+          "metrics": [
+            "_"
+          ]
+        },
+        "pivotConfig": null,
+        "tableConfig": null,
+        "metadata": null
+      },
+      "results": {
+        "rows": [
+          {
+            "month_2": "2025-10-01T00:00:00+08:00",
+            "brand_name": "示例品牌A",
+            "_": 0.01
+          },
+          {
+            "month_2": "2025-10-01T00:00:00+08:00",
+            "brand_name": "三只松鼠",
+            "_": 0.585
+          },
+          {
+            "month_2": "2025-10-01T00:00:00+08:00",
+            "brand_name": "良品铺子",
+            "_": 0.405
+          }
+        ],
+        "fields": {
+          "month_2": {
+            "fieldType": "dimension",
+            "type": "timestamp",
+            "name": "2",
+            "table": "month",
+            "tableLabel": "Month",
+            "label": "Month",
+            "timeInterval": "MONTH",
+            "hidden": false
+          },
+          "brand_name": {
+            "fieldType": "dimension",
+            "type": "string",
+            "name": "name",
+            "table": "brand",
+            "tableLabel": "Brand",
+            "label": "品牌",
+            "hidden": false
+          },
+          "_": {
+            "fieldType": "metric",
+            "type": "number",
+            "name": "share",
+            "table": "brand",
+            "tableLabel": "Brand",
+            "label": "市占率",
+            "format": "percent",
+            "round": 2,
+            "hidden": false
+          }
+        },
+        "totalResults": 3
+      },
+      "size": {
+        "width": 480,
+        "height": 320
+      },
+      "context": {
+        "fontFamily": "Noto Sans CJK SC"
+      }
+    }
+  ]
+}

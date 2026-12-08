@@ -1,0 +1,785 @@
+<svg width="720" height="460" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 720 460">
+<rect width="720" height="460" x="0" y="0" fill="#ffffff"></rect>
+<path d="M87.5 373.5L87.5 70" fill="none" pointer-events="visible" stroke="#54555a" stroke-linecap="round" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Noto Sans CJK SC;font-weight:bold;" xml:space="preserve" y="6" transform="translate(381.1 424.5996)" fill="#54555a">加权铺市率 = 商品所售门店的类目销售额 / 类目销售额</text>
+<path d="M87.2 373.5L675 373.5" fill="none" pointer-events="visible" stroke="#54555a" stroke-linecap="round" class="zr-cls-0"></path>
+<path d="M87.2 373.5L82.2 373.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M87.2 313.5L82.2 313.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M87.2 252.5L82.2 252.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M87.2 191.5L82.2 191.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M87.2 130.5L82.2 130.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M87.2 70.5L82.2 70.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Noto Sans CJK SC;" transform="translate(79.2 373.5371)" fill="#54555a">0.00%</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Noto Sans CJK SC;" transform="translate(79.2 312.8297)" fill="#54555a">1.00%</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Noto Sans CJK SC;" transform="translate(79.2 252.1223)" fill="#54555a">2.00%</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Noto Sans CJK SC;" transform="translate(79.2 191.4149)" fill="#54555a">3.00%</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Noto Sans CJK SC;" transform="translate(79.2 130.7074)" fill="#54555a">4.00%</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Noto Sans CJK SC;" transform="translate(79.2 70)" fill="#54555a">5.00%</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Noto Sans CJK SC;" transform="matrix(0.707,-0.707,0.707,0.707,381.1,385.5371)" fill="#54555a">示例9285</text>
+<g clip-path="url(#zr-c-0)">
+<path d="" fill="none" pointer-events="visible" stroke="#a35fc4" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-1)">
+<path d="" fill="none" pointer-events="visible" stroke="#28f991" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-2)">
+<path d="" fill="none" pointer-events="visible" stroke="#3ba272" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-3)">
+<path d="" fill="none" pointer-events="visible" stroke="#fac858" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-4)">
+<path d="" fill="none" pointer-events="visible" stroke="#a682fd" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-5)">
+<path d="M381.1 373.5" fill="none" pointer-events="visible" stroke="#e6ff7c" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-6)">
+<path d="" fill="none" pointer-events="visible" stroke="#5f80c4" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-7)">
+<path d="M381.1 373.5" fill="none" pointer-events="visible" stroke="#5470c6" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-8)">
+<path d="" fill="none" pointer-events="visible" stroke="#892186" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-9)">
+<path d="" fill="none" pointer-events="visible" stroke="#37cacf" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-10)">
+<path d="" fill="none" pointer-events="visible" stroke="#73ef8b" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-11)">
+<path d="" fill="none" pointer-events="visible" stroke="#35fb6f" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-12)">
+<path d="M381.1 373.5" fill="none" pointer-events="visible" stroke="#bd3f5e" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-13)">
+<path d="" fill="none" pointer-events="visible" stroke="#91cc75" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-14)">
+<path d="" fill="none" pointer-events="visible" stroke="#8ed278" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-15)">
+<path d="" fill="none" pointer-events="visible" stroke="#94e2d0" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-16)">
+<path d="" fill="none" pointer-events="visible" stroke="#66be77" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-17)">
+<path d="M381.1 373.5" fill="none" pointer-events="visible" stroke="#fc8452" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-18)">
+<path d="" fill="none" pointer-events="visible" stroke="#69f241" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-19)">
+<path d="" fill="none" pointer-events="visible" stroke="#3bf9be" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-20)">
+<path d="" fill="none" pointer-events="visible" stroke="#a64a47" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-21)">
+<path d="" fill="none" pointer-events="visible" stroke="#8ba1f0" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-22)">
+<path d="" fill="none" pointer-events="visible" stroke="#94aa37" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-23)">
+<path d="" fill="none" pointer-events="visible" stroke="#d5c58c" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-24)">
+<path d="M381.1 312.8" fill="none" pointer-events="visible" stroke="#b2e480" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-25)">
+<path d="" fill="none" pointer-events="visible" stroke="#20d4ff" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-26)">
+<path d="" fill="none" pointer-events="visible" stroke="#88f06e" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-27)">
+<path d="" fill="none" pointer-events="visible" stroke="#35c1fb" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-28)">
+<path d="" fill="none" pointer-events="visible" stroke="#bf6aaa" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-29)">
+<path d="" fill="none" pointer-events="visible" stroke="#c77d94" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-30)">
+<path d="" fill="none" pointer-events="visible" stroke="#80b2e4" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-31)">
+<path d="" fill="none" pointer-events="visible" stroke="#bf4f28" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-32)">
+<path d="" fill="none" pointer-events="visible" stroke="#f3f392" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-33)">
+<path d="" fill="none" pointer-events="visible" stroke="#86bfcb" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-34)">
+<path d="" fill="none" pointer-events="visible" stroke="#ac8e4a" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-35)">
+<path d="M381.1 373.5" fill="none" pointer-events="visible" stroke="#b09ae7" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-36)">
+<path d="" fill="none" pointer-events="visible" stroke="#8b73ef" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-37)">
+<path d="" fill="none" pointer-events="visible" stroke="#cb86bf" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-38)">
+<path d="" fill="none" pointer-events="visible" stroke="#6e88f0" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-39)">
+<path d="" fill="none" pointer-events="visible" stroke="#d85bb5" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-40)">
+<path d="" fill="none" pointer-events="visible" stroke="#aabf6a" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-41)">
+<path d="" fill="none" pointer-events="visible" stroke="#62e686" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-42)">
+<path d="" fill="none" pointer-events="visible" stroke="#c58cd5" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-43)">
+<path d="" fill="none" pointer-events="visible" stroke="#f897ad" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-44)">
+<path d="" fill="none" pointer-events="visible" stroke="#d9fd82" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-45)">
+<path d="" fill="none" pointer-events="visible" stroke="#ee6666" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-46)">
+<path d="" fill="none" pointer-events="visible" stroke="#9a60b4" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-47)">
+<path d="" fill="none" pointer-events="visible" stroke="#1cffd0" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-48)">
+<path d="" fill="none" pointer-events="visible" stroke="#bd9e3f" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-49)">
+<path d="" fill="none" pointer-events="visible" stroke="#d06ebd" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-50)">
+<path d="M381.1 373.5" fill="none" pointer-events="visible" stroke="#98d9c4" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-51)">
+<path d="" fill="none" pointer-events="visible" stroke="#c2e662" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-52)">
+<path d="" fill="none" pointer-events="visible" stroke="#fcbf81" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-53)">
+<path d="" fill="none" pointer-events="visible" stroke="#e5395f" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-54)">
+<path d="" fill="none" pointer-events="visible" stroke="#e2d094" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-55)">
+<path d="M381.1 373.5" fill="none" pointer-events="visible" stroke="#4f83bf" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-56)">
+<path d="" fill="none" pointer-events="visible" stroke="#4a47a6" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-57)">
+<path d="" fill="none" pointer-events="visible" stroke="#68ac4a" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-58)">
+<path d="" fill="none" pointer-events="visible" stroke="#8c335c" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-59)">
+<path d="" fill="none" pointer-events="visible" stroke="#bc78d2" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-60)">
+<path d="" fill="none" pointer-events="visible" stroke="#d87e5b" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-61)">
+<path d="M381.1 70" fill="none" pointer-events="visible" stroke="#88e298" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-62)">
+<path d="" fill="none" pointer-events="visible" stroke="#f1baa6" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-63)">
+<path d="" fill="none" pointer-events="visible" stroke="#4bebeb" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-64)">
+<path d="" fill="none" pointer-events="visible" stroke="#abfb87" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-65)">
+<path d="" fill="none" pointer-events="visible" stroke="#63338c" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-66)">
+<path d="" fill="none" pointer-events="visible" stroke="#8465de" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-67)">
+<path d="" fill="none" pointer-events="visible" stroke="#4beb4b" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-68)">
+<path d="M381.1 252.1" fill="none" pointer-events="visible" stroke="#be7766" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-69)">
+<path d="" fill="none" pointer-events="visible" stroke="#583ed0" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-70)">
+<path d="" fill="none" pointer-events="visible" stroke="#73c0de" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-71)">
+<path d="" fill="none" pointer-events="visible" stroke="#ea7ccc" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-72)">
+<path d="" fill="none" pointer-events="visible" stroke="#ffe378" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<g clip-path="url(#zr-c-73)">
+<path d="" fill="none" pointer-events="visible" stroke="#3b76f9" stroke-width="2" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(2,0,0,2,381.1,373.5371)" fill="#e6ff7c" ecmeta_series_index="5" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr-cls-2"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(2,0,0,2,381.1,373.5371)" fill="#5470c6" ecmeta_series_index="7" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr-cls-3"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(2,0,0,2,381.1,373.5371)" fill="#bd3f5e" ecmeta_series_index="12" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr-cls-4"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(2,0,0,2,381.1,373.5371)" fill="#fc8452" ecmeta_series_index="17" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr-cls-5"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(2,0,0,2,381.1,312.8297)" fill="#b2e480" ecmeta_series_index="24" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr-cls-6"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(2,0,0,2,381.1,373.5371)" fill="#b09ae7" ecmeta_series_index="35" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr-cls-7"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(2,0,0,2,381.1,373.5371)" fill="#98d9c4" ecmeta_series_index="50" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr-cls-8"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(2,0,0,2,381.1,373.5371)" fill="#4f83bf" ecmeta_series_index="55" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr-cls-9"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(2,0,0,2,381.1,70)" fill="#88e298" ecmeta_series_index="61" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr-cls-10"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(2,0,0,2,381.1,252.1223)" fill="#be7766" ecmeta_series_index="68" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr-cls-11"></path>
+<path d="M-5 -6.5l720 0l0 25l-720 0Z" transform="translate(5 6.5)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#b7b9be" stroke-width="0" class="zr-cls-0"></path>
+<g clip-path="url(#zr-c-74)">
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(5 5.5)" fill="#a35fc4" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" x="15" y="7" transform="translate(5 5.5)" fill="#54555a">示例0946</text>
+<path d="M0 1l65.9 0l0 12l-65.9 0Z" transform="translate(5 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(78.88 5.5)" fill="#28f991" ecmeta_series_index="1" ecmeta_data_index="1" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(78.88 5.5)" fill="#54555a">[示例20eb] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(78.88 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="1" ecmeta_data_index="1" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(222.84 5.5)" fill="#3ba272" ecmeta_series_index="2" ecmeta_data_index="2" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(222.84 5.5)" fill="#54555a">[示例e8ad] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(222.84 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="2" ecmeta_data_index="2" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(366.8 5.5)" fill="#fac858" ecmeta_series_index="3" ecmeta_data_index="3" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(366.8 5.5)" fill="#54555a">[示例f101] 加权铺市率</text>
+<path d="M0 1l132.6 0l0 12l-132.6 0Z" transform="translate(366.8 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="3" ecmeta_data_index="3" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(507.4 5.5)" fill="#a682fd" ecmeta_series_index="4" ecmeta_data_index="4" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(507.4 5.5)" fill="#54555a">[三得利乌龙茶清香乌龙味无糖900ml(6972549662527)] 加权铺市率</text>
+<path d="M0 1l369.1 0l0 12l-369.1 0Z" transform="translate(507.4 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="4" ecmeta_data_index="4" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(884.52 5.5)" fill="#e6ff7c" ecmeta_series_index="5" ecmeta_data_index="5" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(884.52 5.5)" fill="#54555a">[示例cad4] 加权铺市率</text>
+<path d="M0 1l135.2 0l0 12l-135.2 0Z" transform="translate(884.52 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="5" ecmeta_data_index="5" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(1027.76 5.5)" fill="#5f80c4" ecmeta_series_index="6" ecmeta_data_index="6" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(1027.76 5.5)" fill="#54555a">[示例6a20] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(1027.76 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="6" ecmeta_data_index="6" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(1171.72 5.5)" fill="#5470c6" ecmeta_series_index="7" ecmeta_data_index="7" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(1171.72 5.5)" fill="#54555a">[示例f9f3] 加权铺市率</text>
+<path d="M0 1l129.2 0l0 12l-129.2 0Z" transform="translate(1171.72 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="7" ecmeta_data_index="7" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(1308.96 5.5)" fill="#892186" ecmeta_series_index="8" ecmeta_data_index="8" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(1308.96 5.5)" fill="#54555a">[示例19ab] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(1308.96 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="8" ecmeta_data_index="8" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(1452.92 5.5)" fill="#37cacf" ecmeta_series_index="9" ecmeta_data_index="9" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(1452.92 5.5)" fill="#54555a">[示例c19c] 加权铺市率</text>
+<path d="M0 1l134.5 0l0 12l-134.5 0Z" transform="translate(1452.92 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="9" ecmeta_data_index="9" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(1595.44 5.5)" fill="#73ef8b" ecmeta_series_index="10" ecmeta_data_index="10" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(1595.44 5.5)" fill="#54555a">[示例88eb] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(1595.44 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="10" ecmeta_data_index="10" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(1739.4 5.5)" fill="#35fb6f" ecmeta_series_index="11" ecmeta_data_index="11" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(1739.4 5.5)" fill="#54555a">[示例7575] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(1739.4 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="11" ecmeta_data_index="11" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(1883.36 5.5)" fill="#bd3f5e" ecmeta_series_index="12" ecmeta_data_index="12" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(1883.36 5.5)" fill="#54555a">[示例7710] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(1883.36 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="12" ecmeta_data_index="12" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(2027.32 5.5)" fill="#91cc75" ecmeta_series_index="13" ecmeta_data_index="13" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(2027.32 5.5)" fill="#54555a">[示例f1ca] 加权铺市率</text>
+<path d="M0 1l131.9 0l0 12l-131.9 0Z" transform="translate(2027.32 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="13" ecmeta_data_index="13" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(2167.2 5.5)" fill="#8ed278" ecmeta_series_index="14" ecmeta_data_index="14" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(2167.2 5.5)" fill="#54555a">[三得利莲雾西瓜龙井茶350ml(6972549662541)] 加权铺市率</text>
+<path d="M0 1l333.1 0l0 12l-333.1 0Z" transform="translate(2167.2 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="14" ecmeta_data_index="14" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(2508.32 5.5)" fill="#94e2d0" ecmeta_series_index="15" ecmeta_data_index="15" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(2508.32 5.5)" fill="#54555a">[三得利覆盆子巴西莓红茶350ml(6972549662565)] 加权铺市率</text>
+<path d="M0 1l345.1 0l0 12l-345.1 0Z" transform="translate(2508.32 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="15" ecmeta_data_index="15" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(2861.44 5.5)" fill="#66be77" ecmeta_series_index="16" ecmeta_data_index="16" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(2861.44 5.5)" fill="#54555a">[东方树叶生普洱茶原味茶饮料335ml*8(6921168564378)] 加权铺市率</text>
+<path d="M0 1l380.5 0l0 12l-380.5 0Z" transform="translate(2861.44 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="16" ecmeta_data_index="16" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(3249.96 5.5)" fill="#fc8452" ecmeta_series_index="17" ecmeta_data_index="17" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(3249.96 5.5)" fill="#54555a">[示例f594] 加权铺市率</text>
+<path d="M0 1l132.6 0l0 12l-132.6 0Z" transform="translate(3249.96 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="17" ecmeta_data_index="17" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(3390.56 5.5)" fill="#69f241" ecmeta_series_index="18" ecmeta_data_index="18" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(3390.56 5.5)" fill="#54555a">[示例0ece] 加权铺市率</text>
+<path d="M0 1l135.2 0l0 12l-135.2 0Z" transform="translate(3390.56 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="18" ecmeta_data_index="18" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(3533.8 5.5)" fill="#3bf9be" ecmeta_series_index="19" ecmeta_data_index="19" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(3533.8 5.5)" fill="#54555a">[示例6955] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(3533.8 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="19" ecmeta_data_index="19" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(3677.76 5.5)" fill="#a64a47" ecmeta_series_index="20" ecmeta_data_index="20" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(3677.76 5.5)" fill="#54555a">[东鹏果之茶西柚茉莉555ml*24(6934502303588)] 加权铺市率</text>
+<path d="M0 1l339.2 0l0 12l-339.2 0Z" transform="translate(3677.76 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="20" ecmeta_data_index="20" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(4025 5.5)" fill="#8ba1f0" ecmeta_series_index="21" ecmeta_data_index="21" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(4025 5.5)" fill="#54555a">[示例c328] 加权铺市率</text>
+<path d="M0 1l135.2 0l0 12l-135.2 0Z" transform="translate(4025 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="21" ecmeta_data_index="21" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(4168.24 5.5)" fill="#94aa37" ecmeta_series_index="22" ecmeta_data_index="22" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(4168.24 5.5)" fill="#54555a">[示例1232] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(4168.24 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="22" ecmeta_data_index="22" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(4312.2 5.5)" fill="#d5c58c" ecmeta_series_index="23" ecmeta_data_index="23" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(4312.2 5.5)" fill="#54555a">[东鹏焙好茶凤凰单枞茶饮料无糖500ml*24(6934502304752)] 加权铺市率</text>
+<path d="M0 1l399.2 0l0 12l-399.2 0Z" transform="translate(4312.2 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="23" ecmeta_data_index="23" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(4719.44 5.5)" fill="#b2e480" ecmeta_series_index="24" ecmeta_data_index="24" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(4719.44 5.5)" fill="#54555a">[示例87e5] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(4719.44 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="24" ecmeta_data_index="24" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(4863.4 5.5)" fill="#20d4ff" ecmeta_series_index="25" ecmeta_data_index="25" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(4863.4 5.5)" fill="#54555a">[示例21eb] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(4863.4 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="25" ecmeta_data_index="25" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(5007.36 5.5)" fill="#88f06e" ecmeta_series_index="26" ecmeta_data_index="26" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(5007.36 5.5)" fill="#54555a">[示例8e02] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(5007.36 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="26" ecmeta_data_index="26" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(5151.32 5.5)" fill="#35c1fb" ecmeta_series_index="27" ecmeta_data_index="27" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(5151.32 5.5)" fill="#54555a">[示例0a52] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(5151.32 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="27" ecmeta_data_index="27" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(5295.28 5.5)" fill="#bf6aaa" ecmeta_series_index="28" ecmeta_data_index="28" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(5295.28 5.5)" fill="#54555a">[示例8e27] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(5295.28 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="28" ecmeta_data_index="28" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(5439.24 5.5)" fill="#c77d94" ecmeta_series_index="29" ecmeta_data_index="29" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(5439.24 5.5)" fill="#54555a">[示例93ed] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(5439.24 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="29" ecmeta_data_index="29" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(5583.2 5.5)" fill="#80b2e4" ecmeta_series_index="30" ecmeta_data_index="30" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(5583.2 5.5)" fill="#54555a">[东鹏焙好茶茉莉绿茶无糖原味1L*12(6934502305773)] 加权铺市率</text>
+<path d="M0 1l367.9 0l0 12l-367.9 0Z" transform="translate(5583.2 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="30" ecmeta_data_index="30" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(5959.12 5.5)" fill="#bf4f28" ecmeta_series_index="31" ecmeta_data_index="31" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(5959.12 5.5)" fill="#54555a">[示例4185] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(5959.12 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="31" ecmeta_data_index="31" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(6103.08 5.5)" fill="#f3f392" ecmeta_series_index="32" ecmeta_data_index="32" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(6103.08 5.5)" fill="#54555a">[示例a464] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(6103.08 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="32" ecmeta_data_index="32" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(6247.04 5.5)" fill="#86bfcb" ecmeta_series_index="33" ecmeta_data_index="33" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(6247.04 5.5)" fill="#54555a">[示例8964] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(6247.04 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="33" ecmeta_data_index="33" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(6391 5.5)" fill="#ac8e4a" ecmeta_series_index="34" ecmeta_data_index="34" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(6391 5.5)" fill="#54555a">[示例4e84] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(6391 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="34" ecmeta_data_index="34" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(6534.96 5.5)" fill="#b09ae7" ecmeta_series_index="35" ecmeta_data_index="35" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(6534.96 5.5)" fill="#54555a">[示例a1ed] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(6534.96 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="35" ecmeta_data_index="35" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(6678.92 5.5)" fill="#8b73ef" ecmeta_series_index="36" ecmeta_data_index="36" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(6678.92 5.5)" fill="#54555a">[中沃冰茶百香果柠檬红茶碳酸茶饮料低糖1.25L(6927573158904)] 加权铺市率</text>
+<path d="M0 1l426.6 0l0 12l-426.6 0Z" transform="translate(6678.92 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="36" ecmeta_data_index="36" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(7113.52 5.5)" fill="#cb86bf" ecmeta_series_index="37" ecmeta_data_index="37" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(7113.52 5.5)" fill="#54555a">[中沃冰茶碳酸茶饮料柠檬红茶1.25L(6927573158898)] 加权铺市率</text>
+<path d="M0 1l366.6 0l0 12l-366.6 0Z" transform="translate(7113.52 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="37" ecmeta_data_index="37" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(7488.12 5.5)" fill="#6e88f0" ecmeta_series_index="38" ecmeta_data_index="38" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(7488.12 5.5)" fill="#54555a">[今麦郎冰红茶1L*8(6939729915477)] 加权铺市率</text>
+<path d="M0 1l277.2 0l0 12l-277.2 0Z" transform="translate(7488.12 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="38" ecmeta_data_index="38" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(7773.32 5.5)" fill="#d85bb5" ecmeta_series_index="39" ecmeta_data_index="39" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(7773.32 5.5)" fill="#54555a">[示例609d] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(7773.32 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="39" ecmeta_data_index="39" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(7917.28 5.5)" fill="#aabf6a" ecmeta_series_index="40" ecmeta_data_index="40" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(7917.28 5.5)" fill="#54555a">[今麦郎冰红茶500ml*15(6939729915422)] 加权铺市率</text>
+<path d="M0 1l303.2 0l0 12l-303.2 0Z" transform="translate(7917.28 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="40" ecmeta_data_index="40" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(8228.52 5.5)" fill="#62e686" ecmeta_series_index="41" ecmeta_data_index="41" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(8228.52 5.5)" fill="#54555a">[今麦郎同福爆品冰红茶1L(6939729915484)] 加权铺市率</text>
+<path d="M0 1l313.8 0l0 12l-313.8 0Z" transform="translate(8228.52 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="41" ecmeta_data_index="41" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(8550.32 5.5)" fill="#c58cd5" ecmeta_series_index="42" ecmeta_data_index="42" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(8550.32 5.5)" fill="#54555a">[示例8440] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(8550.32 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="42" ecmeta_data_index="42" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(8694.28 5.5)" fill="#f897ad" ecmeta_series_index="43" ecmeta_data_index="43" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(8694.28 5.5)" fill="#54555a">[示例b657] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(8694.28 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="43" ecmeta_data_index="43" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(8838.24 5.5)" fill="#d9fd82" ecmeta_series_index="44" ecmeta_data_index="44" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(8838.24 5.5)" fill="#54555a">[示例aab7] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(8838.24 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="44" ecmeta_data_index="44" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(8982.2 5.5)" fill="#ee6666" ecmeta_series_index="45" ecmeta_data_index="45" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(8982.2 5.5)" fill="#54555a">[示例f010] 加权铺市率</text>
+<path d="M0 1l132.6 0l0 12l-132.6 0Z" transform="translate(8982.2 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="45" ecmeta_data_index="45" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(9122.8 5.5)" fill="#9a60b4" ecmeta_series_index="46" ecmeta_data_index="46" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(9122.8 5.5)" fill="#54555a">[示例e231] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(9122.8 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="46" ecmeta_data_index="46" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(9266.76 5.5)" fill="#1cffd0" ecmeta_series_index="47" ecmeta_data_index="47" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(9266.76 5.5)" fill="#54555a">[示例40ed] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(9266.76 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="47" ecmeta_data_index="47" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(9410.72 5.5)" fill="#bd9e3f" ecmeta_series_index="48" ecmeta_data_index="48" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(9410.72 5.5)" fill="#54555a">[示例0d08] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(9410.72 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="48" ecmeta_data_index="48" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(9554.68 5.5)" fill="#d06ebd" ecmeta_series_index="49" ecmeta_data_index="49" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(9554.68 5.5)" fill="#54555a">[示例bfb5] 加权铺市率</text>
+<path d="M0 1l132.6 0l0 12l-132.6 0Z" transform="translate(9554.68 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="49" ecmeta_data_index="49" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(9695.28 5.5)" fill="#98d9c4" ecmeta_series_index="50" ecmeta_data_index="50" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(9695.28 5.5)" fill="#54555a">[示例aa89] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(9695.28 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="50" ecmeta_data_index="50" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(9839.24 5.5)" fill="#c2e662" ecmeta_series_index="51" ecmeta_data_index="51" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(9839.24 5.5)" fill="#54555a">[示例4c33] 加权铺市率</text>
+<path d="M0 1l135.2 0l0 12l-135.2 0Z" transform="translate(9839.24 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="51" ecmeta_data_index="51" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(9982.48 5.5)" fill="#fcbf81" ecmeta_series_index="52" ecmeta_data_index="52" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(9982.48 5.5)" fill="#54555a">[示例ca8f] 加权铺市率</text>
+<path d="M0 1l131.9 0l0 12l-131.9 0Z" transform="translate(9982.48 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="52" ecmeta_data_index="52" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(10122.36 5.5)" fill="#e5395f" ecmeta_series_index="53" ecmeta_data_index="53" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(10122.36 5.5)" fill="#54555a">[示例1be9] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(10122.36 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="53" ecmeta_data_index="53" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(10266.32 5.5)" fill="#e2d094" ecmeta_series_index="54" ecmeta_data_index="54" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(10266.32 5.5)" fill="#54555a">[示例7e49] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(10266.32 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="54" ecmeta_data_index="54" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(10410.28 5.5)" fill="#4f83bf" ecmeta_series_index="55" ecmeta_data_index="55" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(10410.28 5.5)" fill="#54555a">[示例a10e] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(10410.28 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="55" ecmeta_data_index="55" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(10554.24 5.5)" fill="#4a47a6" ecmeta_series_index="56" ecmeta_data_index="56" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(10554.24 5.5)" fill="#54555a">[示例8241] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(10554.24 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="56" ecmeta_data_index="56" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(10698.2 5.5)" fill="#68ac4a" ecmeta_series_index="57" ecmeta_data_index="57" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(10698.2 5.5)" fill="#54555a">[元气森林冰茶减糖冰爆柠檬味280ml(6937003711111)] 加权铺市率</text>
+<path d="M0 1l369.1 0l0 12l-369.1 0Z" transform="translate(10698.2 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="57" ecmeta_data_index="57" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(11075.32 5.5)" fill="#8c335c" ecmeta_series_index="58" ecmeta_data_index="58" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(11075.32 5.5)" fill="#54555a">[元气森林冰茶减糖白桃茉莉味280ml(6937003711128)] 加权铺市率</text>
+<path d="M0 1l369.1 0l0 12l-369.1 0Z" transform="translate(11075.32 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="58" ecmeta_data_index="58" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(11452.44 5.5)" fill="#bc78d2" ecmeta_series_index="59" ecmeta_data_index="59" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(11452.44 5.5)" fill="#54555a">[示例af9c] 加权铺市率</text>
+<path d="M0 1l131.9 0l0 12l-131.9 0Z" transform="translate(11452.44 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="59" ecmeta_data_index="59" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(11592.32 5.5)" fill="#d87e5b" ecmeta_series_index="60" ecmeta_data_index="60" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(11592.32 5.5)" fill="#54555a">[农夫山泉东方树叶桂花乌龙茶饮料500ml(6921168564460)] 加权铺市率</text>
+<path d="M0 1l393.1 0l0 12l-393.1 0Z" transform="translate(11592.32 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="60" ecmeta_data_index="60" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(11993.44 5.5)" fill="#88e298" ecmeta_series_index="61" ecmeta_data_index="61" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(11993.44 5.5)" fill="#54555a">[示例cc1c] 加权铺市率</text>
+<path d="M0 1l133.8 0l0 12l-133.8 0Z" transform="translate(11993.44 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="61" ecmeta_data_index="61" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(12135.24 5.5)" fill="#f1baa6" ecmeta_series_index="62" ecmeta_data_index="62" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(12135.24 5.5)" fill="#54555a">[示例8f1f] 加权铺市率</text>
+<path d="M0 1l129.2 0l0 12l-129.2 0Z" transform="translate(12135.24 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="62" ecmeta_data_index="62" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(12272.48 5.5)" fill="#4bebeb" ecmeta_series_index="63" ecmeta_data_index="63" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(12272.48 5.5)" fill="#54555a">[农夫山泉东方树叶菊花普洱复合茶饮料500ml*15(6921168562596)] 加权铺市率</text>
+<path d="M0 1l435.2 0l0 12l-435.2 0Z" transform="translate(12272.48 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="63" ecmeta_data_index="63" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(12715.72 5.5)" fill="#abfb87" ecmeta_series_index="64" ecmeta_data_index="64" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(12715.72 5.5)" fill="#54555a">[示例a6c4] 加权铺市率</text>
+<path d="M0 1l135.2 0l0 12l-135.2 0Z" transform="translate(12715.72 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="64" ecmeta_data_index="64" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(12858.96 5.5)" fill="#63338c" ecmeta_series_index="65" ecmeta_data_index="65" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(12858.96 5.5)" fill="#54555a">[示例5b31] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(12858.96 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="65" ecmeta_data_index="65" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(13002.92 5.5)" fill="#8465de" ecmeta_series_index="66" ecmeta_data_index="66" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(13002.92 5.5)" fill="#54555a">[示例d74d] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(13002.92 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="66" ecmeta_data_index="66" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(13146.88 5.5)" fill="#4beb4b" ecmeta_series_index="67" ecmeta_data_index="67" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(13146.88 5.5)" fill="#54555a">[示例6874] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(13146.88 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="67" ecmeta_data_index="67" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(13290.84 5.5)" fill="#be7766" ecmeta_series_index="68" ecmeta_data_index="68" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(13290.84 5.5)" fill="#54555a">[示例7fec] 加权铺市率</text>
+<path d="M0 1l131.9 0l0 12l-131.9 0Z" transform="translate(13290.84 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="68" ecmeta_data_index="68" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(13430.72 5.5)" fill="#583ed0" ecmeta_series_index="69" ecmeta_data_index="69" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(13430.72 5.5)" fill="#54555a">[示例2616] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(13430.72 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="69" ecmeta_data_index="69" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(13574.68 5.5)" fill="#73c0de" ecmeta_series_index="70" ecmeta_data_index="70" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(13574.68 5.5)" fill="#54555a">[示例ef07] 加权铺市率</text>
+<path d="M0 1l132.6 0l0 12l-132.6 0Z" transform="translate(13574.68 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="70" ecmeta_data_index="70" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(13715.28 5.5)" fill="#ea7ccc" ecmeta_series_index="71" ecmeta_data_index="71" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(13715.28 5.5)" fill="#54555a">[示例da7c] 加权铺市率</text>
+<path d="M0 1l135.2 0l0 12l-135.2 0Z" transform="translate(13715.28 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="71" ecmeta_data_index="71" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(13858.52 5.5)" fill="#ffe378" ecmeta_series_index="72" ecmeta_data_index="72" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(13858.52 5.5)" fill="#54555a">[示例d100] 加权铺市率</text>
+<path d="M0 1l136 0l0 12l-136 0Z" transform="translate(13858.52 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="72" ecmeta_data_index="72" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+<path d="M10 7A5 5 0 1 1 10 6.5A5 5 0 0 1 10 7" transform="translate(14002.48 5.5)" fill="#3b76f9" ecmeta_series_index="73" ecmeta_data_index="73" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" xml:space="preserve" x="15" y="7" transform="translate(14002.48 5.5)" fill="#54555a">[娃哈哈低糖茉莉花茶低糖调味茶饮料500ml*15(6902083826383)] 加权铺市率</text>
+<path d="M0 1l423.2 0l0 12l-423.2 0Z" transform="translate(14002.48 5.5)" fill="none" pointer-events="visible" ecmeta_series_index="73" ecmeta_data_index="73" ecmeta_ssr_type="legend" class="zr-cls-12"></path>
+</g>
+<path d="M-4.5 0L4.5 -7.5L4.5 7.5Z" transform="translate(664.14 12.5)" fill="#e0e4f2" class="zr-cls-13"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font: normal normal 12px Noto Sans CJK SC" transform="translate(687.32 12.5)" fill="#6d6e73">1/28</text>
+<path d="M4.5 0L-4.5 -7.5L-4.5 7.5Z" transform="translate(710.5 12.5)" fill="#6578ba" class="zr-cls-14"></path>
+<g clip-path="url(#zr-c-75)">
+<path d="M381.1 312.8" fill="none" pointer-events="visible" stroke="#0143c6" stroke-width="4" stroke-linejoin="bevel" class="zr-cls-1"></path>
+</g>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4,0,0,4,381.1,312.8297)" fill="#0143c6" ecmeta_series_index="74" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr-cls-15"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Noto Sans CJK SC;" y="-6" transform="translate(381.1 303.8297)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">1.00%</text>
+<defs >
+<clipPath id="zr-c-0">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-1">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-2">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-3">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-4">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-5">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-6">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-7">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-8">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-9">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-10">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-11">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-12">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-13">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-14">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-15">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-16">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-17">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-18">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-19">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-20">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-21">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-22">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-23">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-24">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-25">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-26">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-27">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-28">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-29">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-30">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-31">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-32">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-33">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-34">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-35">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-36">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-37">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-38">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-39">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-40">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-41">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-42">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-43">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-44">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-45">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-46">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-47">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-48">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-49">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-50">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-51">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-52">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-53">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-54">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-55">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-56">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-57">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-58">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-59">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-60">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-61">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-62">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-63">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-64">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-65">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-66">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-67">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-68">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-69">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-70">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-71">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-72">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-73">
+<path d="M86 69l591 0l0 305.5l-591 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-74">
+<path d="M0 0l646.6 0l0 15l-646.6 0Z" transform="translate(5 6.5)" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+<clipPath id="zr-c-75">
+<path d="M85 68l593 0l0 307.5l-593 0Z" fill="#000" class="zr-cls-16"></path>
+</clipPath>
+</defs>
+<style ><![CDATA[
+.zr-cls-0:hover {
+pointer-events:none;
+}
+.zr-cls-16:hover {
+cursor:pointer;
+fill:rgba(0,0,0,1);
+}
+.zr-cls-1:hover {
+cursor:pointer;
+}
+.zr-cls-2:hover {
+cursor:pointer;
+fill:rgba(253,255,136,1);
+}
+.zr-cls-3:hover {
+cursor:pointer;
+fill:rgba(92,123,217,1);
+}
+.zr-cls-4:hover {
+cursor:pointer;
+fill:rgba(207,69,103,1);
+}
+.zr-cls-5:hover {
+cursor:pointer;
+fill:rgba(255,145,90,1);
+}
+.zr-cls-6:hover {
+cursor:pointer;
+fill:rgba(195,250,140,1);
+}
+.zr-cls-7:hover {
+cursor:pointer;
+fill:rgba(193,169,254,1);
+}
+.zr-cls-8:hover {
+cursor:pointer;
+fill:rgba(167,238,215,1);
+}
+.zr-cls-9:hover {
+cursor:pointer;
+fill:rgba(86,144,210,1);
+}
+.zr-cls-10:hover {
+cursor:pointer;
+fill:rgba(149,248,167,1);
+}
+.zr-cls-11:hover {
+cursor:pointer;
+fill:rgba(209,130,112,1);
+}
+.zr-cls-12:hover {
+cursor:pointer;
+fill:rgba(0,0,0,0);
+}
+.zr-cls-13:hover {
+cursor:pointer;
+fill:rgba(246,250,255,1);
+}
+.zr-cls-14:hover {
+cursor:pointer;
+fill:rgba(111,132,204,1);
+}
+.zr-cls-15:hover {
+cursor:pointer;
+fill:rgba(1,73,217,1);
+}
+
+]]>
+
+</style>
+</svg>

@@ -1,0 +1,525 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "11111-1",
+      "type": "cartesian",
+      "chart": {
+        "chartConfig": {
+          "type": "cartesian",
+          "config": {
+            "layout": {
+              "xField": "group_cls4_insight_list_cls_1",
+              "yField": [
+                "group_cls4_insight_list_cls_2"
+              ]
+            },
+            "eChartsConfig": {
+              "series": [
+                {
+                  "type": "bar",
+                  "encode": {
+                    "xRef": {
+                      "field": "group_cls4_insight_list_cls_1"
+                    },
+                    "yRef": {
+                      "field": "group_cls4_insight_list_cls_2"
+                    }
+                  },
+                  "yAxisIndex": 0,
+                  "isFilteredOut": false
+                }
+              ]
+            }
+          }
+        },
+        "metricQuery": {
+          "exploreName": "group_cls4_insight_list",
+          "dimensions": [
+            "group_cls4_insight_list_cls_1",
+            "group_cls4_insight_list_cls_2",
+            "group_cls4_insight_list_cls_3",
+            "group_cls4_insight_list_group_name",
+            "group_cls4_insight_list_period"
+          ],
+          "metrics": [
+            "group_cls4_insight_list_total_amount",
+            "group_cls4_insight_list_total_amount_last",
+            "group_cls4_insight_list_total_group_yoy"
+          ],
+          "filters": {},
+          "sorts": [
+            {
+              "fieldId": "group_cls4_insight_list_cls_1",
+              "descending": false
+            }
+          ],
+          "limit": 500,
+          "metricOverrides": {},
+          "tableCalculations": [],
+          "additionalMetrics": [],
+          "customDimensions": []
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "group_cls4_insight_list_cls_1",
+            "group_cls4_insight_list_cls_2",
+            "group_cls4_insight_list_cls_3",
+            "group_cls4_insight_list_group_name",
+            "group_cls4_insight_list_period",
+            "group_cls4_insight_list_total_amount",
+            "group_cls4_insight_list_total_amount_last",
+            "group_cls4_insight_list_total_group_yoy"
+          ]
+        }
+      },
+      "results": {
+        "totalResults": 500,
+        "warnings": [],
+        "fields": {
+          "group_cls4_insight_list_cls_1": {
+            "sql": "${TABLE}.cls_1",
+            "name": "cls_1",
+            "type": "string",
+            "index": 2,
+            "label": "一级类目",
+            "table": "group_cls4_insight_list",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "集团深度分析(占四级类目)",
+            "compiledSql": "\"group_cls4_insight_list\".cls_1",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "group_cls4_insight_list"
+            ]
+          },
+          "group_cls4_insight_list_cls_2": {
+            "sql": "${TABLE}.cls_2",
+            "name": "cls_2",
+            "type": "string",
+            "index": 3,
+            "label": "二级类目",
+            "table": "group_cls4_insight_list",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "集团深度分析(占四级类目)",
+            "compiledSql": "\"group_cls4_insight_list\".cls_2",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "group_cls4_insight_list"
+            ]
+          },
+          "group_cls4_insight_list_cls_3": {
+            "sql": "${TABLE}.cls_3",
+            "name": "cls_3",
+            "type": "string",
+            "index": 4,
+            "label": "三级类目",
+            "table": "group_cls4_insight_list",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "集团深度分析(占四级类目)",
+            "compiledSql": "\"group_cls4_insight_list\".cls_3",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "group_cls4_insight_list"
+            ]
+          },
+          "group_cls4_insight_list_group_name": {
+            "sql": "${TABLE}.group_name",
+            "name": "group_name",
+            "type": "string",
+            "index": 6,
+            "label": "集团",
+            "table": "group_cls4_insight_list",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "集团深度分析(占四级类目)",
+            "compiledSql": "\"group_cls4_insight_list\".group_name",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "group_cls4_insight_list"
+            ]
+          },
+          "group_cls4_insight_list_period": {
+            "sql": "${TABLE}.period",
+            "name": "period",
+            "type": "string",
+            "index": 1,
+            "label": "时间",
+            "table": "group_cls4_insight_list",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "集团深度分析(占四级类目)",
+            "compiledSql": "\"group_cls4_insight_list\".period",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "group_cls4_insight_list"
+            ]
+          },
+          "group_cls4_insight_list_total_amount": {
+            "sql": "sum(amount)",
+            "name": "total_amount",
+            "type": "number",
+            "index": 0,
+            "label": "本期销售额",
+            "table": "group_cls4_insight_list",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "集团深度分析(占四级类目)",
+            "compiledSql": "sum(amount)",
+            "tablesReferences": [
+              "group_cls4_insight_list"
+            ],
+            "dimensionReference": "group_cls4_insight_list_amount"
+          },
+          "group_cls4_insight_list_total_amount_last": {
+            "sql": "sum(amount_last)",
+            "name": "total_amount_last",
+            "type": "number",
+            "index": 1,
+            "label": "上期销售额",
+            "table": "group_cls4_insight_list",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "集团深度分析(占四级类目)",
+            "compiledSql": "sum(amount_last)",
+            "tablesReferences": [
+              "group_cls4_insight_list"
+            ],
+            "dimensionReference": "group_cls4_insight_list_amount_last"
+          },
+          "group_cls4_insight_list_total_group_yoy": {
+            "sql": "max(group_yoy)",
+            "name": "total_group_yoy",
+            "type": "number",
+            "index": 6,
+            "label": "集团同比",
+            "table": "group_cls4_insight_list",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "集团深度分析(占四级类目)",
+            "compiledSql": "max(group_yoy)",
+            "tablesReferences": [
+              "group_cls4_insight_list"
+            ],
+            "dimensionReference": "group_cls4_insight_list_group_yoy"
+          }
+        },
+        "columns": {
+          "group_cls4_insight_list_cls_1": {
+            "type": "string",
+            "label": "集团深度分析(占四级类目) 一级类目",
+            "reference": "group_cls4_insight_list_cls_1",
+            "provenance": {
+              "fieldId": "group_cls4_insight_list_cls_1"
+            },
+            "name": "group_cls4_insight_list_cls_1"
+          },
+          "group_cls4_insight_list_cls_2": {
+            "type": "string",
+            "label": "集团深度分析(占四级类目) 二级类目",
+            "reference": "group_cls4_insight_list_cls_2",
+            "provenance": {
+              "fieldId": "group_cls4_insight_list_cls_2"
+            },
+            "name": "group_cls4_insight_list_cls_2"
+          },
+          "group_cls4_insight_list_cls_3": {
+            "type": "string",
+            "label": "集团深度分析(占四级类目) 三级类目",
+            "reference": "group_cls4_insight_list_cls_3",
+            "provenance": {
+              "fieldId": "group_cls4_insight_list_cls_3"
+            },
+            "name": "group_cls4_insight_list_cls_3"
+          },
+          "group_cls4_insight_list_period": {
+            "type": "string",
+            "label": "集团深度分析(占四级类目) 时间",
+            "reference": "group_cls4_insight_list_period",
+            "provenance": {
+              "fieldId": "group_cls4_insight_list_period"
+            },
+            "name": "group_cls4_insight_list_period"
+          },
+          "group_cls4_insight_list_group_name": {
+            "type": "string",
+            "label": "集团深度分析(占四级类目) 集团",
+            "reference": "group_cls4_insight_list_group_name",
+            "provenance": {
+              "fieldId": "group_cls4_insight_list_group_name"
+            },
+            "name": "group_cls4_insight_list_group_name"
+          },
+          "group_cls4_insight_list_total_amount": {
+            "type": "number",
+            "label": "集团深度分析(占四级类目) 本期销售额",
+            "format": "#,##0.000",
+            "reference": "group_cls4_insight_list_total_amount",
+            "provenance": {
+              "fieldId": "group_cls4_insight_list_total_amount"
+            },
+            "name": "group_cls4_insight_list_total_amount"
+          },
+          "group_cls4_insight_list_total_group_yoy": {
+            "type": "number",
+            "label": "集团深度分析(占四级类目) 集团同比",
+            "format": "#,##0.000",
+            "reference": "group_cls4_insight_list_total_group_yoy",
+            "provenance": {
+              "fieldId": "group_cls4_insight_list_total_group_yoy"
+            },
+            "name": "group_cls4_insight_list_total_group_yoy"
+          },
+          "group_cls4_insight_list_total_amount_last": {
+            "type": "number",
+            "label": "集团深度分析(占四级类目) 上期销售额",
+            "format": "#,##0.000",
+            "reference": "group_cls4_insight_list_total_amount_last",
+            "provenance": {
+              "fieldId": "group_cls4_insight_list_total_amount_last"
+            },
+            "name": "group_cls4_insight_list_total_amount_last"
+          }
+        },
+        "rows": [
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例c866",
+            "group_cls4_insight_list_cls_3": "示例82ee",
+            "group_cls4_insight_list_group_name": "示例b452",
+            "group_cls4_insight_list_period": "s_c60634",
+            "group_cls4_insight_list_total_amount": 9042750.06,
+            "group_cls4_insight_list_total_amount_last": 8434746.3,
+            "group_cls4_insight_list_total_group_yoy": -0.08
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例1189",
+            "group_cls4_insight_list_cls_3": "示例78a2",
+            "group_cls4_insight_list_group_name": "示例2a69",
+            "group_cls4_insight_list_period": "s_c918a6",
+            "group_cls4_insight_list_total_amount": 393865.33,
+            "group_cls4_insight_list_total_amount_last": 889365.96,
+            "group_cls4_insight_list_total_group_yoy": -0.4
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例1189",
+            "group_cls4_insight_list_cls_3": "示例78a2",
+            "group_cls4_insight_list_group_name": "示例a6bd",
+            "group_cls4_insight_list_period": "s_516d72",
+            "group_cls4_insight_list_total_amount": 7223262.45,
+            "group_cls4_insight_list_total_amount_last": 14069179.37,
+            "group_cls4_insight_list_total_group_yoy": -0.3
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例1189",
+            "group_cls4_insight_list_cls_3": "示例9e64",
+            "group_cls4_insight_list_group_name": "示例d220",
+            "group_cls4_insight_list_period": "s_808aeb",
+            "group_cls4_insight_list_total_amount": 2623365.86,
+            "group_cls4_insight_list_total_amount_last": 3364249.31,
+            "group_cls4_insight_list_total_group_yoy": 0.28
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例c866",
+            "group_cls4_insight_list_cls_3": "示例27c6",
+            "group_cls4_insight_list_group_name": "示例b818",
+            "group_cls4_insight_list_period": "s_532ca0",
+            "group_cls4_insight_list_total_amount": 19176697.85,
+            "group_cls4_insight_list_total_amount_last": 14601083.64,
+            "group_cls4_insight_list_total_group_yoy": 0.27
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例9d8a",
+            "group_cls4_insight_list_cls_3": "示例9c38",
+            "group_cls4_insight_list_group_name": "示例e108",
+            "group_cls4_insight_list_period": "s_099e0f",
+            "group_cls4_insight_list_total_amount": 4877490.18,
+            "group_cls4_insight_list_total_amount_last": 7946099.45,
+            "group_cls4_insight_list_total_group_yoy": 0.0
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例1189",
+            "group_cls4_insight_list_cls_3": "示例9e64",
+            "group_cls4_insight_list_group_name": "示例9419",
+            "group_cls4_insight_list_period": "s_384150",
+            "group_cls4_insight_list_total_amount": 444182.32,
+            "group_cls4_insight_list_total_amount_last": 740646.68,
+            "group_cls4_insight_list_total_group_yoy": -0.06
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例1189",
+            "group_cls4_insight_list_cls_3": "示例92ea",
+            "group_cls4_insight_list_group_name": "示例064d",
+            "group_cls4_insight_list_period": "s_0f890f",
+            "group_cls4_insight_list_total_amount": 370249309.75,
+            "group_cls4_insight_list_total_amount_last": 233693734.37,
+            "group_cls4_insight_list_total_group_yoy": 0.05
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例9d8a",
+            "group_cls4_insight_list_cls_3": "示例38d7",
+            "group_cls4_insight_list_group_name": "示例064d",
+            "group_cls4_insight_list_period": "s_b63c3e",
+            "group_cls4_insight_list_total_amount": 24852052.11,
+            "group_cls4_insight_list_total_amount_last": 14527784.45,
+            "group_cls4_insight_list_total_group_yoy": 0.0
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例b66b",
+            "group_cls4_insight_list_cls_3": "示例63b9",
+            "group_cls4_insight_list_group_name": "示例099b",
+            "group_cls4_insight_list_period": "s_3175cc",
+            "group_cls4_insight_list_total_amount": 7575108.45,
+            "group_cls4_insight_list_total_amount_last": 471145.43,
+            "group_cls4_insight_list_total_group_yoy": 13.71
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例9d8a",
+            "group_cls4_insight_list_cls_3": "示例9c38",
+            "group_cls4_insight_list_group_name": "示例d882",
+            "group_cls4_insight_list_period": "s_43126f",
+            "group_cls4_insight_list_total_amount": 2900640.09,
+            "group_cls4_insight_list_total_amount_last": 762298.0,
+            "group_cls4_insight_list_total_group_yoy": 4.85
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例816f",
+            "group_cls4_insight_list_cls_3": "示例6cc4",
+            "group_cls4_insight_list_group_name": "示例3fd2",
+            "group_cls4_insight_list_period": "示例b6f0",
+            "group_cls4_insight_list_total_amount": 525147.46,
+            "group_cls4_insight_list_total_amount_last": 262850.51,
+            "group_cls4_insight_list_total_group_yoy": 0.2
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例0a11",
+            "group_cls4_insight_list_cls_3": "示例e3b6",
+            "group_cls4_insight_list_group_name": "示例5bc3",
+            "group_cls4_insight_list_period": "s_516d72",
+            "group_cls4_insight_list_total_amount": 968673324.46,
+            "group_cls4_insight_list_total_amount_last": 1151268950.69,
+            "group_cls4_insight_list_total_group_yoy": -0.03
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例9d8a",
+            "group_cls4_insight_list_cls_3": "示例9c38",
+            "group_cls4_insight_list_group_name": "示例5051",
+            "group_cls4_insight_list_period": "s_814f44",
+            "group_cls4_insight_list_total_amount": 79294242.32,
+            "group_cls4_insight_list_total_amount_last": 60760013.89,
+            "group_cls4_insight_list_total_group_yoy": -0.2
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例0a11",
+            "group_cls4_insight_list_cls_3": "示例ad83",
+            "group_cls4_insight_list_group_name": "示例86a1",
+            "group_cls4_insight_list_period": "s_384150",
+            "group_cls4_insight_list_total_amount": 406442.46,
+            "group_cls4_insight_list_total_amount_last": 290705.76,
+            "group_cls4_insight_list_total_group_yoy": 0.8
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例1189",
+            "group_cls4_insight_list_cls_3": "示例92ea",
+            "group_cls4_insight_list_group_name": "示例b2a9",
+            "group_cls4_insight_list_period": "示例b6f0",
+            "group_cls4_insight_list_total_amount": 2027467.47,
+            "group_cls4_insight_list_total_amount_last": 2592457.2,
+            "group_cls4_insight_list_total_group_yoy": -0.15
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例b66b",
+            "group_cls4_insight_list_cls_3": "示例c146",
+            "group_cls4_insight_list_group_name": "示例c468",
+            "group_cls4_insight_list_period": "s_532ca0",
+            "group_cls4_insight_list_total_amount": 17415548.5,
+            "group_cls4_insight_list_total_amount_last": 10949638.64,
+            "group_cls4_insight_list_total_group_yoy": 0.73
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例9d8a",
+            "group_cls4_insight_list_cls_3": "示例4786",
+            "group_cls4_insight_list_group_name": "示例796c",
+            "group_cls4_insight_list_period": "s_43126f",
+            "group_cls4_insight_list_total_amount": 1229538.87,
+            "group_cls4_insight_list_total_amount_last": 733347.34,
+            "group_cls4_insight_list_total_group_yoy": 0.77
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例9d8a",
+            "group_cls4_insight_list_cls_3": "示例9c38",
+            "group_cls4_insight_list_group_name": "示例8e2e",
+            "group_cls4_insight_list_period": "s_6ddaa8",
+            "group_cls4_insight_list_total_amount": 57864757.69,
+            "group_cls4_insight_list_total_amount_last": 43170350.05,
+            "group_cls4_insight_list_total_group_yoy": 0.14
+          },
+          {
+            "group_cls4_insight_list_cls_1": "示例b846",
+            "group_cls4_insight_list_cls_2": "示例816f",
+            "group_cls4_insight_list_cls_3": "示例4d8b",
+            "group_cls4_insight_list_group_name": "示例71a0",
+            "group_cls4_insight_list_period": "s_384150",
+            "group_cls4_insight_list_total_amount": 19170874.48,
+            "group_cls4_insight_list_total_amount_last": 13729800.33,
+            "group_cls4_insight_list_total_group_yoy": 0.12
+          }
+        ]
+      },
+      "size": {
+        "width": 720,
+        "height": 460
+      },
+      "context": {
+        "isDashboard": true,
+        "minimal": false,
+        "titleHidden": false,
+        "fontFamily": "Noto Sans CJK SC",
+        "locale": "zh-CN"
+      }
+    }
+  ]
+}

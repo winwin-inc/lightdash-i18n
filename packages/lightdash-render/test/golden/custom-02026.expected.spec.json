@@ -1,0 +1,602 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "autosize": {
+    "contains": "padding",
+    "type": "pad"
+  },
+  "config": {
+    "view": {
+      "stroke": "transparent"
+    }
+  },
+  "data": {
+    "values": [
+      {
+        "_": 1.16,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例d5fb",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_47913a",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 40446231.08,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67
+      },
+      {
+        "_": 0.93,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例4431",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_a5f929",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 19765274.8,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67
+      },
+      {
+        "_": 0.6,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例d8ac",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_f06037",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 23537407.51,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67
+      },
+      {
+        "_": 0.23,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例702c",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_b80b9a",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 14854903.04,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67
+      },
+      {
+        "_": 0.5,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例585f",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_bed560",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 8942783.86,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67
+      },
+      {
+        "_": 0.33,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例e217",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_b09128",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 11148200.57,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67
+      },
+      {
+        "_": 0.24,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例b605",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_c61d3e",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 4392958.3,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67
+      },
+      {
+        "_": 0.25,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例d286",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_843248",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 3119152.03,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67
+      },
+      {
+        "_": 0.23,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例a10c",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_b8b8fc",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 7559441.44,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67
+      },
+      {
+        "_": 0.11,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例0730",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_5b7b7d",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 2239621.11,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67
+      },
+      {
+        "_": 0.04,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例37a2",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_5163c7",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 2572299.75,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67
+      },
+      {
+        "_": 0.04,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例6d2b",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_f22534",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 3457304.64,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67
+      },
+      {
+        "_": 0.08,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例390f",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_5b7b7d",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 1724439.09,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67
+      },
+      {
+        "_": 0.05,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例8ca6",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_c61d3e",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 1575101.84,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 35364273.42
+      },
+      {
+        "_": 0.04,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例58ac",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_5b7b7d",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 1656746.74,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67
+      },
+      {
+        "_": 0.05,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例0869",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_1a6e61",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 1449499.46,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67
+      },
+      {
+        "_": 0.04,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例97fd",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_d2fec0",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 592734.17,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 35364273.42
+      },
+      {
+        "_": 0.01,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例f543",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_9d7f1f",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 754896.66,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 38667624.67
+      },
+      {
+        "_": 0.01,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例cec7",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_f22534",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 461904.76,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 35364273.42
+      },
+      {
+        "_": 0.01,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例eace",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_9d7f1f",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 160729.44,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 25532334.87
+      },
+      {
+        "_": 0,
+        "report_newproduct_hotsales_cls_2": "示例91ba",
+        "report_newproduct_hotsales_cls_4": "示例a511",
+        "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_": "s_9d7f1f",
+        "report_newproduct_hotsales_region_name": "示例5cfe",
+        "report_newproduct_hotsales_total_amount": 51856.57,
+        "report_newproduct_hotsales_total_cls2_top100_amount": 19484505.19
+      }
+    ]
+  },
+  "padding": {
+    "bottom": 0,
+    "left": 10,
+    "right": 140,
+    "top": 0
+  },
+  "spacing": 0,
+  "transform": [
+    {
+      "as": "_share_label_y",
+      "calculate": "datum['_']"
+    },
+    {
+      "sort": [
+        {
+          "field": "_",
+          "order": "descending"
+        }
+      ]
+    }
+  ],
+  "vconcat": [
+    {
+      "encoding": {
+        "x": {
+          "field": "report_newproduct_hotsales_cls_4",
+          "scale": {
+            "padding": 0
+          },
+          "sort": {
+            "field": "_",
+            "order": "descending"
+          },
+          "type": "ordinal"
+        }
+      },
+      "height": 230,
+      "layer": [
+        {
+          "encoding": {
+            "color": {
+              "datum": "TOP100新品数",
+              "legend": {
+                "anchor": "middle",
+                "columns": 2,
+                "labelFontSize": 12,
+                "labelLimit": 0,
+                "legendX": {
+                  "expr": "width / 2 - 100"
+                },
+                "legendY": -30,
+                "orient": "none",
+                "symbolSize": 50,
+                "symbolType": "square"
+              },
+              "scale": {
+                "domain": [
+                  "TOP100新品数",
+                  "新品销售额占比(占TOP100SKU)"
+                ],
+                "range": [
+                  "#ed7d31",
+                  "#4472c4"
+                ]
+              }
+            },
+            "y": {
+              "axis": {
+                "domain": false,
+                "grid": false,
+                "labelColor": "#333",
+                "labelFontSize": 10,
+                "labelPadding": 10,
+                "tickCount": 10,
+                "tickSize": 0,
+                "ticks": false,
+                "title": "",
+                "titleAngle": -90,
+                "titleColor": "#333",
+                "titleFontSize": 15,
+                "titleFontWeight": "bold",
+                "titlePadding": 6
+              },
+              "field": "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_",
+              "scale": {
+                "nice": true,
+                "zero": true
+              },
+              "type": "quantitative"
+            }
+          },
+          "mark": {
+            "type": "bar",
+            "width": {
+              "band": 0.5
+            }
+          }
+        },
+        {
+          "encoding": {
+            "color": {
+              "datum": "新品销售额占比(占TOP100SKU)",
+              "legend": {
+                "symbolType": "circle"
+              },
+              "scale": {
+                "domain": [
+                  "TOP100新品数",
+                  "新品销售额占比(占TOP100SKU)"
+                ],
+                "range": [
+                  "#ed7d31",
+                  "#4472c4"
+                ]
+              }
+            },
+            "y": {
+              "axis": {
+                "domain": false,
+                "format": ".2%",
+                "grid": false,
+                "labelColor": "#333",
+                "labelFontSize": 10,
+                "labelPadding": 10,
+                "orient": "right",
+                "tickCount": 6,
+                "tickSize": 0,
+                "ticks": false,
+                "title": "",
+                "titleAngle": 90,
+                "titleColor": "#333",
+                "titleFontSize": 15,
+                "titleFontWeight": "bold",
+                "titlePadding": 10
+              },
+              "field": "_",
+              "scale": {
+                "nice": true,
+                "zero": true
+              },
+              "type": "quantitative"
+            }
+          },
+          "mark": {
+            "interpolate": "linear",
+            "point": {
+              "fill": "#4472c4",
+              "size": 30,
+              "stroke": "#4472c4",
+              "strokeWidth": 2
+            },
+            "strokeWidth": 1.6,
+            "type": "line"
+          }
+        },
+        {
+          "encoding": {
+            "text": {
+              "field": "_",
+              "format": ".1%",
+              "type": "quantitative"
+            },
+            "y": {
+              "field": "_",
+              "type": "quantitative"
+            }
+          },
+          "mark": {
+            "align": "center",
+            "baseline": "bottom",
+            "color": "#070707",
+            "dy": -8,
+            "fontFamily": "sans-serif",
+            "fontSize": 12,
+            "fontWeight": "bold",
+            "type": "text"
+          }
+        }
+      ],
+      "resolve": {
+        "scale": {
+          "y": "independent"
+        }
+      },
+      "width": 570
+    },
+    {
+      "encoding": {
+        "x": {
+          "field": "report_newproduct_hotsales_cls_4",
+          "scale": {
+            "padding": 0
+          },
+          "sort": {
+            "field": "_",
+            "order": "descending"
+          },
+          "type": "ordinal"
+        }
+      },
+      "height": 110,
+      "layer": [
+        {
+          "encoding": {
+            "fill": {
+              "value": "transparent"
+            }
+          },
+          "mark": {
+            "stroke": "#999",
+            "strokeWidth": 1.5,
+            "type": "rect"
+          }
+        },
+        {
+          "encoding": {
+            "x": {
+              "value": 0
+            },
+            "x2": {
+              "value": "width"
+            },
+            "y": {
+              "value": 36
+            }
+          },
+          "mark": {
+            "stroke": "#999",
+            "strokeWidth": 1,
+            "type": "rule"
+          }
+        },
+        {
+          "encoding": {
+            "x": {
+              "value": 0
+            },
+            "x2": {
+              "value": "width"
+            },
+            "y": {
+              "value": 72
+            }
+          },
+          "mark": {
+            "stroke": "#999",
+            "strokeWidth": 1,
+            "type": "rule"
+          }
+        },
+        {
+          "encoding": {
+            "x": {
+              "value": 0
+            },
+            "y": {
+              "value": 0
+            },
+            "y2": {
+              "value": "height"
+            }
+          },
+          "mark": {
+            "stroke": "#999",
+            "strokeWidth": 1,
+            "type": "rule"
+          }
+        },
+        {
+          "encoding": {
+            "text": {
+              "value": "四级类目"
+            },
+            "x": {
+              "value": 0
+            },
+            "y": {
+              "value": 18
+            }
+          },
+          "mark": {
+            "align": "right",
+            "baseline": "middle",
+            "color": "#333",
+            "dx": -10,
+            "fontFamily": "sans-serif",
+            "fontSize": 12,
+            "fontWeight": "normal",
+            "type": "text"
+          }
+        },
+        {
+          "encoding": {
+            "text": {
+              "value": "TOP100新品数"
+            },
+            "x": {
+              "value": 0
+            },
+            "y": {
+              "value": 54
+            }
+          },
+          "mark": {
+            "align": "right",
+            "baseline": "middle",
+            "color": "#333",
+            "dx": -10,
+            "fontFamily": "sans-serif",
+            "fontSize": 12,
+            "fontWeight": "normal",
+            "type": "text"
+          }
+        },
+        {
+          "encoding": {
+            "text": {
+              "value": "新品销售额占比"
+            },
+            "x": {
+              "value": 0
+            },
+            "y": {
+              "value": 90
+            }
+          },
+          "mark": {
+            "align": "right",
+            "baseline": "middle",
+            "color": "#333",
+            "dx": -10,
+            "fontFamily": "sans-serif",
+            "fontSize": 12,
+            "fontWeight": "normal",
+            "type": "text"
+          }
+        },
+        {
+          "encoding": {
+            "text": {
+              "field": "report_newproduct_hotsales_cls_4"
+            }
+          },
+          "mark": {
+            "align": "center",
+            "baseline": "middle",
+            "color": "#333",
+            "dy": -38,
+            "fontFamily": "sans-serif",
+            "fontSize": 9,
+            "lineBreak": "\n",
+            "type": "text",
+            "width": 68,
+            "wrap": true
+          }
+        },
+        {
+          "encoding": {
+            "text": {
+              "field": "report_newproduct_hotsales_product_id_t_o_p100_s_k_u_",
+              "format": ".0f"
+            }
+          },
+          "mark": {
+            "align": "center",
+            "baseline": "middle",
+            "color": "#ed7d31",
+            "dy": 0,
+            "fontFamily": "sans-serif",
+            "fontSize": 13,
+            "type": "text"
+          }
+        },
+        {
+          "encoding": {
+            "text": {
+              "field": "_",
+              "format": ".1%"
+            }
+          },
+          "mark": {
+            "align": "center",
+            "baseline": "middle",
+            "color": "#4472c4",
+            "dy": 38,
+            "fontFamily": "sans-serif",
+            "fontSize": 13,
+            "type": "text"
+          }
+        }
+      ],
+      "view": {
+        "stroke": "transparent"
+      },
+      "width": 570
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+<svg width="500" height="320" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 500 320">
+<rect width="500" height="320" x="0" y="0" fill="#ffffff"></rect>
+<polyline points="250 84.2 250 84.2" fill="none" pointer-events="visible" stroke="#111111" class="zr-cls-0"></polyline>
+<polyline points="250 152.5 250 152.5" fill="none" pointer-events="visible" stroke="#fc8452" class="zr-cls-0"></polyline>
+<polyline points="250 220.8 250 220.8" fill="none" pointer-events="visible" stroke="#91cc75" class="zr-cls-0"></polyline>
+<polygon points="80 50 420 50 318 118.3 182 118.3" fill="#111111" stroke="#fff" stroke-linejoin="round" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr-cls-1"></polygon>
+<polygon points="182 118.3 318 118.3 270.4 186.7 229.6 186.7" fill="#fc8452" stroke="#fff" stroke-linejoin="round" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr-cls-2"></polygon>
+<polygon points="229.6 186.7 270.4 186.7 250 255 250 255" fill="#91cc75" stroke="#fff" stroke-linejoin="round" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr-cls-3"></polygon>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" xml:space="preserve" x="250" y="84.16666666666666" fill="#ccc" stroke="#111111" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">曝光: 100% - 1,000</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" xml:space="preserve" x="250" y="152.5" fill="#333">加购: 40% - 400</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" xml:space="preserve" x="250" y="220.83333333333331" fill="#333">支付: 12% - 120</text>
+<path d="M-5 -5l191 0l0 26l-191 0Z" transform="translate(159.5 5)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#b7b9be" stroke-width="0" class="zr-cls-4"></path>
+<path d="M3.5 0L21.5 0A3.5 3.5 0 0 1 25 3.5L25 10.5A3.5 3.5 0 0 1 21.5 14L3.5 14A3.5 3.5 0 0 1 0 10.5L0 3.5A3.5 3.5 0 0 1 3.5 0" transform="translate(160.5 6)" fill="#111111" stroke="#fff" stroke-width="2" stroke-linecap="butt" stroke-miterlimit="10" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-4"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:sans-serif;" x="30" y="7" transform="translate(160.5 6)" fill="#54555a">曝光</text>
+<path d="M-1 -1l55 0l0 16l-55 0Z" transform="translate(160.5 6)" fill="none" pointer-events="visible" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="legend" class="zr-cls-5"></path>
+<path d="M3.5 0L21.5 0A3.5 3.5 0 0 1 25 3.5L25 10.5A3.5 3.5 0 0 1 21.5 14L3.5 14A3.5 3.5 0 0 1 0 10.5L0 3.5A3.5 3.5 0 0 1 3.5 0" transform="translate(223.5 6)" fill="#fc8452" stroke="#fff" stroke-width="2" stroke-linecap="butt" stroke-miterlimit="10" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-4"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:sans-serif;" x="30" y="7" transform="translate(223.5 6)" fill="#54555a">加购</text>
+<path d="M-1 -1l55 0l0 16l-55 0Z" transform="translate(223.5 6)" fill="none" pointer-events="visible" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="legend" class="zr-cls-5"></path>
+<path d="M3.5 0L21.5 0A3.5 3.5 0 0 1 25 3.5L25 10.5A3.5 3.5 0 0 1 21.5 14L3.5 14A3.5 3.5 0 0 1 0 10.5L0 3.5A3.5 3.5 0 0 1 3.5 0" transform="translate(286.5 6)" fill="#91cc75" stroke="#fff" stroke-width="2" stroke-linecap="butt" stroke-miterlimit="10" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="legend" ecmeta_silent="true" class="zr-cls-4"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:sans-serif;" x="30" y="7" transform="translate(286.5 6)" fill="#54555a">支付</text>
+<path d="M-1 -1l55 0l0 16l-55 0Z" transform="translate(286.5 6)" fill="none" pointer-events="visible" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="legend" class="zr-cls-5"></path>
+<style ><![CDATA[
+.zr-cls-0:hover {
+cursor:pointer;
+}
+.zr-cls-1:hover {
+cursor:pointer;
+fill:rgba(18,18,18,1);
+}
+.zr-cls-2:hover {
+cursor:pointer;
+fill:rgba(255,145,90,1);
+}
+.zr-cls-3:hover {
+cursor:pointer;
+fill:rgba(159,224,128,1);
+}
+.zr-cls-4:hover {
+pointer-events:none;
+}
+.zr-cls-5:hover {
+cursor:pointer;
+fill:rgba(0,0,0,0);
+}
+
+]]>
+
+</style>
+</svg>

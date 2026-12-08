@@ -1,0 +1,46 @@
+<svg width="480" height="280" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 480 280">
+<rect width="480" height="280" x="0" y="0" fill="#ffffff"></rect>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;font-weight:bold;" y="-6" transform="matrix(0,-1,1,0,63.24,150)" fill="#54555a">Amount</text>
+<path d="M83.5 230L83.5 70" fill="none" pointer-events="visible" stroke="#54555a" stroke-linecap="round" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;font-weight:bold;" xml:space="preserve" y="6" transform="translate(259.12 260)" fill="#54555a">Created month</text>
+<path d="M83.2 230.5L435 230.5" fill="none" pointer-events="visible" stroke="#54555a" stroke-linecap="round" class="zr-cls-0"></path>
+<path d="M83.2 230.5L78.2 230.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M83.2 203.5L78.2 203.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M83.2 176.5L78.2 176.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M83.2 150.5L78.2 150.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M83.2 123.5L78.2 123.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M83.2 96.5L78.2 96.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M83.2 70.5L78.2 70.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M83.5 230L83.5 235" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M142.5 230L142.5 235" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M263.5 230L263.5 235" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M376.5 230L376.5 235" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M435.5 230L435.5 235" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:sans-serif;" transform="translate(75.24 230)" fill="#54555a">0.00</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:sans-serif;" transform="translate(75.24 203.3333)" fill="#54555a">2.00</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:sans-serif;" transform="translate(75.24 176.6667)" fill="#54555a">4.00</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:sans-serif;" transform="translate(75.24 150)" fill="#54555a">6.00</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:sans-serif;" transform="translate(75.24 123.3333)" fill="#54555a">8.00</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:sans-serif;" transform="translate(75.24 96.6667)" fill="#54555a">10.00</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:sans-serif;" transform="translate(75.24 70)" fill="#54555a">12.00</text>
+<text dominant-baseline="central" text-anchor="middle" style="font: normal normal 12px sans-serif" y="6" transform="translate(83.24 238)" fill="#54555a">2023-12</text>
+<text dominant-baseline="central" text-anchor="middle" style="font: normal normal 12px sans-serif" y="6" transform="translate(263.0275 238)" fill="#54555a">2024-02</text>
+<text dominant-baseline="central" text-anchor="middle" style="font: normal normal 12px sans-serif" y="6" transform="translate(376.344 238)" fill="#54555a">2024-03</text>
+<text dominant-baseline="central" text-anchor="middle" style="font: normal normal 12px sans-serif" y="6" transform="translate(435 238)" fill="#54555a">2024-03</text>
+<text dominant-baseline="central" text-anchor="middle" style="font: normal normal 12px sans-serif" y="6" transform="translate(141.896 238)" fill="#54555a">2024-01</text>
+<path d="M102.8 230l78.2 0l0 -133.3l-78.2 0Z" fill="#5470c6" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr-cls-1"></path>
+<path d="M223.9 230l78.2 0l0 -146.7l-78.2 0Z" fill="#5470c6" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr-cls-1"></path>
+<path d="M337.2 230l78.2 0l0 -160l-78.2 0Z" fill="#5470c6" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr-cls-1"></path>
+<style ><![CDATA[
+.zr-cls-0:hover {
+pointer-events:none;
+}
+.zr-cls-1:hover {
+cursor:pointer;
+fill:rgba(92,123,217,1);
+}
+
+]]>
+
+</style>
+</svg>

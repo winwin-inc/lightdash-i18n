@@ -1,0 +1,2096 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "1763366814866",
+      "type": "cartesian",
+      "chart": {
+        "chartConfig": {
+          "type": "cartesian",
+          "config": {
+            "layout": {
+              "stack": "none",
+              "xField": "report_newproduct_evaluation_pay_month_diff_month",
+              "yField": [
+                "report_newproduct_evaluation_total_weighted_market_ratio",
+                "report_newproduct_evaluation_total_datum_weighted_market_ratio"
+              ],
+              "flipAxes": false,
+              "baselineStyle": {
+                "width": 4
+              },
+              "baselineFieldIds": [
+                "report_newproduct_evaluation_total_datum_weighted_market_ratio"
+              ]
+            },
+            "metadata": {
+              "report_newproduct_evaluation_total_datum_weighted_market_ratio.__lightdash_baseline_merged__": {
+                "color": "#0143c6"
+              }
+            },
+            "eChartsConfig": {
+              "grid": {
+                "top": "70px",
+                "left": "25px",
+                "right": "25px",
+                "bottom": "30px",
+                "containLabel": true
+              },
+              "xAxis": [
+                {
+                  "name": "加权铺市率 = 商品所售门店的类目销售额 / 类目销售额",
+                  "rotate": 45
+                }
+              ],
+              "legend": {
+                "top": "0px",
+                "type": "scroll"
+              },
+              "series": [
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例0946"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false,
+                  "hideMetricName": true
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例20eb"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例e8ad"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例f101"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "三得利乌龙茶清香乌龙味无糖900ml(6972549662527)"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例cad4"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例6a20"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例f9f3"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例19ab"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例c19c"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例88eb"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例7575"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例7710"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例f1ca"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "三得利莲雾西瓜龙井茶350ml(6972549662541)"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "三得利覆盆子巴西莓红茶350ml(6972549662565)"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "东方树叶生普洱茶原味茶饮料335ml*8(6921168564378)"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例f594"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例0ece"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例6955"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "东鹏果之茶西柚茉莉555ml*24(6934502303588)"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例c328"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例1232"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "东鹏焙好茶凤凰单枞茶饮料无糖500ml*24(6934502304752)"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例87e5"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例21eb"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例8e02"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例0a52"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例8e27"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例93ed"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "东鹏焙好茶茉莉绿茶无糖原味1L*12(6934502305773)"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例4185"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例a464"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例8964"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例4e84"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例a1ed"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "中沃冰茶百香果柠檬红茶碳酸茶饮料低糖1.25L(6927573158904)"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "中沃冰茶碳酸茶饮料柠檬红茶1.25L(6927573158898)"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "今麦郎冰红茶1L*8(6939729915477)"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例609d"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "今麦郎冰红茶500ml*15(6939729915422)"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "今麦郎同福爆品冰红茶1L(6939729915484)"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例8440"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例b657"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例aab7"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例f010"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例e231"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例40ed"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例0d08"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例bfb5"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例aa89"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例4c33"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例ca8f"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例1be9"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例7e49"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例a10e"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例8241"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "元气森林冰茶减糖冰爆柠檬味280ml(6937003711111)"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "元气森林冰茶减糖白桃茉莉味280ml(6937003711128)"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例af9c"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "农夫山泉东方树叶桂花乌龙茶饮料500ml(6921168564460)"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例cc1c"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例8f1f"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "农夫山泉东方树叶菊花普洱复合茶饮料500ml*15(6921168562596)"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例a6c4"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例5b31"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例d74d"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例6874"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例7fec"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例2616"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例ef07"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例da7c"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "示例d100"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "娃哈哈低糖茉莉花茶低糖调味茶饮料500ml*15(6902083826383)"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "color": "#0143c6",
+                  "label": {
+                    "show": true,
+                    "position": "top"
+                  },
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_evaluation_pay_month_diff_month"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_evaluation_total_datum_weighted_market_ratio",
+                      "pivotValues": [
+                        {
+                          "field": "report_newproduct_evaluation_pro_name",
+                          "value": "__lightdash_baseline_merged__"
+                        }
+                      ]
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 0,
+                  "filledSymbol": true,
+                  "isFilteredOut": false,
+                  "hideMetricName": true
+                }
+              ],
+              "tooltip": ""
+            }
+          }
+        },
+        "metricQuery": {
+          "exploreName": "report_newproduct_evaluation",
+          "dimensions": [
+            "report_newproduct_evaluation_pay_month_diff",
+            "report_newproduct_evaluation_pay_month_diff_month",
+            "report_newproduct_evaluation_pro_name"
+          ],
+          "metrics": [
+            "report_newproduct_evaluation_total_weighted_market_ratio",
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio"
+          ],
+          "filters": {
+            "dimensions": {
+              "id": "454f1818-18a1-4f64-ba63-240967c10460",
+              "and": [
+                {
+                  "id": "049fd0cf-1b01-4a78-b605-dba957094393",
+                  "target": {
+                    "fieldId": "report_newproduct_evaluation_cls_2"
+                  },
+                  "values": [
+                    "示例b98a"
+                  ],
+                  "operator": "equals",
+                  "required": false
+                },
+                {
+                  "id": "857b5114-36ae-49aa-9b74-0e2df2917eb4",
+                  "target": {
+                    "fieldId": "report_newproduct_evaluation_cls_4"
+                  },
+                  "values": [
+                    "示例287e"
+                  ],
+                  "operator": "equals",
+                  "required": false
+                }
+              ]
+            }
+          },
+          "sorts": [
+            {
+              "fieldId": "report_newproduct_evaluation_pay_month_diff",
+              "descending": false
+            }
+          ],
+          "limit": 30,
+          "metricOverrides": {
+            "report_newproduct_evaluation_total_weighted_market_ratio": {
+              "formatOptions": {
+                "type": "percent",
+                "round": 2,
+                "separator": "default"
+              }
+            },
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": {
+              "formatOptions": {
+                "type": "percent",
+                "round": 2,
+                "separator": "default"
+              }
+            }
+          },
+          "tableCalculations": [],
+          "additionalMetrics": [],
+          "customDimensions": []
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "report_newproduct_evaluation_pay_month_diff",
+            "report_newproduct_evaluation_pay_month_diff_month",
+            "report_newproduct_evaluation_pro_name",
+            "report_newproduct_evaluation_total_weighted_market_ratio",
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio"
+          ]
+        },
+        "pivotConfig": {
+          "columns": [
+            "report_newproduct_evaluation_pro_name"
+          ]
+        }
+      },
+      "results": {
+        "totalResults": 30,
+        "warnings": [],
+        "fields": {
+          "report_newproduct_evaluation_pay_month_diff": {
+            "sql": "${TABLE}.pay_month_diff",
+            "name": "pay_month_diff",
+            "type": "string",
+            "index": 17,
+            "label": "相差月份",
+            "table": "report_newproduct_evaluation",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "C60新品评估-黑马快报",
+            "compiledSql": "\"report_newproduct_evaluation\".pay_month_diff",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "report_newproduct_evaluation"
+            ]
+          },
+          "report_newproduct_evaluation_pay_month_diff_month": {
+            "sql": "${TABLE}.pay_month_diff_month",
+            "name": "pay_month_diff_month",
+            "type": "string",
+            "index": 18,
+            "label": "上市第几个月",
+            "table": "report_newproduct_evaluation",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "C60新品评估-黑马快报",
+            "compiledSql": "\"report_newproduct_evaluation\".pay_month_diff_month",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "report_newproduct_evaluation"
+            ]
+          },
+          "report_newproduct_evaluation_pro_name": {
+            "sql": "${TABLE}.pro_name",
+            "name": "pro_name",
+            "type": "string",
+            "index": 8,
+            "label": "pro_name",
+            "table": "report_newproduct_evaluation",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "C60新品评估-黑马快报",
+            "compiledSql": "\"report_newproduct_evaluation\".pro_name",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "report_newproduct_evaluation"
+            ]
+          },
+          "report_newproduct_evaluation_total_weighted_market_ratio": {
+            "sql": "sum(weighted_market_ratio)",
+            "name": "total_weighted_market_ratio",
+            "type": "number",
+            "index": 9,
+            "label": "加权铺市率",
+            "table": "report_newproduct_evaluation",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "C60新品评估-黑马快报",
+            "compiledSql": "sum(weighted_market_ratio)",
+            "tablesReferences": [
+              "report_newproduct_evaluation"
+            ],
+            "dimensionReference": "report_newproduct_evaluation_weighted_market_ratio",
+            "format": "#,##0.00%"
+          },
+          "report_newproduct_evaluation_total_datum_weighted_market_ratio": {
+            "sql": "sum(datum_weighted_market_ratio)",
+            "name": "total_datum_weighted_market_ratio",
+            "type": "number",
+            "index": 5,
+            "label": "加权铺市率基准线",
+            "table": "report_newproduct_evaluation",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "C60新品评估-黑马快报",
+            "compiledSql": "sum(datum_weighted_market_ratio)",
+            "tablesReferences": [
+              "report_newproduct_evaluation"
+            ],
+            "dimensionReference": "report_newproduct_evaluation_datum_weighted_market_ratio",
+            "format": "#,##0.00%"
+          }
+        },
+        "columns": {
+          "report_newproduct_evaluation_pro_name": {
+            "type": "string",
+            "label": "C60新品评估-黑马快报 pro_name",
+            "reference": "report_newproduct_evaluation_pro_name",
+            "provenance": {
+              "fieldId": "report_newproduct_evaluation_pro_name"
+            },
+            "name": "report_newproduct_evaluation_pro_name"
+          },
+          "report_newproduct_evaluation_pay_month_diff": {
+            "type": "number",
+            "label": "C60新品评估-黑马快报 相差月份",
+            "reference": "report_newproduct_evaluation_pay_month_diff",
+            "provenance": {
+              "fieldId": "report_newproduct_evaluation_pay_month_diff"
+            },
+            "name": "report_newproduct_evaluation_pay_month_diff"
+          },
+          "report_newproduct_evaluation_pay_month_diff_month": {
+            "type": "string",
+            "label": "C60新品评估-黑马快报 上市第几个月",
+            "reference": "report_newproduct_evaluation_pay_month_diff_month",
+            "provenance": {
+              "fieldId": "report_newproduct_evaluation_pay_month_diff_month"
+            },
+            "name": "report_newproduct_evaluation_pay_month_diff_month"
+          },
+          "report_newproduct_evaluation_total_weighted_market_ratio": {
+            "type": "number",
+            "label": "C60新品评估-黑马快报 加权铺市率",
+            "format": "#,##0.00%",
+            "reference": "report_newproduct_evaluation_total_weighted_market_ratio",
+            "provenance": {
+              "fieldId": "report_newproduct_evaluation_total_weighted_market_ratio"
+            },
+            "name": "report_newproduct_evaluation_total_weighted_market_ratio"
+          },
+          "report_newproduct_evaluation_total_datum_weighted_market_ratio": {
+            "type": "number",
+            "label": "C60新品评估-黑马快报 加权铺市率基准线",
+            "format": "#,##0.00%",
+            "reference": "report_newproduct_evaluation_total_datum_weighted_market_ratio",
+            "provenance": {
+              "fieldId": "report_newproduct_evaluation_total_datum_weighted_market_ratio"
+            },
+            "name": "report_newproduct_evaluation_total_datum_weighted_market_ratio"
+          }
+        },
+        "rows": [
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例81dd",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例cd75",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例dc53",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例f9f3",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例a10e",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例8acd",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例cad4",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例7fec",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.02,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例ec27",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例ab89",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例5b36",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例e451",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例71d5",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例1d5d",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例2886",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例3adf",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例94b2",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例f594",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例75ee",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.03,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例add4",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例ed8a",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例6a56",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例aa89",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例541b",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例47f0",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例cc1c",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.05,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例87e5",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.01,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例7710",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例c6ab",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          },
+          {
+            "report_newproduct_evaluation_pay_month_diff": "s_96de4d",
+            "report_newproduct_evaluation_pay_month_diff_month": "示例9285",
+            "report_newproduct_evaluation_pro_name": "示例a1ed",
+            "report_newproduct_evaluation_total_weighted_market_ratio": 0.0,
+            "report_newproduct_evaluation_total_datum_weighted_market_ratio": 0.01
+          }
+        ]
+      },
+      "size": {
+        "width": 720,
+        "height": 460
+      },
+      "context": {
+        "isDashboard": true,
+        "minimal": false,
+        "titleHidden": false,
+        "fontFamily": "Noto Sans CJK SC",
+        "locale": "zh-CN"
+      }
+    }
+  ]
+}

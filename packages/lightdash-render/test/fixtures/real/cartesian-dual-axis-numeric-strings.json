@@ -1,0 +1,387 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "6eabd",
+      "type": "cartesian",
+      "chart": {
+        "chartConfig": {
+          "type": "cartesian",
+          "config": {
+            "layout": {
+              "xField": "_",
+              "yField": [
+                "ads_touziren_people_active_total_user_count",
+                "__1"
+              ],
+              "showGridY": false
+            },
+            "eChartsConfig": {
+              "xAxis": [
+                {
+                  "name": " "
+                }
+              ],
+              "yAxis": [
+                {
+                  "max": "30000",
+                  "min": "-20000"
+                },
+                {
+                  "max": "0.06",
+                  "min": "-0.04"
+                }
+              ],
+              "legend": {
+                "top": "10px"
+              },
+              "series": [
+                {
+                  "type": "bar",
+                  "encode": {
+                    "xRef": {
+                      "field": "_"
+                    },
+                    "yRef": {
+                      "field": "ads_touziren_people_active_total_user_count"
+                    }
+                  },
+                  "yAxisIndex": 0,
+                  "isFilteredOut": false
+                },
+                {
+                  "type": "line",
+                  "encode": {
+                    "xRef": {
+                      "field": "_"
+                    },
+                    "yRef": {
+                      "field": "__1"
+                    }
+                  },
+                  "showSymbol": true,
+                  "yAxisIndex": 1,
+                  "isFilteredOut": false
+                }
+              ],
+              "tooltip": ""
+            }
+          }
+        },
+        "metricQuery": {
+          "exploreName": "ads_touziren_people_active",
+          "dimensions": [
+            "ads_touziren_people_active_active_month"
+          ],
+          "metrics": [
+            "ads_touziren_people_active_total_user_count"
+          ],
+          "filters": {},
+          "sorts": [
+            {
+              "fieldId": "ads_touziren_people_active_active_month",
+              "descending": false
+            }
+          ],
+          "limit": 500,
+          "metricOverrides": {},
+          "tableCalculations": [
+            {
+              "name": "_",
+              "displayName": "月份",
+              "sql": "substr(${ads_touziren_people_active.active_month},1,6)",
+              "format": {
+                "type": "default",
+                "separator": "default"
+              },
+              "type": "string"
+            },
+            {
+              "name": "__1",
+              "displayName": "活跃用户数环比",
+              "sql": "${ads_touziren_people_active.total_user_count}*1.0/lag(${ads_touziren_people_active.total_user_count},1,null)over(partition by 1 order by ${ads_touziren_people_active.active_month}) - 1",
+              "format": {
+                "type": "percent",
+                "round": 2,
+                "separator": "default"
+              },
+              "type": "number"
+            }
+          ],
+          "additionalMetrics": [],
+          "customDimensions": []
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "ads_touziren_people_active_active_month",
+            "_",
+            "ads_touziren_people_active_total_user_count",
+            "__1"
+          ]
+        }
+      },
+      "results": {
+        "totalResults": 24,
+        "warnings": [],
+        "fields": {
+          "ads_touziren_people_active_active_month": {
+            "sql": "${TABLE}.active_month",
+            "name": "active_month",
+            "type": "string",
+            "index": 0,
+            "label": "月份",
+            "table": "ads_touziren_people_active",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "小程序活跃用户统计",
+            "compiledSql": "\"ads_touziren_people_active\".active_month",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_touziren_people_active"
+            ]
+          },
+          "ads_touziren_people_active_total_user_count": {
+            "sql": "sum(user_count)",
+            "name": "total_user_count",
+            "type": "number",
+            "index": 0,
+            "label": "活跃用户数",
+            "table": "ads_touziren_people_active",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "小程序活跃用户统计",
+            "compiledSql": "sum(user_count)",
+            "tablesReferences": [
+              "ads_touziren_people_active"
+            ],
+            "dimensionReference": "ads_touziren_people_active_user_count"
+          },
+          "_": {
+            "name": "_",
+            "displayName": "月份",
+            "format": {
+              "type": "default",
+              "separator": "default"
+            },
+            "type": "string",
+            "sql": "substr(${ads_touziren_people_active.active_month},1,6)"
+          },
+          "__1": {
+            "name": "__1",
+            "displayName": "活跃用户数环比",
+            "format": {
+              "type": "percent",
+              "round": 2,
+              "separator": "default"
+            },
+            "type": "number",
+            "sql": "${ads_touziren_people_active.total_user_count}*1.0/lag(${ads_touziren_people_active.total_user_count},1,null)over(partition by 1 order by ${ads_touziren_people_active.active_month}) - 1"
+          }
+        },
+        "columns": {
+          "_": {
+            "type": "string",
+            "label": "月份",
+            "reference": "_",
+            "formatOptions": {
+              "type": "default",
+              "separator": "default"
+            },
+            "name": "_"
+          },
+          "__1": {
+            "type": "number",
+            "label": "活跃用户数环比",
+            "format": "#,##0.00%",
+            "reference": "__1",
+            "separator": "default",
+            "name": "__1"
+          },
+          "ads_touziren_people_active_active_month": {
+            "type": "string",
+            "label": "小程序活跃用户统计 月份",
+            "reference": "ads_touziren_people_active_active_month",
+            "provenance": {
+              "fieldId": "ads_touziren_people_active_active_month"
+            },
+            "name": "ads_touziren_people_active_active_month"
+          },
+          "ads_touziren_people_active_total_user_count": {
+            "type": "number",
+            "label": "小程序活跃用户统计 活跃用户数",
+            "format": "#,##0.000",
+            "reference": "ads_touziren_people_active_total_user_count",
+            "provenance": {
+              "fieldId": "ads_touziren_people_active_total_user_count"
+            },
+            "name": "ads_touziren_people_active_total_user_count"
+          }
+        },
+        "rows": [
+          {
+            "ads_touziren_people_active_active_month": "20170226",
+            "ads_touziren_people_active_total_user_count": "17263",
+            "_": "169688",
+            "__1": null
+          },
+          {
+            "ads_touziren_people_active_active_month": "20060517",
+            "ads_touziren_people_active_total_user_count": "12094",
+            "_": "265769",
+            "__1": 0.03
+          },
+          {
+            "ads_touziren_people_active_active_month": "20211017",
+            "ads_touziren_people_active_total_user_count": "25994",
+            "_": "136562",
+            "__1": -0.02
+          },
+          {
+            "ads_touziren_people_active_active_month": "20210602",
+            "ads_touziren_people_active_total_user_count": "19357",
+            "_": "121923",
+            "__1": 0.01
+          },
+          {
+            "ads_touziren_people_active_active_month": "20111104",
+            "ads_touziren_people_active_total_user_count": "12421",
+            "_": "244552",
+            "__1": -0.01
+          },
+          {
+            "ads_touziren_people_active_active_month": "20240613",
+            "ads_touziren_people_active_total_user_count": "13979",
+            "_": "234271",
+            "__1": 0.0
+          },
+          {
+            "ads_touziren_people_active_active_month": "20010421",
+            "ads_touziren_people_active_total_user_count": "27051",
+            "_": "276637",
+            "__1": 0.05
+          },
+          {
+            "ads_touziren_people_active_active_month": "20110318",
+            "ads_touziren_people_active_total_user_count": "9716",
+            "_": "118084",
+            "__1": -0.01
+          },
+          {
+            "ads_touziren_people_active_active_month": "20060618",
+            "ads_touziren_people_active_total_user_count": "19421",
+            "_": "205086",
+            "__1": -0.01
+          },
+          {
+            "ads_touziren_people_active_active_month": "20190319",
+            "ads_touziren_people_active_total_user_count": "11266",
+            "_": "216168",
+            "__1": -0.0
+          },
+          {
+            "ads_touziren_people_active_active_month": "20070601",
+            "ads_touziren_people_active_total_user_count": "21884",
+            "_": "223731",
+            "__1": 0.0
+          },
+          {
+            "ads_touziren_people_active_active_month": "20130405",
+            "ads_touziren_people_active_total_user_count": "13576",
+            "_": "102265",
+            "__1": -0.03
+          },
+          {
+            "ads_touziren_people_active_active_month": "20130123",
+            "ads_touziren_people_active_total_user_count": "9824",
+            "_": "122916",
+            "__1": 0.0
+          },
+          {
+            "ads_touziren_people_active_active_month": "20150719",
+            "ads_touziren_people_active_total_user_count": "21474",
+            "_": "193148",
+            "__1": -0.01
+          },
+          {
+            "ads_touziren_people_active_active_month": "20170112",
+            "ads_touziren_people_active_total_user_count": "14919",
+            "_": "186753",
+            "__1": -0.0
+          },
+          {
+            "ads_touziren_people_active_active_month": "20080822",
+            "ads_touziren_people_active_total_user_count": "15557",
+            "_": "149532",
+            "__1": -0.01
+          },
+          {
+            "ads_touziren_people_active_active_month": "20170823",
+            "ads_touziren_people_active_total_user_count": "16794",
+            "_": "111582",
+            "__1": -0.01
+          },
+          {
+            "ads_touziren_people_active_active_month": "20220309",
+            "ads_touziren_people_active_total_user_count": "24458",
+            "_": "181614",
+            "__1": 0.0
+          },
+          {
+            "ads_touziren_people_active_active_month": "20201212",
+            "ads_touziren_people_active_total_user_count": "24780",
+            "_": "300117",
+            "__1": -0.02
+          },
+          {
+            "ads_touziren_people_active_active_month": "20180909",
+            "ads_touziren_people_active_total_user_count": "19621",
+            "_": "119699",
+            "__1": -0.01
+          },
+          {
+            "ads_touziren_people_active_active_month": "20240827",
+            "ads_touziren_people_active_total_user_count": "15146",
+            "_": "171972",
+            "__1": -0.03
+          },
+          {
+            "ads_touziren_people_active_active_month": "20110222",
+            "ads_touziren_people_active_total_user_count": "24953",
+            "_": "174149",
+            "__1": -0.01
+          },
+          {
+            "ads_touziren_people_active_active_month": "20190916",
+            "ads_touziren_people_active_total_user_count": "11621",
+            "_": "116995",
+            "__1": -0.01
+          },
+          {
+            "ads_touziren_people_active_active_month": "20020525",
+            "ads_touziren_people_active_total_user_count": "9315",
+            "_": "284957",
+            "__1": -0.02
+          }
+        ]
+      },
+      "size": {
+        "width": 720,
+        "height": 460
+      },
+      "context": {
+        "isDashboard": true,
+        "minimal": false,
+        "titleHidden": false,
+        "fontFamily": "Noto Sans CJK SC",
+        "locale": "zh-CN"
+      }
+    }
+  ]
+}
