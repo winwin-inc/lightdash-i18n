@@ -1117,7 +1117,20 @@
     "replies": "replies"
   },
   "features_date_zoom": {
-    "sync_chart_colors": "Sync chart colors"
+    "add_date_zoom": "Add date zoom",
+    "date_zoom": "Date zoom",
+    "guanularity": "Granularity",
+    "default": "Default",
+    "delete_zoom": "Remove zoom",
+    "on": "on",
+    "sync_chart_colors": "Sync chart colors",
+    "options": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "quarter": "Quarter",
+      "year": "Year"
+    }
   },
   "dashboard": {
     "color_palette": "Colors",
