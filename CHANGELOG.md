@@ -7,6 +7,19 @@
 > -   自 **v2.0** 起产品主版本独立编号
 
 
+## v2.8.7-test.1 (2026-12-08)
+
+> 验证 tag（`v2.8.7-test.1`）：**重新放开日期缩放（Date Zoom）**。基于 `v2.8.7` 回滚 10 月的隐藏改动，
+> 供业务在预发确认价值；确认后按需并入正式版。
+
+-   **看板 / Embed 恢复日期缩放入口（对外有变化）**
+    -   看板页重新渲染 `DateZoom` 控件：查看模式可用，编辑模式下可开关（写 `config.isDateZoomDisabled`）
+    -   Embed 头部恢复 `canDateZoom` 判定与控件渲染；`canDateZoom` 再次决定是否渲染头部
+    -   去掉 `features/dateZoom` 的「暂时下线」注释与 `@deprecated` 标注；e2e `dateZoom.cy.ts` 取消 `it.skip`
+    -   补 `en` 语言包缺失的 `features_date_zoom` 文案（原先只有 `zh`，英文环境会直接显示 key）
+    -   不变：`?dateZoom=` 参数与图表上的缩放提示行为、入口可见性判定（`config.isDateZoomDisabled`、无日期维度则在查看模式隐藏）
+-   **版本号**：`2.8.7-test.1`；功能分支 `feat/date-zoom`（自 `dev` 拉出），未合入任何长期分支
+
 ## v2.8.7 (2026-12-02)
 
 > 本版主题：**埋点：非浏览器路径的画像补全与 MCP 打标**；另修复共享空间弹窗分页。prod 侧会话随机拆分 / hostname 全为 localhost
