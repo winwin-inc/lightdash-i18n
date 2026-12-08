@@ -1541,6 +1541,31 @@ importers:
         specifier: 5.5.4
         version: 5.5.4
 
+  packages/lightdash-render:
+    dependencies:
+      '@lightdash/common':
+        specifier: workspace:*
+        version: link:../common
+      echarts:
+        specifier: ^6.0.0
+        version: 6.0.0
+      zod:
+        specifier: ^3.25.55
+        version: 3.25.76
+    devDependencies:
+      '@types/node':
+        specifier: ^22.13.1
+        version: 22.15.3
+      esbuild:
+        specifier: 0.25.11
+        version: 0.25.11
+      tsx:
+        specifier: ^4.19.2
+        version: 4.19.4
+      typescript:
+        specifier: 5.5.4
+        version: 5.5.4
+
   packages/msy-x-cli:
     dependencies:
       '@modelcontextprotocol/sdk':
