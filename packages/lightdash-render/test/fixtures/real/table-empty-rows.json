@@ -1,0 +1,384 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "1e7ae",
+      "type": "table",
+      "chart": {
+        "chartConfig": {
+          "type": "table",
+          "config": {
+            "columns": {
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m_cls_4": {
+                "name": "类目"
+              },
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m_sugar": {
+                "name": "含糖情况"
+              },
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m_taste": {
+                "name": "口味"
+              },
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m_biz_date": {
+                "name": "时间"
+              },
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m_brand_name": {
+                "name": "品牌"
+              },
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m_group_name": {
+                "name": "集团"
+              },
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m_region_name": {
+                "name": "大区"
+              },
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m_tea_variety": {
+                "name": "茶种"
+              },
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m_total_market_share": {
+                "name": "销售额市占率"
+              },
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m_total_spec_convert_quantity_share": {
+                "name": "销量市占率"
+              }
+            },
+            "cellAlignment": "left",
+            "metricsAsRows": false,
+            "showSubtotals": false,
+            "hideRowNumbers": false,
+            "showTableNames": false,
+            "showResultsTotal": true,
+            "showRowCalculation": false,
+            "showColumnCalculation": false,
+            "conditionalFormattings": [],
+            "pivotMetricHeaderPosition": "bottom",
+            "pivotRowDimensionAlignment": "left"
+          }
+        },
+        "metricQuery": {
+          "exploreName": "ads_taishanglaojun_intersection_sales_brand_attribute_m",
+          "dimensions": [
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_biz_date",
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_region_name",
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_cls_4",
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_group_name",
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_brand_name",
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_taste",
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_sugar",
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_tea_variety"
+          ],
+          "metrics": [
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_total_market_share",
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_total_spec_convert_quantity_share"
+          ],
+          "filters": {
+            "metrics": {
+              "id": "8f6fda01-ac8b-4884-a561-d4e1955d22c9",
+              "and": [
+                {
+                  "id": "b4fc25c9-c267-4a00-899f-57fca3d46eaf",
+                  "target": {
+                    "fieldId": "ads_taishanglaojun_intersection_sales_brand_attribute_m_total_market_share"
+                  },
+                  "values": [
+                    "0"
+                  ],
+                  "operator": "notEquals"
+                }
+              ]
+            },
+            "dimensions": {
+              "id": "2584472c-801f-4c2e-ad83-94ad7f29d21f",
+              "and": [
+                {
+                  "id": "e52a06e2-894e-4158-ad9c-0d859e0dfeb9",
+                  "target": {
+                    "fieldId": "ads_taishanglaojun_intersection_sales_brand_attribute_m_biz_date"
+                  },
+                  "values": [
+                    "YTD2605"
+                  ],
+                  "operator": "equals",
+                  "required": false
+                },
+                {
+                  "id": "992a39d4-21ef-41c0-b047-98e9dded8a56",
+                  "target": {
+                    "fieldId": "ads_taishanglaojun_intersection_sales_brand_attribute_m_region_name"
+                  },
+                  "values": [
+                    "全国"
+                  ],
+                  "operator": "equals",
+                  "required": false
+                },
+                {
+                  "id": "a31fb81e-df5a-4b72-8102-92ff97f1b93b",
+                  "target": {
+                    "fieldId": "ads_taishanglaojun_intersection_sales_brand_attribute_m_cls_4"
+                  },
+                  "values": [
+                    "即饮茶"
+                  ],
+                  "operator": "equals",
+                  "required": false
+                }
+              ]
+            }
+          },
+          "sorts": [
+            {
+              "fieldId": "ads_taishanglaojun_intersection_sales_brand_attribute_m_biz_date",
+              "descending": false
+            },
+            {
+              "fieldId": "ads_taishanglaojun_intersection_sales_brand_attribute_m_region_name",
+              "descending": false
+            },
+            {
+              "fieldId": "ads_taishanglaojun_intersection_sales_brand_attribute_m_cls_4",
+              "descending": false
+            },
+            {
+              "fieldId": "ads_taishanglaojun_intersection_sales_brand_attribute_m_total_market_share",
+              "descending": true
+            }
+          ],
+          "limit": 50000,
+          "metricOverrides": {
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_total_market_share": {
+              "formatOptions": {
+                "type": "percent",
+                "round": 2,
+                "separator": "default"
+              }
+            },
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_total_spec_convert_quantity_share": {
+              "formatOptions": {
+                "type": "percent",
+                "round": 2,
+                "separator": "commaPeriod"
+              }
+            }
+          },
+          "tableCalculations": [],
+          "additionalMetrics": [],
+          "customDimensions": []
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_biz_date",
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_region_name",
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_cls_4",
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_group_name",
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_brand_name",
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_taste",
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_sugar",
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_tea_variety",
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_total_market_share",
+            "ads_taishanglaojun_intersection_sales_brand_attribute_m_total_spec_convert_quantity_share"
+          ]
+        }
+      },
+      "results": {
+        "totalResults": 0,
+        "warnings": [],
+        "fields": {
+          "ads_taishanglaojun_intersection_sales_brand_attribute_m_biz_date": {
+            "sql": "${TABLE}.biz_date",
+            "name": "biz_date",
+            "type": "string",
+            "index": 0,
+            "label": "时间",
+            "table": "ads_taishanglaojun_intersection_sales_brand_attribute_m",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "大区品牌属性_交叉",
+            "compiledSql": "\"ads_taishanglaojun_intersection_sales_brand_attribute_m\".biz_date",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m"
+            ]
+          },
+          "ads_taishanglaojun_intersection_sales_brand_attribute_m_region_name": {
+            "sql": "${TABLE}.region_name",
+            "name": "region_name",
+            "type": "string",
+            "index": 1,
+            "label": "大区",
+            "table": "ads_taishanglaojun_intersection_sales_brand_attribute_m",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "大区品牌属性_交叉",
+            "compiledSql": "\"ads_taishanglaojun_intersection_sales_brand_attribute_m\".region_name",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m"
+            ]
+          },
+          "ads_taishanglaojun_intersection_sales_brand_attribute_m_cls_4": {
+            "sql": "${TABLE}.cls_4",
+            "name": "cls_4",
+            "type": "string",
+            "index": 2,
+            "label": "类目",
+            "table": "ads_taishanglaojun_intersection_sales_brand_attribute_m",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "大区品牌属性_交叉",
+            "compiledSql": "\"ads_taishanglaojun_intersection_sales_brand_attribute_m\".cls_4",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m"
+            ]
+          },
+          "ads_taishanglaojun_intersection_sales_brand_attribute_m_group_name": {
+            "sql": "${TABLE}.group_name",
+            "name": "group_name",
+            "type": "string",
+            "index": 3,
+            "label": "集团",
+            "table": "ads_taishanglaojun_intersection_sales_brand_attribute_m",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "大区品牌属性_交叉",
+            "compiledSql": "\"ads_taishanglaojun_intersection_sales_brand_attribute_m\".group_name",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m"
+            ]
+          },
+          "ads_taishanglaojun_intersection_sales_brand_attribute_m_brand_name": {
+            "sql": "${TABLE}.brand_name",
+            "name": "brand_name",
+            "type": "string",
+            "index": 4,
+            "label": "品牌",
+            "table": "ads_taishanglaojun_intersection_sales_brand_attribute_m",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "大区品牌属性_交叉",
+            "compiledSql": "\"ads_taishanglaojun_intersection_sales_brand_attribute_m\".brand_name",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m"
+            ]
+          },
+          "ads_taishanglaojun_intersection_sales_brand_attribute_m_taste": {
+            "sql": "${TABLE}.taste",
+            "name": "taste",
+            "type": "string",
+            "index": 5,
+            "label": "口味",
+            "table": "ads_taishanglaojun_intersection_sales_brand_attribute_m",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "大区品牌属性_交叉",
+            "compiledSql": "\"ads_taishanglaojun_intersection_sales_brand_attribute_m\".taste",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m"
+            ]
+          },
+          "ads_taishanglaojun_intersection_sales_brand_attribute_m_sugar": {
+            "sql": "${TABLE}.sugar",
+            "name": "sugar",
+            "type": "string",
+            "index": 6,
+            "label": "含糖情况",
+            "table": "ads_taishanglaojun_intersection_sales_brand_attribute_m",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "大区品牌属性_交叉",
+            "compiledSql": "\"ads_taishanglaojun_intersection_sales_brand_attribute_m\".sugar",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m"
+            ]
+          },
+          "ads_taishanglaojun_intersection_sales_brand_attribute_m_tea_variety": {
+            "sql": "${TABLE}.tea_variety",
+            "name": "tea_variety",
+            "type": "string",
+            "index": 7,
+            "label": "茶种",
+            "table": "ads_taishanglaojun_intersection_sales_brand_attribute_m",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "大区品牌属性_交叉",
+            "compiledSql": "\"ads_taishanglaojun_intersection_sales_brand_attribute_m\".tea_variety",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m"
+            ]
+          },
+          "ads_taishanglaojun_intersection_sales_brand_attribute_m_total_market_share": {
+            "sql": "sum(market_share)",
+            "name": "total_market_share",
+            "type": "number",
+            "index": 0,
+            "label": "份额占比",
+            "table": "ads_taishanglaojun_intersection_sales_brand_attribute_m",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "大区品牌属性_交叉",
+            "compiledSql": "sum(market_share)",
+            "tablesReferences": [
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m"
+            ],
+            "dimensionReference": "ads_taishanglaojun_intersection_sales_brand_attribute_m_market_share",
+            "format": "#,##0.00%"
+          },
+          "ads_taishanglaojun_intersection_sales_brand_attribute_m_total_spec_convert_quantity_share": {
+            "sql": "sum(spec_convert_quantity_share)",
+            "name": "total_spec_convert_quantity_share",
+            "type": "number",
+            "index": 1,
+            "label": "销量占比",
+            "table": "ads_taishanglaojun_intersection_sales_brand_attribute_m",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "大区品牌属性_交叉",
+            "compiledSql": "sum(spec_convert_quantity_share)",
+            "tablesReferences": [
+              "ads_taishanglaojun_intersection_sales_brand_attribute_m"
+            ],
+            "dimensionReference": "ads_taishanglaojun_intersection_sales_brand_attribute_m_spec_convert_quantity_share",
+            "format": "#,##0.00%"
+          }
+        },
+        "columns": {},
+        "rows": []
+      },
+      "size": {
+        "width": 720,
+        "height": 460
+      },
+      "context": {
+        "isDashboard": true,
+        "minimal": false,
+        "titleHidden": false,
+        "fontFamily": "Noto Sans CJK SC",
+        "locale": "zh-CN"
+      }
+    }
+  ]
+}

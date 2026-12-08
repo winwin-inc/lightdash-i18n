@@ -1,0 +1,63 @@
+{
+    // 本包通过 tsconfig paths 解析依赖，兼容两种环境：
+    //   1) 正常 pnpm install 后：packages/lightdash-render/node_modules/<dep>（第一个候选）
+    //   2) 共享 node_modules 软链、没有包级 node_modules 的 worktree：落到 .pnpm store（按 lockfile 版本）
+    //      与 @lightdash/common 已构建 dist 的 workspace 目录
+    // 直接 import 进来的前端文件（packages/frontend/src/components/CustomVisualization/*）同样走这里的 paths：
+    // 它们裸导入 @lightdash/common 与 react（仅类型），在共享 node_modules 下没有包级 node_modules 可解析。
+    "compilerOptions": {
+        "target": "ES2022",
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "lib": ["ES2022"],
+        "types": ["node"],
+        "strict": true,
+        "noEmit": true,
+        "skipLibCheck": true,
+        "esModuleInterop": true,
+        "resolveJsonModule": true,
+        "allowImportingTsExtensions": true,
+        "useUnknownInCatchVariables": true,
+        "noImplicitAny": true,
+        "noUncheckedIndexedAccess": false,
+        "noFallthroughCasesInSwitch": true,
+        "baseUrl": ".",
+        "paths": {
+            "echarts": [
+                "./node_modules/echarts",
+                "../../node_modules/.pnpm/echarts@6.0.0/node_modules/echarts"
+            ],
+            "echarts/*": [
+                "./node_modules/echarts/*",
+                "../../node_modules/.pnpm/echarts@6.0.0/node_modules/echarts/*"
+            ],
+            "zod/v3": [
+                "./node_modules/zod/v3",
+                "../../node_modules/.pnpm/zod@3.25.55/node_modules/zod/v3"
+            ],
+            // 裸包名只有类型引用（src/common.ts）与直接 import 进来的前端文件在用。目录候选在未 build 的 worktree 里
+            // 存在但没有入口，tsx 会就地失败而不往下试，所以先给文件候选：已 build 的 workspace（dist/esm 自带同名 .d.ts，
+            // 类型口径同 dist/types），其次共享 node_modules 指向的 workspace（已 build dist）
+            "@lightdash/common": [
+                "./node_modules/@lightdash/common",
+                "../../packages/common/dist/esm/index.js",
+                "../../../lightdash-i18n-feat-umami-analytics/packages/common"
+            ],
+            "@lightdash/common/*": [
+                "./node_modules/@lightdash/common/*",
+                "../../packages/common/*",
+                "../../../lightdash-i18n-feat-umami-analytics/packages/common/*"
+            ],
+            // 直接 import 进来的前端文件（CustomVisualization/responsive/types.ts）有 `import type { CSSProperties } from 'react'`，
+            // 只在类型检查时需要。共享 node_modules 下 react / @types/react 只在 pnpm 的隐藏提升目录里，且 react 包
+            // 自带不了声明，所以最后一个候选直接指向 @types/react（package.json types → index.d.ts）
+            "react": [
+                "./node_modules/react",
+                "../../packages/frontend/node_modules/react",
+                "../../node_modules/react",
+                "../../node_modules/.pnpm/node_modules/@types/react"
+            ]
+        }
+    },
+    "include": ["src/**/*.ts", "test/**/*.ts"]
+}

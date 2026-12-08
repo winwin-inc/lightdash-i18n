@@ -1,0 +1,116 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "autosize": {
+    "contains": "padding",
+    "type": "none"
+  },
+  "data": {
+    "values": [
+      {
+        "amount": 120,
+        "cat": "乳品",
+        "region": "华东",
+        "share": 0.4
+      },
+      {
+        "amount": 90,
+        "cat": "饮料",
+        "region": "华东",
+        "share": 0.3
+      },
+      {
+        "amount": 60,
+        "cat": "零食",
+        "region": "华北",
+        "share": 0.2
+      },
+      {
+        "amount": 30,
+        "cat": "乳品",
+        "region": "华南",
+        "share": 0.1
+      }
+    ]
+  },
+  "height": 360,
+  "layer": [
+    {
+      "encoding": {
+        "x": {
+          "field": "cat",
+          "type": "nominal"
+        },
+        "y": {
+          "field": "amount",
+          "type": "quantitative"
+        }
+      },
+      "mark": {
+        "size": 200,
+        "type": "circle"
+      }
+    },
+    {
+      "encoding": {
+        "text": {
+          "field": "looked_up_share",
+          "format": ".0%",
+          "type": "quantitative"
+        },
+        "x": {
+          "field": "cat",
+          "type": "nominal"
+        },
+        "y": {
+          "field": "amount",
+          "type": "quantitative"
+        }
+      },
+      "mark": {
+        "dy": -10,
+        "type": "text"
+      },
+      "transform": [
+        {
+          "as": "looked_up_share",
+          "from": {
+            "data": {
+              "values": [
+                {
+                  "amount": 120,
+                  "cat": "乳品",
+                  "region": "华东",
+                  "share": 0.4
+                },
+                {
+                  "amount": 90,
+                  "cat": "饮料",
+                  "region": "华东",
+                  "share": 0.3
+                },
+                {
+                  "amount": 60,
+                  "cat": "零食",
+                  "region": "华北",
+                  "share": 0.2
+                },
+                {
+                  "amount": 30,
+                  "cat": "乳品",
+                  "region": "华南",
+                  "share": 0.1
+                }
+              ]
+            },
+            "fields": [
+              "share"
+            ],
+            "key": "cat"
+          },
+          "lookup": "cat"
+        }
+      ]
+    }
+  ],
+  "width": 640
+}

@@ -1,0 +1,41 @@
+<svg width="720" height="460" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 720 460">
+<rect width="720" height="460" x="0" y="0" fill="#ffffff"></rect>
+<path d="M71.5 430L71.5 70" fill="none" pointer-events="visible" stroke="#54555a" stroke-linecap="round" class="zr-cls-0"></path>
+<path d="M71 370.5L66 370.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M71 250.5L66 250.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<path d="M71 130.5L66 130.5" fill="none" pointer-events="visible" stroke="#54555a" class="zr-cls-0"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Noto Sans CJK SC;" transform="translate(63 370)" fill="#54555a">示例bb80</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Noto Sans CJK SC;" transform="translate(63 250)" fill="#54555a">示例78c8</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Noto Sans CJK SC;" transform="translate(63 130)" fill="#54555a">示例2c17</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Noto Sans CJK SC;" y="6" transform="translate(71 438)" fill="#54555a">0.00%</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Noto Sans CJK SC;" y="6" transform="translate(222 438)" fill="#54555a">10.00%</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Noto Sans CJK SC;" y="6" transform="translate(373 438)" fill="#54555a">20.00%</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Noto Sans CJK SC;" y="6" transform="translate(524 438)" fill="#54555a">30.00%</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Noto Sans CJK SC;" y="6" transform="translate(675 438)" fill="#54555a">40.00%</text>
+<path d="M71 88.6l573.8 0l0 82.8l-573.8 0Z" fill="#91cc75" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="zr-cls-1"></path>
+<path d="M71 208.6l45.3 0l0 82.8l-45.3 0Z" fill="#fc8452" ecmeta_series_index="1" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="zr-cls-2"></path>
+<path d="M71 328.6l0 0l0 82.8l0 0Z" fill="#5470c6" ecmeta_series_index="2" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="zr-cls-3"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" transform="translate(649.8 130)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">38.00%</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" transform="translate(121.3 250)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">3.00%</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12px;font-family:Noto Sans CJK SC;" transform="translate(76 370)" fill="#333" stroke="rgb(255,255,255)" stroke-width="2" paint-order="stroke" stroke-miterlimit="2">0.00%</text>
+<style ><![CDATA[
+.zr-cls-0:hover {
+pointer-events:none;
+}
+.zr-cls-1:hover {
+cursor:pointer;
+fill:rgba(159,224,128,1);
+}
+.zr-cls-2:hover {
+cursor:pointer;
+fill:rgba(255,145,90,1);
+}
+.zr-cls-3:hover {
+cursor:pointer;
+fill:rgba(92,123,217,1);
+}
+
+]]>
+
+</style>
+</svg>

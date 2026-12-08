@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "funnel",
+      "type": "funnel",
+      "chart": {
+        "chartConfig": {
+          "type": "funnel",
+          "config": {
+            "fieldId": "orders_count",
+            "dataInput": "row",
+            "labels": {
+              "position": "inside",
+              "showValue": true,
+              "showPercentage": true
+            },
+            "colorOverrides": {
+              "曝光": "#111111"
+            },
+            "showLegend": true
+          }
+        },
+        "metricQuery": {
+          "dimensions": [
+            "stage"
+          ],
+          "metrics": [
+            "orders_count"
+          ]
+        }
+      },
+      "results": {
+        "rows": [
+          {
+            "stage": {
+              "value": {
+                "raw": "曝光",
+                "formatted": "曝光"
+              }
+            },
+            "orders_count": {
+              "value": {
+                "raw": 1000,
+                "formatted": "1,000"
+              }
+            }
+          },
+          {
+            "stage": {
+              "value": {
+                "raw": "加购",
+                "formatted": "加购"
+              }
+            },
+            "orders_count": {
+              "value": {
+                "raw": 400,
+                "formatted": "400"
+              }
+            }
+          },
+          {
+            "stage": {
+              "value": {
+                "raw": "支付",
+                "formatted": "支付"
+              }
+            },
+            "orders_count": {
+              "value": {
+                "raw": 120,
+                "formatted": "120"
+              }
+            }
+          }
+        ],
+        "fields": {
+          "stage": {
+            "fieldType": "dimension",
+            "type": "string",
+            "label": "Stage",
+            "tableLabel": "Orders",
+            "table": "orders",
+            "name": "stage",
+            "hidden": false
+          },
+          "orders_count": {
+            "fieldType": "metric",
+            "type": "count",
+            "name": "count",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Order count",
+            "hidden": false
+          }
+        }
+      },
+      "size": {
+        "width": 500,
+        "height": 320
+      },
+      "context": {}
+    }
+  ]
+}

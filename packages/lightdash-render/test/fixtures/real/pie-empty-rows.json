@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "1729928513306",
+      "type": "pie",
+      "chart": {
+        "chartConfig": {
+          "type": "pie",
+          "config": {
+            "isDonut": true,
+            "metricId": "algo_branch_brand_v2_poi__",
+            "showValue": true,
+            "showLegend": true,
+            "valueLabel": "inside",
+            "groupFieldIds": [
+              "algo_branch_brand_v2_atag"
+            ],
+            "legendPosition": "horizontal",
+            "showPercentage": false,
+            "groupSortOverrides": [],
+            "groupColorOverrides": {},
+            "groupLabelOverrides": {},
+            "groupValueOptionOverrides": {}
+          }
+        },
+        "metricQuery": {
+          "exploreName": "algo_branch_brand_v2",
+          "dimensions": [
+            "algo_branch_brand_v2_atag"
+          ],
+          "metrics": [
+            "algo_branch_brand_v2_brand__",
+            "algo_branch_brand_v2_poi__"
+          ],
+          "filters": {},
+          "sorts": [
+            {
+              "fieldId": "algo_branch_brand_v2_poi__",
+              "descending": true
+            }
+          ],
+          "limit": 500,
+          "metricOverrides": {},
+          "tableCalculations": [],
+          "additionalMetrics": [
+            {
+              "name": "brand__",
+              "label": "门店标签-连锁品牌数",
+              "description": "Count distinct of 超市品牌 on the table POI信息表-V2 ",
+              "uuid": "516f30f0-0513-438c-bbe8-ff03cc826ee9",
+              "sql": "${TABLE}.brand",
+              "table": "algo_branch_brand_v2",
+              "type": "count_distinct",
+              "baseDimensionName": "brand",
+              "formatOptions": {
+                "type": "default",
+                "separator": "default"
+              }
+            },
+            {
+              "name": "poi__",
+              "label": "门店标签-连锁门店数",
+              "description": "Count distinct of 平台 poi id on the table POI信息表-V2 ",
+              "uuid": "d127eca6-0bc6-47b3-a5fb-40fac3c04b72",
+              "sql": "${TABLE}.poi",
+              "table": "algo_branch_brand_v2",
+              "type": "count_distinct",
+              "baseDimensionName": "poi",
+              "formatOptions": {
+                "type": "default",
+                "separator": "default"
+              }
+            }
+          ],
+          "customDimensions": []
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "algo_branch_brand_v2_atag",
+            "algo_branch_brand_v2_brand__",
+            "algo_branch_brand_v2_poi__"
+          ]
+        }
+      },
+      "results": {
+        "totalResults": 0,
+        "warnings": [
+          {
+            "message": "Join **\"dim_ld_employee_provinces\"** is missing a join relationship type. This can prevent data duplication in joins. [Read more](https://docs.lightdash.com/references/joins#sql-fanouts)",
+            "tables": [
+              "dim_ld_employee_provinces"
+            ]
+          }
+        ],
+        "fields": {
+          "algo_branch_brand_v2_atag": {
+            "sql": "${TABLE}.atag",
+            "name": "atag",
+            "type": "string",
+            "index": 12,
+            "label": "原始业态标签",
+            "table": "algo_branch_brand_v2",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "POI信息表-V2",
+            "compiledSql": "\"algo_branch_brand_v2\".atag",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "algo_branch_brand_v2"
+            ]
+          },
+          "algo_branch_brand_v2_brand__": {
+            "fieldType": "metric",
+            "name": "brand__",
+            "label": "门店标签-连锁品牌数",
+            "sql": "${TABLE}.brand",
+            "table": "algo_branch_brand_v2",
+            "tableLabel": "POI信息表-V2",
+            "type": "count_distinct",
+            "hidden": false,
+            "groups": [],
+            "filters": [],
+            "formatOptions": {
+              "type": "default",
+              "separator": "default"
+            }
+          },
+          "algo_branch_brand_v2_poi__": {
+            "fieldType": "metric",
+            "name": "poi__",
+            "label": "门店标签-连锁门店数",
+            "sql": "${TABLE}.poi",
+            "table": "algo_branch_brand_v2",
+            "tableLabel": "POI信息表-V2",
+            "type": "count_distinct",
+            "hidden": false,
+            "groups": [],
+            "filters": [],
+            "formatOptions": {
+              "type": "default",
+              "separator": "default"
+            }
+          }
+        },
+        "columns": {},
+        "rows": []
+      },
+      "size": {
+        "width": 720,
+        "height": 460
+      },
+      "context": {
+        "isDashboard": true,
+        "minimal": false,
+        "titleHidden": false,
+        "fontFamily": "Noto Sans CJK SC",
+        "locale": "zh-CN"
+      }
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "pie",
+      "type": "pie",
+      "chart": {
+        "chartConfig": {
+          "type": "pie",
+          "config": {
+            "metricId": "orders_amount",
+            "groupFieldIds": [
+              "orders_category"
+            ],
+            "isDonut": true,
+            "valueLabel": "outside",
+            "showPercentage": true,
+            "groupColorOverrides": {
+              "饮料": "#123456"
+            },
+            "legendPosition": "vertical",
+            "legendMaxItemLength": 4
+          }
+        },
+        "metricQuery": {
+          "dimensions": [
+            "orders_category"
+          ],
+          "metrics": [
+            "orders_amount"
+          ]
+        }
+      },
+      "results": {
+        "rows": [
+          {
+            "orders_category": {
+              "value": {
+                "raw": "乳品",
+                "formatted": "乳品"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 100,
+                "formatted": "100.00"
+              }
+            }
+          },
+          {
+            "orders_category": {
+              "value": {
+                "raw": "饮料",
+                "formatted": "饮料"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 300,
+                "formatted": "300.00"
+              }
+            }
+          },
+          {
+            "orders_category": {
+              "value": {
+                "raw": "非常长的分类名称用于截断",
+                "formatted": "非常长的分类名称用于截断"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 50,
+                "formatted": "50.00"
+              }
+            }
+          }
+        ],
+        "fields": {
+          "orders_created_month": {
+            "fieldType": "dimension",
+            "type": "date",
+            "name": "created_month",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Created month",
+            "timeInterval": "MONTH",
+            "hidden": false
+          },
+          "orders_amount": {
+            "fieldType": "metric",
+            "type": "sum",
+            "name": "amount",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Amount",
+            "round": 2,
+            "hidden": false
+          },
+          "orders_count": {
+            "fieldType": "metric",
+            "type": "count",
+            "name": "count",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Order count",
+            "hidden": false
+          },
+          "orders_category": {
+            "fieldType": "dimension",
+            "type": "string",
+            "name": "category",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Category",
+            "hidden": false,
+            "colors": {
+              "乳品": "#ff0000"
+            }
+          },
+          "orders_margin": {
+            "fieldType": "metric",
+            "type": "average",
+            "name": "margin",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Margin",
+            "format": "percent",
+            "hidden": false
+          }
+        }
+      },
+      "size": {
+        "width": 480,
+        "height": 320
+      },
+      "context": {}
+    }
+  ]
+}

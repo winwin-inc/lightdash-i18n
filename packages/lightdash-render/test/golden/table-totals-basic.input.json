@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "totals",
+      "type": "table",
+      "chart": {
+        "chartConfig": {
+          "type": "table",
+          "config": {
+            "showColumnCalculation": true,
+            "showTableNames": false
+          }
+        },
+        "metricQuery": {
+          "dimensions": [
+            "orders_created_month"
+          ],
+          "metrics": [
+            "orders_amount",
+            "orders_count"
+          ]
+        }
+      },
+      "results": {
+        "rows": [
+          {
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-01-01",
+                "formatted": "2024-01-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 1000.5,
+                "formatted": ""
+              }
+            },
+            "orders_count": {
+              "value": {
+                "raw": null,
+                "formatted": "∅"
+              }
+            }
+          },
+          {
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-02-01",
+                "formatted": "2024-02-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 1001.5,
+                "formatted": ""
+              }
+            },
+            "orders_count": {
+              "value": {
+                "raw": null,
+                "formatted": "∅"
+              }
+            }
+          },
+          {
+            "orders_created_month": {
+              "value": {
+                "raw": "2024-03-01",
+                "formatted": "2024-03-01"
+              }
+            },
+            "orders_amount": {
+              "value": {
+                "raw": 1002.5,
+                "formatted": ""
+              }
+            },
+            "orders_count": {
+              "value": {
+                "raw": null,
+                "formatted": "∅"
+              }
+            }
+          }
+        ],
+        "fields": {
+          "orders_created_month": {
+            "fieldType": "dimension",
+            "type": "date",
+            "name": "created_month",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Created month",
+            "timeInterval": "MONTH",
+            "hidden": false
+          },
+          "orders_amount": {
+            "fieldType": "metric",
+            "type": "sum",
+            "name": "amount",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Amount",
+            "round": 2,
+            "hidden": false
+          },
+          "orders_count": {
+            "fieldType": "metric",
+            "type": "count",
+            "name": "count",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Order count",
+            "hidden": false
+          },
+          "orders_category": {
+            "fieldType": "dimension",
+            "type": "string",
+            "name": "category",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Category",
+            "hidden": false,
+            "colors": {
+              "乳品": "#ff0000"
+            }
+          },
+          "orders_margin": {
+            "fieldType": "metric",
+            "type": "average",
+            "name": "margin",
+            "table": "orders",
+            "tableLabel": "Orders",
+            "label": "Margin",
+            "format": "percent",
+            "hidden": false
+          }
+        }
+      },
+      "size": {
+        "width": 560,
+        "height": 240
+      },
+      "context": {}
+    }
+  ]
+}

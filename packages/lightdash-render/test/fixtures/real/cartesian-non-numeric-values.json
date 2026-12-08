@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "85l2k",
+      "type": "cartesian",
+      "chart": {
+        "chartConfig": {
+          "type": "cartesian",
+          "config": {
+            "layout": {
+              "xField": "report_newproduct_list_spe",
+              "yField": [
+                "report_newproduct_list_product_id__s_k_u_"
+              ],
+              "showGridX": false,
+              "showGridY": true,
+              "showXAxis": true,
+              "showYAxis": true
+            },
+            "eChartsConfig": {
+              "grid": {
+                "top": "5%",
+                "left": "5%",
+                "right": "5%",
+                "bottom": "15%",
+                "containLabel": true
+              },
+              "xAxis": [
+                {
+                  "name": "规格ml"
+                }
+              ],
+              "yAxis": [
+                {
+                  "name": " "
+                },
+                {}
+              ],
+              "series": [
+                {
+                  "type": "bar",
+                  "label": {
+                    "show": true,
+                    "position": "top"
+                  },
+                  "encode": {
+                    "xRef": {
+                      "field": "report_newproduct_list_spe"
+                    },
+                    "yRef": {
+                      "field": "report_newproduct_list_product_id__s_k_u_"
+                    }
+                  },
+                  "yAxisIndex": 0,
+                  "isFilteredOut": false
+                }
+              ],
+              "tooltip": "<strong>规格ml：</strong>\r\n ${report_newproduct_list_spe}\r\n<br>"
+            }
+          }
+        },
+        "metricQuery": {
+          "exploreName": "report_newproduct_list",
+          "dimensions": [
+            "report_newproduct_list_spe"
+          ],
+          "metrics": [
+            "report_newproduct_list_product_id__s_k_u_"
+          ],
+          "filters": {
+            "dimensions": {
+              "id": "df65582c-ad51-4aa5-a6af-ad31283f4ad9",
+              "and": [
+                {
+                  "id": "dc82e8ba-1346-400b-b959-3aafe630c27a",
+                  "target": {
+                    "fieldId": "report_newproduct_list_spe"
+                  },
+                  "values": [],
+                  "operator": "notNull",
+                  "required": false
+                }
+              ]
+            },
+            "tableCalculations": {
+              "id": "bae640d1-741e-4374-9b5f-a9e268733be6",
+              "and": [
+                {
+                  "id": "ad5622b9-afea-43c1-8773-b03a48190c07",
+                  "target": {
+                    "fieldId": "_"
+                  },
+                  "values": [
+                    12
+                  ],
+                  "operator": "lessThanOrEqual"
+                }
+              ]
+            }
+          },
+          "sorts": [
+            {
+              "fieldId": "report_newproduct_list_product_id__s_k_u_",
+              "descending": true
+            }
+          ],
+          "limit": 500,
+          "metricOverrides": {},
+          "tableCalculations": [
+            {
+              "name": "_",
+              "displayName": "排名",
+              "sql": " row_number () over ( order by report_newproduct_list_product_id__s_k_u_ desc)",
+              "format": {
+                "type": "default",
+                "separator": "default"
+              },
+              "type": "number"
+            }
+          ],
+          "additionalMetrics": [
+            {
+              "name": "product_id__s_k_u_",
+              "label": "新品SKU数量",
+              "description": "Count distinct of 新品SKU数量 on the table 新品清单 ",
+              "uuid": "02976055-5936-430f-aac0-e898e2e81feb",
+              "sql": "${TABLE}.product_id",
+              "table": "report_newproduct_list",
+              "type": "count_distinct",
+              "baseDimensionName": "product_id",
+              "formatOptions": {
+                "type": "number",
+                "round": 0,
+                "separator": "default"
+              }
+            }
+          ],
+          "customDimensions": []
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "report_newproduct_list_spe",
+            "report_newproduct_list_product_id__s_k_u_",
+            "_"
+          ]
+        }
+      },
+      "results": {
+        "totalResults": 10,
+        "warnings": [],
+        "fields": {
+          "report_newproduct_list_spe": {
+            "sql": "${TABLE}.spe",
+            "name": "spe",
+            "type": "string",
+            "index": 14,
+            "label": "规格",
+            "table": "report_newproduct_list",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "C60新品分布及清单",
+            "compiledSql": "\"report_newproduct_list\".spe",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "report_newproduct_list"
+            ]
+          },
+          "_": {
+            "name": "_",
+            "displayName": "排名",
+            "format": {
+              "type": "default",
+              "separator": "default"
+            },
+            "type": "number",
+            "sql": " row_number () over ( order by report_newproduct_list_product_id__s_k_u_ desc)"
+          },
+          "report_newproduct_list_product_id__s_k_u_": {
+            "fieldType": "metric",
+            "name": "product_id__s_k_u_",
+            "label": "新品SKU数量",
+            "sql": "${TABLE}.product_id",
+            "table": "report_newproduct_list",
+            "tableLabel": "C60新品分布及清单",
+            "type": "count_distinct",
+            "hidden": false,
+            "groups": [],
+            "filters": [],
+            "formatOptions": {
+              "type": "number",
+              "round": 0,
+              "separator": "default"
+            }
+          }
+        },
+        "columns": {
+          "_": {
+            "type": "number",
+            "label": "排名",
+            "reference": "_",
+            "formatOptions": {
+              "type": "default",
+              "separator": "default"
+            },
+            "name": "_"
+          },
+          "report_newproduct_list_spe": {
+            "type": "number",
+            "label": "C60新品分布及清单 规格",
+            "reference": "report_newproduct_list_spe",
+            "provenance": {
+              "fieldId": "report_newproduct_list_spe"
+            },
+            "name": "report_newproduct_list_spe"
+          },
+          "report_newproduct_list_product_id__s_k_u_": {
+            "type": "number",
+            "label": "C60新品分布及清单 新品SKU数量",
+            "format": "#,##0",
+            "reference": "report_newproduct_list_product_id__s_k_u_",
+            "separator": "default",
+            "provenance": {
+              "fieldId": "report_newproduct_list_product_id__s_k_u_"
+            },
+            "name": "report_newproduct_list_product_id__s_k_u_"
+          }
+        },
+        "rows": [
+          {
+            "report_newproduct_list_spe": 666,
+            "report_newproduct_list_product_id__s_k_u_": "s_0924ab",
+            "_": "1"
+          },
+          {
+            "report_newproduct_list_spe": 1,
+            "report_newproduct_list_product_id__s_k_u_": "s_175f86",
+            "_": "2"
+          },
+          {
+            "report_newproduct_list_spe": 200,
+            "report_newproduct_list_product_id__s_k_u_": "s_75a25f",
+            "_": "4"
+          },
+          {
+            "report_newproduct_list_spe": 1017,
+            "report_newproduct_list_product_id__s_k_u_": "s_744dd5",
+            "_": "5"
+          },
+          {
+            "report_newproduct_list_spe": 116,
+            "report_newproduct_list_product_id__s_k_u_": "s_543099",
+            "_": "7"
+          },
+          {
+            "report_newproduct_list_spe": 176,
+            "report_newproduct_list_product_id__s_k_u_": "s_14433d",
+            "_": "6"
+          },
+          {
+            "report_newproduct_list_spe": 192,
+            "report_newproduct_list_product_id__s_k_u_": "s_2f0907",
+            "_": "9"
+          },
+          {
+            "report_newproduct_list_spe": 551,
+            "report_newproduct_list_product_id__s_k_u_": "s_585ddb",
+            "_": "4"
+          },
+          {
+            "report_newproduct_list_spe": 98,
+            "report_newproduct_list_product_id__s_k_u_": "s_92d1de",
+            "_": "5"
+          },
+          {
+            "report_newproduct_list_spe": 133,
+            "report_newproduct_list_product_id__s_k_u_": "s_399304",
+            "_": "14"
+          }
+        ]
+      },
+      "size": {
+        "width": 720,
+        "height": 460
+      },
+      "context": {
+        "isDashboard": true,
+        "minimal": false,
+        "titleHidden": false,
+        "fontFamily": "Noto Sans CJK SC",
+        "locale": "zh-CN"
+      }
+    }
+  ]
+}

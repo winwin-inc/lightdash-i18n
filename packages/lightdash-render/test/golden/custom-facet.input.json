@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "facet",
+      "type": "custom",
+      "chart": {
+        "chartConfig": {
+          "type": "custom",
+          "config": {
+            "spec": {
+              "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+              "data": {
+                "name": "values"
+              },
+              "facet": {
+                "field": "region",
+                "type": "nominal",
+                "header": {
+                  "title": "大区"
+                }
+              },
+              "spec": {
+                "mark": "bar",
+                "encoding": {
+                  "x": {
+                    "field": "cat",
+                    "type": "nominal"
+                  },
+                  "y": {
+                    "field": "amount",
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "metricQuery": {
+          "dimensions": [
+            "cat",
+            "region"
+          ],
+          "metrics": [
+            "amount",
+            "share"
+          ]
+        }
+      },
+      "results": {
+        "rows": [
+          {
+            "cat": "乳品",
+            "region": "华东",
+            "amount": 120,
+            "share": 0.4
+          },
+          {
+            "cat": "饮料",
+            "region": "华东",
+            "amount": 90,
+            "share": 0.3
+          },
+          {
+            "cat": "零食",
+            "region": "华北",
+            "amount": 60,
+            "share": 0.2
+          },
+          {
+            "cat": "乳品",
+            "region": "华南",
+            "amount": 30,
+            "share": 0.1
+          }
+        ],
+        "fields": {
+          "cat": {
+            "name": "cat",
+            "fieldType": "dimension",
+            "type": "string",
+            "label": "品类",
+            "table": "orders",
+            "tableLabel": "订单"
+          },
+          "region": {
+            "name": "region",
+            "fieldType": "dimension",
+            "type": "string",
+            "label": "大区",
+            "table": "orders",
+            "tableLabel": "订单"
+          },
+          "amount": {
+            "name": "amount",
+            "fieldType": "metric",
+            "type": "sum",
+            "label": "销售额",
+            "table": "orders",
+            "tableLabel": "订单"
+          },
+          "share": {
+            "name": "share",
+            "fieldType": "metric",
+            "type": "average",
+            "label": "占比",
+            "table": "orders",
+            "tableLabel": "订单"
+          }
+        },
+        "totalResults": 4
+      },
+      "size": {
+        "width": 720,
+        "height": 460
+      },
+      "context": {
+        "isDashboard": false,
+        "minimal": false,
+        "titleHidden": false,
+        "fontFamily": "",
+        "locale": "zh-CN"
+      }
+    }
+  ]
+}

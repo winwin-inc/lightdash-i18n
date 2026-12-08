@@ -1,0 +1,319 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "1786332929545",
+      "type": "table",
+      "chart": {
+        "chartConfig": {
+          "type": "table",
+          "config": {
+            "columns": {
+              "table_calculation": {
+                "visible": true
+              },
+              "nanfu_dhj_cls_branch_count_month_2_month": {
+                "name": "月份"
+              },
+              "nanfu_dhj_cls_branch_count_total_cls_amount": {
+                "visible": false
+              },
+              "nanfu_dhj_cls_branch_count_total_cls_branch": {
+                "visible": false
+              }
+            },
+            "cellAlignment": "center",
+            "metricsAsRows": false,
+            "showSubtotals": false,
+            "hideRowNumbers": true,
+            "showTableNames": false,
+            "showResultsTotal": true,
+            "pivotAutoFillWidth": true,
+            "showRowCalculation": false,
+            "showColumnCalculation": false,
+            "conditionalFormattings": [],
+            "pivotMetricHeaderPosition": "top",
+            "pivotRowDimensionAlignment": "center"
+          }
+        },
+        "metricQuery": {
+          "exploreName": "nanfu_dhj_cls_branch_count",
+          "dimensions": [
+            "nanfu_dhj_cls_branch_count_month_2_month"
+          ],
+          "metrics": [
+            "nanfu_dhj_cls_branch_count_total_cls_branch",
+            "nanfu_dhj_cls_branch_count_total_cls_amount"
+          ],
+          "filters": {
+            "dimensions": {
+              "id": "96a32e1b-a27a-4131-908a-bb695c7c1616",
+              "and": [
+                {
+                  "id": "cd4e3d91-8fe8-4e88-ad4b-4e969ca3c59d",
+                  "target": {
+                    "fieldId": "nanfu_dhj_cls_branch_count_month_2_month"
+                  },
+                  "values": [
+                    13
+                  ],
+                  "operator": "inThePast",
+                  "required": false,
+                  "settings": {
+                    "completed": false,
+                    "unitOfTime": "months"
+                  }
+                }
+              ]
+            }
+          },
+          "sorts": [
+            {
+              "fieldId": "nanfu_dhj_cls_branch_count_month_2_month",
+              "descending": false
+            }
+          ],
+          "limit": 500,
+          "metricOverrides": {},
+          "tableCalculations": [
+            {
+              "name": "table_calculation",
+              "displayName": "品类店均销售额",
+              "sql": "${nanfu_dhj_cls_branch_count.total_cls_amount}*1.0/${nanfu_dhj_cls_branch_count.total_cls_branch}",
+              "format": {
+                "type": "currency",
+                "round": 0,
+                "currency": "CNY",
+                "separator": "default"
+              },
+              "type": "number"
+            }
+          ],
+          "additionalMetrics": [],
+          "customDimensions": []
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "nanfu_dhj_cls_branch_count_month_2_month",
+            "nanfu_dhj_cls_branch_count_total_cls_branch",
+            "table_calculation",
+            "nanfu_dhj_cls_branch_count_total_cls_amount"
+          ]
+        },
+        "pivotConfig": {
+          "columns": [
+            "nanfu_dhj_cls_branch_count_month_2_month"
+          ]
+        }
+      },
+      "results": {
+        "totalResults": 12,
+        "warnings": [],
+        "fields": {
+          "nanfu_dhj_cls_branch_count_month_2_month": {
+            "sql": "DATE_TRUNC('MONTH', ${TABLE}.month_2)",
+            "name": "month_2_month",
+            "type": "date",
+            "index": 1,
+            "label": "月份2 month",
+            "table": "nanfu_dhj_cls_branch_count",
+            "groups": [
+              "月份2"
+            ],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "类目门店数",
+            "compiledSql": "DATE_TRUNC('MONTH', \"nanfu_dhj_cls_branch_count\".month_2)",
+            "timeInterval": "MONTH",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "nanfu_dhj_cls_branch_count"
+            ],
+            "timeIntervalBaseDimensionName": "month_2"
+          },
+          "nanfu_dhj_cls_branch_count_total_cls_branch": {
+            "sql": "sum(branch_count)",
+            "name": "total_cls_branch",
+            "type": "number",
+            "index": 1,
+            "label": "在售门店数",
+            "table": "nanfu_dhj_cls_branch_count",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "类目门店数",
+            "compiledSql": "sum(branch_count)",
+            "tablesReferences": [
+              "nanfu_dhj_cls_branch_count"
+            ],
+            "dimensionReference": "nanfu_dhj_cls_branch_count_branch_count"
+          },
+          "nanfu_dhj_cls_branch_count_total_cls_amount": {
+            "sql": "sum(amount)",
+            "name": "total_cls_amount",
+            "type": "number",
+            "index": 2,
+            "label": "类目销售额",
+            "table": "nanfu_dhj_cls_branch_count",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "类目门店数",
+            "compiledSql": "sum(amount)",
+            "tablesReferences": [
+              "nanfu_dhj_cls_branch_count"
+            ],
+            "dimensionReference": "nanfu_dhj_cls_branch_count_amount"
+          },
+          "table_calculation": {
+            "name": "table_calculation",
+            "displayName": "品类店均销售额",
+            "format": {
+              "type": "currency",
+              "round": 0,
+              "currency": "CNY",
+              "separator": "default"
+            },
+            "type": "number",
+            "sql": "${nanfu_dhj_cls_branch_count.total_cls_amount}*1.0/${nanfu_dhj_cls_branch_count.total_cls_branch}"
+          }
+        },
+        "columns": {
+          "table_calculation": {
+            "type": "number",
+            "label": "品类店均销售额",
+            "format": "[$CN¥]#,##0",
+            "reference": "table_calculation",
+            "separator": "default",
+            "name": "table_calculation"
+          },
+          "nanfu_dhj_cls_branch_count_month_2_month": {
+            "type": "timestamp",
+            "label": "类目门店数 月份2 month",
+            "reference": "nanfu_dhj_cls_branch_count_month_2_month",
+            "provenance": {
+              "fieldId": "nanfu_dhj_cls_branch_count_month_2_month"
+            },
+            "timeInterval": "MONTH",
+            "name": "nanfu_dhj_cls_branch_count_month_2_month"
+          },
+          "nanfu_dhj_cls_branch_count_total_cls_amount": {
+            "type": "number",
+            "label": "类目门店数 类目销售额",
+            "format": "#,##0.000",
+            "reference": "nanfu_dhj_cls_branch_count_total_cls_amount",
+            "provenance": {
+              "fieldId": "nanfu_dhj_cls_branch_count_total_cls_amount"
+            },
+            "name": "nanfu_dhj_cls_branch_count_total_cls_amount"
+          },
+          "nanfu_dhj_cls_branch_count_total_cls_branch": {
+            "type": "number",
+            "label": "类目门店数 在售门店数",
+            "format": "#,##0.000",
+            "reference": "nanfu_dhj_cls_branch_count_total_cls_branch",
+            "provenance": {
+              "fieldId": "nanfu_dhj_cls_branch_count_total_cls_branch"
+            },
+            "name": "nanfu_dhj_cls_branch_count_total_cls_branch"
+          }
+        },
+        "rows": [
+          {
+            "nanfu_dhj_cls_branch_count_month_2_month": "2010-05-20T00:00:00+08:00",
+            "nanfu_dhj_cls_branch_count_total_cls_branch": "17412",
+            "nanfu_dhj_cls_branch_count_total_cls_amount": 1242921.13,
+            "table_calculation": 86.52
+          },
+          {
+            "nanfu_dhj_cls_branch_count_month_2_month": "2001-10-15T00:00:00+08:00",
+            "nanfu_dhj_cls_branch_count_total_cls_branch": "34514",
+            "nanfu_dhj_cls_branch_count_total_cls_amount": 2236781.04,
+            "table_calculation": 101.69
+          },
+          {
+            "nanfu_dhj_cls_branch_count_month_2_month": "2004-11-09T00:00:00+08:00",
+            "nanfu_dhj_cls_branch_count_total_cls_branch": "34514",
+            "nanfu_dhj_cls_branch_count_total_cls_amount": 3906834.65,
+            "table_calculation": 117.07
+          },
+          {
+            "nanfu_dhj_cls_branch_count_month_2_month": "2004-03-21T00:00:00+08:00",
+            "nanfu_dhj_cls_branch_count_total_cls_branch": "21866",
+            "nanfu_dhj_cls_branch_count_total_cls_amount": 1807645.45,
+            "table_calculation": 45.73
+          },
+          {
+            "nanfu_dhj_cls_branch_count_month_2_month": "2016-03-17T00:00:00+08:00",
+            "nanfu_dhj_cls_branch_count_total_cls_branch": "35286",
+            "nanfu_dhj_cls_branch_count_total_cls_amount": 1713480.95,
+            "table_calculation": 51.05
+          },
+          {
+            "nanfu_dhj_cls_branch_count_month_2_month": "2018-07-05T00:00:00+08:00",
+            "nanfu_dhj_cls_branch_count_total_cls_branch": "40563",
+            "nanfu_dhj_cls_branch_count_total_cls_amount": 3132276.39,
+            "table_calculation": 94.14
+          },
+          {
+            "nanfu_dhj_cls_branch_count_month_2_month": "2021-12-22T00:00:00+08:00",
+            "nanfu_dhj_cls_branch_count_total_cls_branch": "21976",
+            "nanfu_dhj_cls_branch_count_total_cls_amount": 1790200.91,
+            "table_calculation": 56.79
+          },
+          {
+            "nanfu_dhj_cls_branch_count_month_2_month": "2009-06-24T00:00:00+08:00",
+            "nanfu_dhj_cls_branch_count_total_cls_branch": "27332",
+            "nanfu_dhj_cls_branch_count_total_cls_amount": 3047952.12,
+            "table_calculation": 134.42
+          },
+          {
+            "nanfu_dhj_cls_branch_count_month_2_month": "2019-01-14T00:00:00+08:00",
+            "nanfu_dhj_cls_branch_count_total_cls_branch": "32420",
+            "nanfu_dhj_cls_branch_count_total_cls_amount": 1666839.39,
+            "table_calculation": 139.33
+          },
+          {
+            "nanfu_dhj_cls_branch_count_month_2_month": "2001-11-04T00:00:00+08:00",
+            "nanfu_dhj_cls_branch_count_total_cls_branch": "36833",
+            "nanfu_dhj_cls_branch_count_total_cls_amount": 1330483.83,
+            "table_calculation": 112.52
+          },
+          {
+            "nanfu_dhj_cls_branch_count_month_2_month": "2021-03-20T00:00:00+08:00",
+            "nanfu_dhj_cls_branch_count_total_cls_branch": "27322",
+            "nanfu_dhj_cls_branch_count_total_cls_amount": 2107927.93,
+            "table_calculation": 52.88
+          },
+          {
+            "nanfu_dhj_cls_branch_count_month_2_month": "2009-02-02T00:00:00+08:00",
+            "nanfu_dhj_cls_branch_count_total_cls_branch": "24904",
+            "nanfu_dhj_cls_branch_count_total_cls_amount": 999529.19,
+            "table_calculation": 39.98
+          }
+        ]
+      },
+      "size": {
+        "width": 720,
+        "height": 460
+      },
+      "context": {
+        "isDashboard": true,
+        "minimal": false,
+        "titleHidden": false,
+        "fontFamily": "Noto Sans CJK SC",
+        "locale": "zh-CN"
+      }
+    }
+  ]
+}

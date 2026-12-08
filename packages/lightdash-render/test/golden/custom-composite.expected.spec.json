@@ -1,0 +1,114 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "autosize": {
+    "contains": "padding",
+    "type": "pad"
+  },
+  "data": {
+    "values": [
+      {
+        "amount": 120,
+        "cat": "乳品",
+        "region": "华东",
+        "share": 0.4
+      },
+      {
+        "amount": 90,
+        "cat": "饮料",
+        "region": "华东",
+        "share": 0.3
+      },
+      {
+        "amount": 60,
+        "cat": "零食",
+        "region": "华北",
+        "share": 0.2
+      },
+      {
+        "amount": 30,
+        "cat": "乳品",
+        "region": "华南",
+        "share": 0.1
+      }
+    ]
+  },
+  "padding": {
+    "bottom": 0,
+    "left": 10,
+    "right": 140,
+    "top": 0
+  },
+  "spacing": 0,
+  "vconcat": [
+    {
+      "height": 180,
+      "layer": [
+        {
+          "encoding": {
+            "x": {
+              "axis": null,
+              "field": "cat",
+              "type": "ordinal"
+            },
+            "y": {
+              "field": "amount",
+              "type": "quantitative"
+            }
+          },
+          "mark": {
+            "type": "bar",
+            "width": {
+              "band": 0.5
+            }
+          }
+        },
+        {
+          "encoding": {
+            "color": {
+              "datum": "占比",
+              "type": "nominal"
+            },
+            "x": {
+              "axis": null,
+              "field": "cat",
+              "type": "ordinal"
+            },
+            "y": {
+              "field": "share",
+              "type": "quantitative"
+            }
+          },
+          "mark": {
+            "point": true,
+            "type": "line"
+          }
+        }
+      ],
+      "resolve": {
+        "scale": {
+          "y": "independent"
+        }
+      },
+      "width": 490
+    },
+    {
+      "encoding": {
+        "text": {
+          "field": "cat",
+          "type": "nominal"
+        },
+        "x": {
+          "axis": null,
+          "field": "cat",
+          "type": "ordinal"
+        }
+      },
+      "height": 110,
+      "mark": {
+        "align": "center",
+        "type": "text"
+      },
+      "width": 490
+    }
+  ]
+}

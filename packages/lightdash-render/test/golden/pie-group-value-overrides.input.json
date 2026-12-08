@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "charts": [
+    {
+      "id": "qrxit",
+      "type": "pie",
+      "chart": {
+        "chartConfig": {
+          "type": "pie",
+          "config": {
+            "isDonut": true,
+            "metricId": "nanfu_dhj_brand_list_att_total_quantity",
+            "showValue": false,
+            "showLegend": true,
+            "valueLabel": "outside",
+            "groupFieldIds": [
+              "nanfu_dhj_brand_list_att_ignition"
+            ],
+            "legendPosition": "horizontal",
+            "showPercentage": false,
+            "useCustomFormat": true,
+            "groupSortOverrides": [],
+            "valueLabelTemplate": "{name},{percent}%",
+            "groupColorOverrides": {
+              "其他": "#A1B8CC",
+              "砂轮": "#008888",
+              "电子斜打": "#0F4799",
+              "电子直打": "#595888",
+              "其他_品牌": "#D1D1D1"
+            },
+            "groupLabelOverrides": {},
+            "legendMaxItemLength": 30,
+            "groupValueOptionOverrides": {
+              "电子化": {
+                "valueLabel": "hidden"
+              }
+            }
+          }
+        },
+        "metricQuery": {
+          "exploreName": "nanfu_dhj_brand_list_att",
+          "dimensions": [
+            "nanfu_dhj_brand_list_att_ignition"
+          ],
+          "metrics": [
+            "nanfu_dhj_brand_list_att_total_quantity",
+            "nanfu_dhj_brand_list_att_total_cls_quantity"
+          ],
+          "filters": {
+            "dimensions": {
+              "id": "8e959995-1324-42c4-8ca6-b5ec30b7cd9d",
+              "and": [
+                {
+                  "id": "876c111f-7ce3-400b-aea9-2418661ef020",
+                  "target": {
+                    "fieldId": "nanfu_dhj_brand_list_att_month_2_month"
+                  },
+                  "values": [
+                    13
+                  ],
+                  "operator": "inThePast",
+                  "required": false,
+                  "settings": {
+                    "completed": false,
+                    "unitOfTime": "months"
+                  }
+                }
+              ]
+            }
+          },
+          "sorts": [
+            {
+              "fieldId": "nanfu_dhj_brand_list_att_total_quantity",
+              "descending": true
+            }
+          ],
+          "limit": 500,
+          "metricOverrides": {},
+          "tableCalculations": [
+            {
+              "name": "table_calculation",
+              "displayName": "销量占比",
+              "sql": "${nanfu_dhj_brand_list_att.total_quantity}/${nanfu_dhj_brand_list_att.total_cls_quantity}",
+              "format": {
+                "type": "default",
+                "separator": "default"
+              },
+              "type": "number"
+            }
+          ],
+          "additionalMetrics": [],
+          "customDimensions": []
+        },
+        "tableConfig": {
+          "columnOrder": [
+            "nanfu_dhj_brand_list_att_ignition",
+            "nanfu_dhj_brand_list_att_total_quantity",
+            "nanfu_dhj_brand_list_att_total_cls_quantity",
+            "table_calculation"
+          ]
+        }
+      },
+      "results": {
+        "totalResults": 2,
+        "warnings": [],
+        "fields": {
+          "nanfu_dhj_brand_list_att_ignition": {
+            "sql": "${TABLE}.ignition",
+            "name": "ignition",
+            "type": "string",
+            "index": 7,
+            "label": "点火技术",
+            "table": "nanfu_dhj_brand_list_att",
+            "groups": [],
+            "hidden": false,
+            "fieldType": "dimension",
+            "tableLabel": "品牌清单带属性",
+            "compiledSql": "\"nanfu_dhj_brand_list_att\".ignition",
+            "isIntervalBase": false,
+            "tablesReferences": [
+              "nanfu_dhj_brand_list_att"
+            ]
+          },
+          "nanfu_dhj_brand_list_att_total_quantity": {
+            "sql": "sum(quantity)",
+            "name": "total_quantity",
+            "type": "number",
+            "index": 3,
+            "label": "销量",
+            "table": "nanfu_dhj_brand_list_att",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "品牌清单带属性",
+            "compiledSql": "sum(quantity)",
+            "tablesReferences": [
+              "nanfu_dhj_brand_list_att"
+            ],
+            "dimensionReference": "nanfu_dhj_brand_list_att_quantity"
+          },
+          "nanfu_dhj_brand_list_att_total_cls_quantity": {
+            "sql": "sum(distinct ${TABLE}.cls_quantity)",
+            "name": "total_cls_quantity",
+            "type": "number",
+            "index": 5,
+            "label": "四级类目销量",
+            "table": "nanfu_dhj_brand_list_att",
+            "groups": [],
+            "hidden": false,
+            "filters": [],
+            "fieldType": "metric",
+            "spotlight": {
+              "categories": [],
+              "visibility": "show"
+            },
+            "tableLabel": "品牌清单带属性",
+            "compiledSql": "sum(distinct \"nanfu_dhj_brand_list_att\".cls_quantity)",
+            "tablesReferences": [
+              "nanfu_dhj_brand_list_att"
+            ],
+            "dimensionReference": "nanfu_dhj_brand_list_att_cls_quantity"
+          },
+          "table_calculation": {
+            "name": "table_calculation",
+            "displayName": "销量占比",
+            "format": {
+              "type": "default",
+              "separator": "default"
+            },
+            "type": "number",
+            "sql": "${nanfu_dhj_brand_list_att.total_quantity}/${nanfu_dhj_brand_list_att.total_cls_quantity}"
+          }
+        },
+        "columns": {
+          "table_calculation": {
+            "type": "number",
+            "label": "销量占比",
+            "reference": "table_calculation",
+            "formatOptions": {
+              "type": "default",
+              "separator": "default"
+            },
+            "name": "table_calculation"
+          },
+          "nanfu_dhj_brand_list_att_ignition": {
+            "type": "string",
+            "label": "品牌清单带属性 点火技术",
+            "reference": "nanfu_dhj_brand_list_att_ignition",
+            "provenance": {
+              "fieldId": "nanfu_dhj_brand_list_att_ignition"
+            },
+            "name": "nanfu_dhj_brand_list_att_ignition"
+          },
+          "nanfu_dhj_brand_list_att_total_quantity": {
+            "type": "number",
+            "label": "品牌清单带属性 销量",
+            "format": "#,##0.000",
+            "reference": "nanfu_dhj_brand_list_att_total_quantity",
+            "provenance": {
+              "fieldId": "nanfu_dhj_brand_list_att_total_quantity"
+            },
+            "name": "nanfu_dhj_brand_list_att_total_quantity"
+          },
+          "nanfu_dhj_brand_list_att_total_cls_quantity": {
+            "type": "number",
+            "label": "品牌清单带属性 四级类目销量",
+            "format": "#,##0.000",
+            "reference": "nanfu_dhj_brand_list_att_total_cls_quantity",
+            "provenance": {
+              "fieldId": "nanfu_dhj_brand_list_att_total_cls_quantity"
+            },
+            "name": "nanfu_dhj_brand_list_att_total_cls_quantity"
+          }
+        },
+        "rows": [
+          {
+            "nanfu_dhj_brand_list_att_ignition": "示例e258",
+            "nanfu_dhj_brand_list_att_total_quantity": 9834141.11,
+            "nanfu_dhj_brand_list_att_total_cls_quantity": 21208049.78,
+            "table_calculation": 0.72
+          },
+          {
+            "nanfu_dhj_brand_list_att_ignition": "示例d810",
+            "nanfu_dhj_brand_list_att_total_quantity": 8846903.93,
+            "nanfu_dhj_brand_list_att_total_cls_quantity": 21878671.98,
+            "table_calculation": 0.53
+          }
+        ]
+      },
+      "size": {
+        "width": 720,
+        "height": 460
+      },
+      "context": {
+        "isDashboard": true,
+        "minimal": false,
+        "titleHidden": false,
+        "fontFamily": "Noto Sans CJK SC",
+        "locale": "zh-CN"
+      }
+    }
+  ]
+}
