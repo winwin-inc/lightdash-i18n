@@ -98,7 +98,7 @@ const lockfileVersion = (importer, name) => {
     return null;
 };
 
-/** 包目录 → 入口文件（index.js / exports.import / module / main） */
+/** 包目录 → 入口文件（index.js / exports / module / main） */
 const resolveDirEntry = (dir) => {
     if (!existsSync(dir) || !statSync(dir).isDirectory()) return dir;
     const indexPath = path.join(dir, 'index.js');
@@ -110,6 +110,10 @@ const resolveDirEntry = (dir) => {
             (typeof pkg.exports?.['.'] === 'string' && pkg.exports['.']) ||
             pkg.exports?.['.']?.import?.default ||
             pkg.exports?.['.']?.import ||
+            // vega-embed 7 用「条件表」直接写在 exports 上（无 "." 键）：{ types, default }
+            (typeof pkg.exports?.default === 'string' && pkg.exports.default) ||
+            (typeof pkg.exports?.import === 'string' && pkg.exports.import) ||
+            pkg.exports?.import?.default ||
             pkg.exports?.['.']?.default ||
             pkg.module ||
             pkg.main;
@@ -200,6 +204,24 @@ const isDirectRun = () => {
     } catch {
         return false;
     }
+};
+
+/** esbuild metafile inputs → 按顶层包聚合的「source 体积」top 表（构建摘要用） */
+const topInputs = (inputs, pkgPrefix, pkgLabel) => {
+    const topLevel = {};
+    for (const [file, info] of Object.entries(inputs)) {
+        const key = file.includes('/node_modules/.pnpm/')
+            ? file.split('/node_modules/.pnpm/')[1].split('/node_modules/')[0]
+            : file.startsWith(pkgPrefix)
+              ? `${pkgLabel}/${file.slice(pkgPrefix.length)}`
+              : file;
+        topLevel[key] = (topLevel[key] ?? 0) + info.bytes;
+    }
+    return Object.entries(topLevel)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 12)
+        .map(([k, v]) => `  ${(v / 1024).toFixed(0).padStart(6)} KB  ${k}`)
+        .join('\n');
 };
 
 export const buildBundle = async ({ minify = true } = {}) => {
@@ -314,6 +336,69 @@ export const buildBundle = async ({ minify = true } = {}) => {
     });
 
     const bundle = readFileSync(outfile);
+
+    // ---------------------------------------------------------------------
+    // 浏览器产物（设计文档 v2 §2 / §3.1）：同一入口的薄封装 + 同一份 option 构建器
+    //   dist/lightdash-render.browser.js：IIFE，globalName LightdashRender，含 echarts 6
+    //   dist/vega-stack.js：IIFE，globalThis.vegaEmbed（vega 6 / vega-lite 6 / vega-embed 7）
+    // ---------------------------------------------------------------------
+    const browserBanner = `/*! ${ownPackage.name} v${ownPackage.version} browser build — Apache-2.0
+ * Bundles: echarts v${echartsPackage.version} (Apache-2.0)${
+     commonPackage ? `, @lightdash/common v${commonPackage.version} (MIT)` : ''
+ }
+ * API: LightdashRender.mountChart(el, entry, opts) — contract v${ownPackage.version} */`;
+    const browserOutfile = path.join(distDir, 'lightdash-render.browser.js');
+    const browserResult = await build({
+        entryPoints: [path.join(pkgDir, 'src', 'browser.ts')],
+        bundle: true,
+        platform: 'browser',
+        format: 'iife',
+        globalName: 'LightdashRender',
+        target: 'es2020',
+        outfile: browserOutfile,
+        minify,
+        sourcemap: false,
+        legalComments: 'eof',
+        banner: { js: browserBanner },
+        define: { 'process.env.NODE_ENV': '"production"' },
+        plugins: [workspaceDepsPlugin],
+        metafile: true,
+        logLevel: 'warning',
+        absWorkingDir: pkgDir,
+    });
+    const browserBundle = readFileSync(browserOutfile);
+
+    const vegaVersion = readJson(resolveOrThrow('vega/package.json')).version;
+    const vegaLiteVersion = readJson(resolveOrThrow('vega-lite/package.json')).version;
+    const vegaEmbedVersion = readJson(resolveOrThrow('vega-embed/package.json')).version;
+    const vegaOutfile = path.join(distDir, 'vega-stack.js');
+    const vegaBanner = `/*! vega stack for ${ownPackage.name} v${ownPackage.version} — BSD-3-Clause / Apache-2.0
+ * Bundle: vega v${vegaVersion}, vega-lite v${vegaLiteVersion}, vega-embed v${vegaEmbedVersion}
+ * Exposes: globalThis.vegaEmbed / vega / vegaLite (vega-tooltip included) */`;
+    await build({
+        entryPoints: [path.join(pkgDir, 'scripts', 'vega-stack-entry.mjs')],
+        bundle: true,
+        platform: 'browser',
+        format: 'iife',
+        target: 'es2020',
+        outfile: vegaOutfile,
+        minify,
+        sourcemap: false,
+        legalComments: 'eof',
+        banner: { js: vegaBanner },
+        define: {
+            'process.env.NODE_ENV': '"production"',
+            __VEGA_VERSION__: JSON.stringify(vegaVersion),
+            __VEGA_LITE_VERSION__: JSON.stringify(vegaLiteVersion),
+            __VEGA_EMBED_VERSION__: JSON.stringify(vegaEmbedVersion),
+        },
+        plugins: [workspaceDepsPlugin],
+        metafile: true,
+        logLevel: 'warning',
+        absWorkingDir: pkgDir,
+    });
+    const vegaBundle = readFileSync(vegaOutfile);
+
     const versionInfo = {
         name: ownPackage.name,
         version: ownPackage.version,
@@ -328,26 +413,37 @@ export const buildBundle = async ({ minify = true } = {}) => {
             bytes: bundle.length,
             sha256: createHash('sha256').update(bundle).digest('hex'),
         },
+        browser: {
+            file: 'lightdash-render.browser.js',
+            bytes: browserBundle.length,
+            sha256: createHash('sha256').update(browserBundle).digest('hex'),
+            globalName: 'LightdashRender',
+            mountVersion: ownPackage.version,
+            echarts: echartsPackage.version,
+        },
+        vega: {
+            file: 'vega-stack.js',
+            bytes: vegaBundle.length,
+            sha256: createHash('sha256').update(vegaBundle).digest('hex'),
+            vega: vegaVersion,
+            vegaLite: vegaLiteVersion,
+            vegaEmbed: vegaEmbedVersion,
+        },
     };
     writeFileSync(path.join(distDir, 'version.json'), `${JSON.stringify(versionInfo, null, 2)}\n`);
 
-    const topLevel = {};
-    for (const [file, info] of Object.entries(result.metafile.inputs)) {
-        const key = file.includes('/node_modules/.pnpm/')
-            ? file.split('/node_modules/.pnpm/')[1].split('/node_modules/')[0]
-            : file.startsWith(pkgPrefix)
-              ? `lightdash-render/${file.slice(pkgPrefix.length)}`
-              : file;
-        topLevel[key] = (topLevel[key] ?? 0) + info.bytes;
-    }
-    const top = Object.entries(topLevel)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 12)
-        .map(([k, v]) => `  ${(v / 1024).toFixed(0).padStart(6)} KB  ${k}`)
-        .join('\n');
+    const top = topInputs(result.metafile.inputs, pkgPrefix, 'lightdash-render');
+
+    const browserTopLevel = topInputs(
+        browserResult.metafile.inputs,
+        pkgPrefix,
+        'lightdash-render',
+    );
 
     return {
         outfile,
+        browserOutfile,
+        vegaOutfile,
         versionInfo,
         durationMs: Date.now() - t0,
         summary: [
@@ -358,8 +454,18 @@ export const buildBundle = async ({ minify = true } = {}) => {
                 commonPackage ? commonPackage.version : 'n/a'
             }, zod ${zodPackage.version}`,
             `  sha256 ${versionInfo.bundle.sha256}`,
+            `built dist/lightdash-render.browser.js (${(
+                browserBundle.length / 1024
+            ).toFixed(0)} KB, minify=${minify})`,
+            `  sha256 ${versionInfo.browser.sha256}`,
+            `built dist/vega-stack.js (${(vegaBundle.length / 1024).toFixed(
+                0,
+            )} KB, vega ${vegaVersion} / vega-lite ${vegaLiteVersion} / vega-embed ${vegaEmbedVersion})`,
+            `  sha256 ${versionInfo.vega.sha256}`,
             'top inputs by source size:',
             top,
+            'top browser inputs by source size:',
+            browserTopLevel,
         ].join('\n'),
     };
 };

@@ -8,6 +8,7 @@
  * 具体字段由各渲染器自行读取并对缺失 / 不合法的情况产出 chart 级 error。
  */
 import { z } from 'zod/v3';
+import { DEFAULT_CONTEXT } from './context';
 
 export const CONTRACT_VERSION = 1 as const;
 
@@ -96,13 +97,8 @@ export const ContextSchema = z
 
 export type Context = z.infer<typeof ContextSchema>;
 
-export const DEFAULT_CONTEXT: Required<Context> = {
-    isDashboard: false,
-    minimal: false,
-    titleHidden: false,
-    fontFamily: '',
-    locale: 'zh-CN',
-};
+// 纯数据放在 ./context（浏览器入口不经 zod 复用同一份默认值），这里保持原有导出路径
+export { DEFAULT_CONTEXT } from './context';
 
 export const SizeSchema = z
     .object({

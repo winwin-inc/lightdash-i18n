@@ -9,7 +9,6 @@
  * custom（Vega-Lite）不走引擎：只做与前端一致的 spec 预处理，产出 `kind: "vega-spec"`（见 src/vega/custom.ts）。
  */
 import {
-    DEFAULT_CONTEXT,
     RENDERER_NAME,
     type RenderRequest,
     type RenderResponse,
@@ -20,6 +19,9 @@ import {
     type ChartType,
 } from './contract';
 import { RENDERER_INFO } from './version';
+import { mergeContext } from './context';
+
+export { mergeContext } from './context';
 import {
     withPinnedIntlLocale,
     withTimezone,
@@ -59,23 +61,6 @@ export type RenderedChart = {
     height: number;
     degraded: string[];
     warnings: string[];
-};
-
-export const mergeContext = (
-    defaults: Context | undefined,
-    chartContext: Context | undefined,
-): Required<Context> => {
-    const defined = (ctx: Context | undefined): Record<string, unknown> =>
-        Object.fromEntries(
-            Object.entries(ctx ?? {}).filter(([, value]) => value !== undefined),
-        );
-    const merged = {
-        ...DEFAULT_CONTEXT,
-        ...defined(defaults),
-        ...defined(chartContext),
-    } as Required<Context>;
-    if (!merged.locale) merged.locale = DEFAULT_CONTEXT.locale;
-    return merged;
 };
 
 const isChartTypeError = (
@@ -181,7 +166,10 @@ export const renderChart = (
 ): RenderChartResult => {
     const warnings: string[] = [];
     const degraded: string[] = [];
-    const timezone = options.timezone ?? process.env.TZ ?? 'UTC';
+    const timezone =
+        options.timezone ??
+        (typeof process !== 'undefined' ? process.env.TZ : undefined) ??
+        'UTC';
     try {
         const { result } = captureConsole(
             () =>

@@ -1,0 +1,38 @@
+<!doctype html>
+<!--
+  lightdash-render 浏览器产物实测页面（file:// 直接加载两个 dist IIFE，无需 HTTP 服务）。
+  由 test/browser/probe.mjs 驱动：entry 数据从 test/golden/*.input.json 注入。
+-->
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>lightdash-render browser probe</title>
+        <style>
+            body {
+                margin: 0;
+                padding: 16px;
+                font-family: Inter, sans-serif;
+                background: #fff;
+            }
+            .tile {
+                display: block;
+                margin-bottom: 20px;
+                border: 1px solid #dee2e6;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="cartesian" class="tile" style="width: 640px; height: 360px"></div>
+        <div id="cartesian-neg" class="tile" style="width: 640px; height: 360px"></div>
+        <div id="cartesian-esc" class="tile" style="width: 640px; height: 360px"></div>
+        <div id="stack100" class="tile" style="width: 640px; height: 360px"></div>
+        <div id="pie" class="tile" style="width: 640px; height: 360px"></div>
+        <div id="vega" class="tile" style="width: 480px; height: 280px"></div>
+        <div id="vega-spec" class="tile" style="width: 640px; height: 360px"></div>
+        <div id="table" class="tile"></div>
+
+        <!-- IIFE：file:// 下可直接加载（无 ESM / CORS 问题） -->
+        <script src="../../dist/lightdash-render.browser.js"></script>
+        <script src="../../dist/vega-stack.js"></script>
+    </body>
+</html>

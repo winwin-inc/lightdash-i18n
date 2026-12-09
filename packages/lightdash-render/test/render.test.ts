@@ -213,12 +213,13 @@ test('缺少字段 → MISSING_FIELD；饼图缺 metricId → INVALID_CHART', ()
     assert.equal(noMetric.error?.code, 'INVALID_CHART');
 });
 
-test('degraded：已实现的特性不再标记（flipAxes / yAxisIndex / bar_totals / baseline / tooltip / stack100 / markLine）', () => {
+test('degraded：已实现的特性不再标记（flipAxes / yAxisIndex / bar_totals / baseline / stack100 / markLine）', () => {
     const chart = render(FIXTURES['cartesian-degraded']!).charts[0]!;
     assert.equal(chart.error, null);
     assert.ok(chart.body.includes('<path'));
-    // tooltip 模板只影响交互，离线不含 tooltip，不降级；stackLabel 遇到折线系列前端也不出合计
-    assert.deepEqual(chart.degraded, []);
+    // tooltip 模板只影响交互（interactive 时实际展示通用表格，前端会渲染模板 + DOMPurify），
+    // 所以如实记 tooltipTemplate；stackLabel 遇到折线系列前端也不出合计
+    assert.deepEqual(chart.degraded, ['tooltipTemplate']);
     // 参考线照常画出（markLine label "24"）
     assert.match(chart.body, />24</);
     const stack100 = render(FIXTURES['cartesian-stack100']!).charts[0]!;
