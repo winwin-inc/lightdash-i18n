@@ -16,6 +16,9 @@
  *
  * 本包直接 import 前端 packages/frontend/src/components/CustomVisualization/ 的纯函数（custom 图预处理）：
  * 这些文件里的裸导入（@lightdash/common）由 workspaceDepsPlugin 一并解析，并改写成叶子模块。
+ *
+ * 第四个产物 dist/lightdash-filter-bar.js（筛选控件 bundle）在 scripts/filter-bar.mjs 里构建，
+ * 这里只负责调用并把 filterBar 段写进 version.json。
  */
 import { createRequire } from 'node:module';
 import {
@@ -98,7 +101,7 @@ const lockfileVersion = (importer, name) => {
     return null;
 };
 
-/** 包目录 → 入口文件（index.js / exports.import / module / main） */
+/** 包目录 → 入口文件（index.js / exports / module / main） */
 const resolveDirEntry = (dir) => {
     if (!existsSync(dir) || !statSync(dir).isDirectory()) return dir;
     const indexPath = path.join(dir, 'index.js');
@@ -110,6 +113,10 @@ const resolveDirEntry = (dir) => {
             (typeof pkg.exports?.['.'] === 'string' && pkg.exports['.']) ||
             pkg.exports?.['.']?.import?.default ||
             pkg.exports?.['.']?.import ||
+            // vega-embed 7 用「条件表」直接写在 exports 上（无 "." 键）：{ types, default }
+            (typeof pkg.exports?.default === 'string' && pkg.exports.default) ||
+            (typeof pkg.exports?.import === 'string' && pkg.exports.import) ||
+            pkg.exports?.import?.default ||
             pkg.exports?.['.']?.default ||
             pkg.module ||
             pkg.main;
@@ -122,8 +129,45 @@ const resolveDirEntry = (dir) => {
 };
 
 /**
+ * 包内某个路径（子路径导入）→ 具体文件：本身就是文件就用它，否则依次试 .js / .mjs / .cjs / .json，
+ * 最后当目录取入口。esbuild 默认解析对 `pkg/sub` 就是这样处理的，这里保持同一口径。
+ */
+const resolvePackageFile = (base) => {
+    const isFile = (candidate) => existsSync(candidate) && statSync(candidate).isFile();
+    if (isFile(base)) return base;
+    const withExtension = ['.js', '.mjs', '.cjs', '.json'].map((ext) => `${base}${ext}`).find(isFile);
+    if (withExtension) return withExtension;
+    return existsSync(base) && statSync(base).isDirectory() ? resolveDirEntry(base) : null;
+};
+
+/** 包内某个文件 → 该包的根目录（向上找 `name` 相符的 package.json）；找不到返回 null */
+const packageRootOf = (file, name) => {
+    let dir = path.dirname(file);
+    for (let depth = 0; depth < 16; depth += 1) {
+        const pkgFile = path.join(dir, 'package.json');
+        if (existsSync(pkgFile)) {
+            try {
+                if (readJson(pkgFile).name === name) return dir;
+            } catch {
+                // 坏的 package.json：继续向上找
+            }
+        }
+        const parent = path.dirname(dir);
+        if (parent === dir) break;
+        dir = parent;
+    }
+    return null;
+};
+
+/**
  * 解析裸包名（可带子路径）到具体文件；失败返回 null。
+ *
  * 只在本包没有安装依赖（共享 node_modules 软链的 worktree）时才走后面的兜底。
+ *
+ * **产物必须与安装布局无关**：候选 1–3 用 `require.resolve` 拿到的是 Node 的入口（尊重 exports，
+ * 往往是 CJS 的 `main`，例如 echarts 的 `dist/echarts.js`、vega 的 `build/vega.module.js`），
+ * 候选 4–6 拿到的是包目录。两者喂给 esbuild 的结果不一样（前者不能 tree-shake / 入口不同），
+ * 所以一律先归一到包根目录，再按 `resolveDirEntry` 取同一个入口。
  */
 export const resolveWorkspaceDep = (specifier, { log = () => {} } = {}) => {
     const parts = specifier.split('/');
@@ -182,11 +226,23 @@ export const resolveWorkspaceDep = (specifier, { log = () => {} } = {}) => {
     for (const attempt of candidates) {
         const resolved = attempt();
         if (!resolved || !existsSync(resolved)) continue;
-        const joined = subPath ? path.join(resolved, subPath) : resolved;
-        const target = joined && existsSync(joined) ? resolveDirEntry(joined) : null;
+        // 候选 1–3 给的是入口文件，候选 4–6 给的是包目录：统一成包根目录再取入口，
+        // 保证「正常 pnpm install」与「共享 node_modules 的 worktree」构建出同一份产物
+        const rootDir = statSync(resolved).isDirectory()
+            ? resolved
+            : packageRootOf(resolved, name);
+        if (!rootDir) continue;
+        // 子路径一律相对「包根目录」解析：候选 1–3 给的是入口文件，直接往上拼子路径会得到
+        // `<入口文件>/sub` 这种不存在的路径（react-dom/client、dayjs/locale/zh-cn 以前就解析不了）
+        const joined = subPath ? resolvePackageFile(path.join(rootDir, subPath)) : resolveDirEntry(rootDir);
+        const target = joined && existsSync(joined) ? joined : null;
         if (target && existsSync(target) && statSync(target).isFile()) {
-            log(`${specifier} -> ${target}`);
-            return target;
+            // 统一成真实路径：worktree 的 node_modules 是软链时，同一个文件经「软链路径」（本插件给的）
+            // 和「真实路径」（esbuild 自己解析传递依赖时拿到的）会被当成两个模块各打一份
+            //（0.4.1 的 vega-stack 因此含两份 vega-lite，1083 KB 而不是 830 KB）
+            const real = realpathSync(target);
+            log(`${specifier} -> ${real}`);
+            return real;
         }
     }
     return null;
@@ -200,6 +256,24 @@ const isDirectRun = () => {
     } catch {
         return false;
     }
+};
+
+/** esbuild metafile inputs → 按顶层包聚合的「source 体积」top 表（构建摘要用） */
+const topInputs = (inputs, pkgPrefix, pkgLabel) => {
+    const topLevel = {};
+    for (const [file, info] of Object.entries(inputs)) {
+        const key = file.includes('/node_modules/.pnpm/')
+            ? file.split('/node_modules/.pnpm/')[1].split('/node_modules/')[0]
+            : file.startsWith(pkgPrefix)
+              ? `${pkgLabel}/${file.slice(pkgPrefix.length)}`
+              : file;
+        topLevel[key] = (topLevel[key] ?? 0) + info.bytes;
+    }
+    return Object.entries(topLevel)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 12)
+        .map(([k, v]) => `  ${(v / 1024).toFixed(0).padStart(6)} KB  ${k}`)
+        .join('\n');
 };
 
 export const buildBundle = async ({ minify = true } = {}) => {
@@ -314,6 +388,80 @@ export const buildBundle = async ({ minify = true } = {}) => {
     });
 
     const bundle = readFileSync(outfile);
+
+    // ---------------------------------------------------------------------
+    // 浏览器产物（设计文档 v2 §2 / §3.1）：同一入口的薄封装 + 同一份 option 构建器
+    //   dist/lightdash-render.browser.js：IIFE，globalName LightdashRender，含 echarts 6
+    //   dist/vega-stack.js：IIFE，globalThis.vegaEmbed（vega 6 / vega-lite 6 / vega-embed 7）
+    // ---------------------------------------------------------------------
+    const browserBanner = `/*! ${ownPackage.name} v${ownPackage.version} browser build — Apache-2.0
+ * Bundles: echarts v${echartsPackage.version} (Apache-2.0)${
+     commonPackage ? `, @lightdash/common v${commonPackage.version} (MIT)` : ''
+ }
+ * API: LightdashRender.mountChart(el, entry, opts) — contract v${ownPackage.version} */`;
+    const browserOutfile = path.join(distDir, 'lightdash-render.browser.js');
+    const browserResult = await build({
+        entryPoints: [path.join(pkgDir, 'src', 'browser.ts')],
+        bundle: true,
+        platform: 'browser',
+        format: 'iife',
+        globalName: 'LightdashRender',
+        target: 'es2020',
+        outfile: browserOutfile,
+        minify,
+        sourcemap: false,
+        legalComments: 'eof',
+        banner: { js: browserBanner },
+        define: { 'process.env.NODE_ENV': '"production"' },
+        plugins: [workspaceDepsPlugin],
+        metafile: true,
+        logLevel: 'warning',
+        absWorkingDir: pkgDir,
+    });
+    const browserBundle = readFileSync(browserOutfile);
+
+    const vegaVersion = readJson(resolveOrThrow('vega/package.json')).version;
+    const vegaLiteVersion = readJson(resolveOrThrow('vega-lite/package.json')).version;
+    const vegaEmbedVersion = readJson(resolveOrThrow('vega-embed/package.json')).version;
+    const vegaOutfile = path.join(distDir, 'vega-stack.js');
+    const vegaBanner = `/*! vega stack for ${ownPackage.name} v${ownPackage.version} — BSD-3-Clause / Apache-2.0
+ * Bundle: vega v${vegaVersion}, vega-lite v${vegaLiteVersion}, vega-embed v${vegaEmbedVersion}
+ * Exposes: globalThis.vegaEmbed / vega / vegaLite (vega-tooltip included) */`;
+    await build({
+        entryPoints: [path.join(pkgDir, 'scripts', 'vega-stack-entry.mjs')],
+        bundle: true,
+        platform: 'browser',
+        format: 'iife',
+        target: 'es2020',
+        outfile: vegaOutfile,
+        minify,
+        sourcemap: false,
+        legalComments: 'eof',
+        banner: { js: vegaBanner },
+        define: {
+            'process.env.NODE_ENV': '"production"',
+            __VEGA_VERSION__: JSON.stringify(vegaVersion),
+            __VEGA_LITE_VERSION__: JSON.stringify(vegaLiteVersion),
+            __VEGA_EMBED_VERSION__: JSON.stringify(vegaEmbedVersion),
+        },
+        plugins: [workspaceDepsPlugin],
+        metafile: true,
+        logLevel: 'warning',
+        absWorkingDir: pkgDir,
+    });
+    const vegaBundle = readFileSync(vegaOutfile);
+
+    // ---------------------------------------------------------------------
+    // 筛选控件 bundle（设计 §3.5.1）：复用前端查看者侧 FilterInputs，hub 的 dev 页面挂载
+    // ---------------------------------------------------------------------
+    const { buildFilterBar } = await import('./filter-bar.mjs');
+    const filterBar = await buildFilterBar({
+        esbuildEntry: resolveDirEntry(esbuildDir),
+        version: ownPackage.version,
+        resolve: resolveWorkspaceDep,
+        log: (message) => console.error(`  ${message}`),
+    });
+
     const versionInfo = {
         name: ownPackage.name,
         version: ownPackage.version,
@@ -328,26 +476,39 @@ export const buildBundle = async ({ minify = true } = {}) => {
             bytes: bundle.length,
             sha256: createHash('sha256').update(bundle).digest('hex'),
         },
+        browser: {
+            file: 'lightdash-render.browser.js',
+            bytes: browserBundle.length,
+            sha256: createHash('sha256').update(browserBundle).digest('hex'),
+            globalName: 'LightdashRender',
+            mountVersion: ownPackage.version,
+            echarts: echartsPackage.version,
+        },
+        vega: {
+            file: 'vega-stack.js',
+            bytes: vegaBundle.length,
+            sha256: createHash('sha256').update(vegaBundle).digest('hex'),
+            vega: vegaVersion,
+            vegaLite: vegaLiteVersion,
+            vegaEmbed: vegaEmbedVersion,
+        },
+        filterBar: filterBar.info,
     };
     writeFileSync(path.join(distDir, 'version.json'), `${JSON.stringify(versionInfo, null, 2)}\n`);
 
-    const topLevel = {};
-    for (const [file, info] of Object.entries(result.metafile.inputs)) {
-        const key = file.includes('/node_modules/.pnpm/')
-            ? file.split('/node_modules/.pnpm/')[1].split('/node_modules/')[0]
-            : file.startsWith(pkgPrefix)
-              ? `lightdash-render/${file.slice(pkgPrefix.length)}`
-              : file;
-        topLevel[key] = (topLevel[key] ?? 0) + info.bytes;
-    }
-    const top = Object.entries(topLevel)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 12)
-        .map(([k, v]) => `  ${(v / 1024).toFixed(0).padStart(6)} KB  ${k}`)
-        .join('\n');
+    const top = topInputs(result.metafile.inputs, pkgPrefix, 'lightdash-render');
+
+    const browserTopLevel = topInputs(
+        browserResult.metafile.inputs,
+        pkgPrefix,
+        'lightdash-render',
+    );
 
     return {
         outfile,
+        browserOutfile,
+        vegaOutfile,
+        filterBarOutfile: filterBar.outfile,
         versionInfo,
         durationMs: Date.now() - t0,
         summary: [
@@ -358,8 +519,21 @@ export const buildBundle = async ({ minify = true } = {}) => {
                 commonPackage ? commonPackage.version : 'n/a'
             }, zod ${zodPackage.version}`,
             `  sha256 ${versionInfo.bundle.sha256}`,
+            `built dist/lightdash-render.browser.js (${(
+                browserBundle.length / 1024
+            ).toFixed(0)} KB, minify=${minify})`,
+            `  sha256 ${versionInfo.browser.sha256}`,
+            `built dist/vega-stack.js (${(vegaBundle.length / 1024).toFixed(
+                0,
+            )} KB, vega ${vegaVersion} / vega-lite ${vegaLiteVersion} / vega-embed ${vegaEmbedVersion})`,
+            `  sha256 ${versionInfo.vega.sha256}`,
+            `built dist/${filterBar.info.file} (${(filterBar.info.bytes / 1024).toFixed(0)} KB)` +
+                `, react ${filterBar.info.react}, @mantine/core ${filterBar.info.mantine}`,
+            `  sha256 ${filterBar.info.sha256}`,
             'top inputs by source size:',
             top,
+            'top browser inputs by source size:',
+            browserTopLevel,
         ].join('\n'),
     };
 };

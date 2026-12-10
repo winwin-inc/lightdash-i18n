@@ -17,7 +17,7 @@ import { buildItemsMap, readMetricQuery } from './format';
 import { resolvePalette } from './colors';
 import { ChartBuildError } from './series';
 import type { ChartDefinition, Results, Context } from '../contract';
-import type { OptionBuildResult } from './cartesian';
+import type { OptionBuildOptions, OptionBuildResult } from './cartesian';
 
 const asObject = (value: unknown): Record<string, unknown> =>
     value && typeof value === 'object' && !Array.isArray(value)
@@ -56,17 +56,23 @@ const MANTINE_GRAY = [
     '#212529',
 ];
 
-export const buildTreemapOption = ({
-    chart,
-    results,
-    context,
-    fontFamily,
-}: {
-    chart: ChartDefinition;
-    results: Results;
-    context: Required<Context>;
-    fontFamily: string;
-}): OptionBuildResult => {
+export const buildTreemapOption = (
+    {
+        chart,
+        results,
+        context,
+        fontFamily,
+    }: {
+        chart: ChartDefinition;
+        results: Results;
+        context: Required<Context>;
+        fontFamily: string;
+    },
+    // treemap 的 tooltip 已与前端对齐（见 series 级 formatter），交互路径不需要额外处理
+    options: OptionBuildOptions = {},
+): OptionBuildResult => {
+    // 保持与其它构建器一致的 (entry, {interactive}) 调用形状；treemap 无需分支
+    void options;
     const warnings: string[] = [];
     const degraded: string[] = [];
 
