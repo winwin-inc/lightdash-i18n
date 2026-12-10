@@ -16,6 +16,9 @@
  *
  * 本包直接 import 前端 packages/frontend/src/components/CustomVisualization/ 的纯函数（custom 图预处理）：
  * 这些文件里的裸导入（@lightdash/common）由 workspaceDepsPlugin 一并解析，并改写成叶子模块。
+ *
+ * 第四个产物 dist/lightdash-filter-bar.js（筛选控件 bundle）在 scripts/filter-bar.mjs 里构建，
+ * 这里只负责调用并把 filterBar 段写进 version.json。
  */
 import { createRequire } from 'node:module';
 import {
@@ -125,6 +128,18 @@ const resolveDirEntry = (dir) => {
     return null;
 };
 
+/**
+ * 包内某个路径（子路径导入）→ 具体文件：本身就是文件就用它，否则依次试 .js / .mjs / .cjs / .json，
+ * 最后当目录取入口。esbuild 默认解析对 `pkg/sub` 就是这样处理的，这里保持同一口径。
+ */
+const resolvePackageFile = (base) => {
+    const isFile = (candidate) => existsSync(candidate) && statSync(candidate).isFile();
+    if (isFile(base)) return base;
+    const withExtension = ['.js', '.mjs', '.cjs', '.json'].map((ext) => `${base}${ext}`).find(isFile);
+    if (withExtension) return withExtension;
+    return existsSync(base) && statSync(base).isDirectory() ? resolveDirEntry(base) : null;
+};
+
 /** 包内某个文件 → 该包的根目录（向上找 `name` 相符的 package.json）；找不到返回 null */
 const packageRootOf = (file, name) => {
     let dir = path.dirname(file);
@@ -217,8 +232,10 @@ export const resolveWorkspaceDep = (specifier, { log = () => {} } = {}) => {
             ? resolved
             : packageRootOf(resolved, name);
         if (!rootDir) continue;
-        const joined = subPath ? path.join(rootDir, subPath) : resolveDirEntry(rootDir);
-        const target = joined && existsSync(joined) ? resolveDirEntry(joined) : null;
+        // 子路径一律相对「包根目录」解析：候选 1–3 给的是入口文件，直接往上拼子路径会得到
+        // `<入口文件>/sub` 这种不存在的路径（react-dom/client、dayjs/locale/zh-cn 以前就解析不了）
+        const joined = subPath ? resolvePackageFile(path.join(rootDir, subPath)) : resolveDirEntry(rootDir);
+        const target = joined && existsSync(joined) ? joined : null;
         if (target && existsSync(target) && statSync(target).isFile()) {
             // 统一成真实路径：worktree 的 node_modules 是软链时，同一个文件经「软链路径」（本插件给的）
             // 和「真实路径」（esbuild 自己解析传递依赖时拿到的）会被当成两个模块各打一份
@@ -434,6 +451,17 @@ export const buildBundle = async ({ minify = true } = {}) => {
     });
     const vegaBundle = readFileSync(vegaOutfile);
 
+    // ---------------------------------------------------------------------
+    // 筛选控件 bundle（设计 §3.5.1）：复用前端查看者侧 FilterInputs，hub 的 dev 页面挂载
+    // ---------------------------------------------------------------------
+    const { buildFilterBar } = await import('./filter-bar.mjs');
+    const filterBar = await buildFilterBar({
+        esbuildEntry: resolveDirEntry(esbuildDir),
+        version: ownPackage.version,
+        resolve: resolveWorkspaceDep,
+        log: (message) => console.error(`  ${message}`),
+    });
+
     const versionInfo = {
         name: ownPackage.name,
         version: ownPackage.version,
@@ -464,6 +492,7 @@ export const buildBundle = async ({ minify = true } = {}) => {
             vegaLite: vegaLiteVersion,
             vegaEmbed: vegaEmbedVersion,
         },
+        filterBar: filterBar.info,
     };
     writeFileSync(path.join(distDir, 'version.json'), `${JSON.stringify(versionInfo, null, 2)}\n`);
 
@@ -479,6 +508,7 @@ export const buildBundle = async ({ minify = true } = {}) => {
         outfile,
         browserOutfile,
         vegaOutfile,
+        filterBarOutfile: filterBar.outfile,
         versionInfo,
         durationMs: Date.now() - t0,
         summary: [
@@ -497,6 +527,9 @@ export const buildBundle = async ({ minify = true } = {}) => {
                 0,
             )} KB, vega ${vegaVersion} / vega-lite ${vegaLiteVersion} / vega-embed ${vegaEmbedVersion})`,
             `  sha256 ${versionInfo.vega.sha256}`,
+            `built dist/${filterBar.info.file} (${(filterBar.info.bytes / 1024).toFixed(0)} KB)` +
+                `, react ${filterBar.info.react}, @mantine/core ${filterBar.info.mantine}`,
+            `  sha256 ${filterBar.info.sha256}`,
             'top inputs by source size:',
             top,
             'top browser inputs by source size:',

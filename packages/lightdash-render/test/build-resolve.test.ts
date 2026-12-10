@@ -27,6 +27,11 @@ test('resolveWorkspaceDep：入口统一取包根目录的 index.js，而不是 
         ['vega-lite', '/vega-lite/build/index.js'],
         ['zod/v3', '/zod/v3/index.js'],
         ['echarts/package.json', '/echarts/package.json'],
+        // 子路径是文件（不带扩展名）时按 .js 解析，不能拿入口文件去拼
+        ['react-dom/client', '/react-dom/client.js'],
+        ['react/jsx-runtime', '/react/jsx-runtime.js'],
+        ['dayjs/locale/zh-cn', '/dayjs/locale/zh-cn.js'],
+        ['lodash/uniq', '/lodash/uniq.js'],
     ];
     for (const [specifier, suffix] of cases) {
         const resolved = resolve(specifier);
@@ -37,7 +42,7 @@ test('resolveWorkspaceDep：入口统一取包根目录的 index.js，而不是 
 
 test('resolveWorkspaceDep：返回真实路径（同一文件不会被当成两个模块）', async () => {
     const resolve = await loadResolve();
-    for (const specifier of ['echarts', 'vega', 'vega-lite', 'zod/v3']) {
+    for (const specifier of ['echarts', 'vega', 'zod/v3', 'react-dom/client', 'lodash/uniq']) {
         const resolved = resolve(specifier);
         assert.ok(resolved, `无法解析 ${specifier}`);
         assert.equal(realpathSync(resolved), resolved, `${specifier} 不是 realpath：${resolved}`);

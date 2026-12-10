@@ -21,6 +21,8 @@
         "noImplicitAny": true,
         "noUncheckedIndexedAccess": false,
         "noFallthroughCasesInSwitch": true,
+        // src/filter-bar/index.tsx：与 esbuild 的 jsx: 'automatic' 同一口径
+        "jsx": "react-jsx",
         "baseUrl": ".",
         "paths": {
             "echarts": [
@@ -58,8 +60,43 @@
                 "../../packages/frontend/node_modules/@types/react",
                 "../../node_modules/@types/react",
                 "../../node_modules/.pnpm/node_modules/@types/react"
+            ],
+            // 筛选控件 bundle（src/filter-bar）运行时用到的库：构建时从 workspace 解析
+            //（与 packages/frontend 同版本），类型解析也跟着前端走
+            // react / react-dom 自带不了声明（类型在 @types/* 里），所以子路径直接指到对应的 .d.ts
+            "react/jsx-runtime": [
+                "../../packages/frontend/node_modules/@types/react/jsx-runtime",
+                "../../node_modules/.pnpm/node_modules/@types/react/jsx-runtime"
+            ],
+            "react-dom/client": [
+                "../../packages/frontend/node_modules/@types/react-dom/client",
+                "../../node_modules/.pnpm/node_modules/@types/react-dom/client"
+            ],
+            "@mantine/core": [
+                "../../packages/frontend/node_modules/@mantine/core",
+                "../../node_modules/.pnpm/node_modules/@mantine/core"
+            ],
+            "@mantine/dates": [
+                "../../packages/frontend/node_modules/@mantine/dates",
+                "../../node_modules/.pnpm/node_modules/@mantine/dates"
+            ],
+            "dayjs": [
+                "../../packages/frontend/node_modules/dayjs",
+                "../../node_modules/.pnpm/node_modules/dayjs"
+            ],
+            "dayjs/*": [
+                "../../packages/frontend/node_modules/dayjs/*",
+                "../../node_modules/.pnpm/node_modules/dayjs/*"
+            ],
+            "i18next": [
+                "../../packages/frontend/node_modules/i18next",
+                "../../node_modules/.pnpm/node_modules/i18next"
+            ],
+            "react-i18next": [
+                "../../packages/frontend/node_modules/react-i18next",
+                "../../node_modules/.pnpm/node_modules/react-i18next"
             ]
         }
     },
-    "include": ["src/**/*.ts", "test/**/*.ts"]
+    "include": ["src/**/*.ts", "src/**/*.tsx", "test/**/*.ts"]
 }
