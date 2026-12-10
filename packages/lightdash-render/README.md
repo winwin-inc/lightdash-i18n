@@ -152,6 +152,35 @@ uv run --frozen pytest -q tests/render/e2e/test_interactive_dev.py   # 整页：
 `test/browser/probe.html` 仅作人工查看页（浏览器直接打开）。本包不再依赖 Node 版 playwright：
 锁定的 1.44.1 与开发机的 chromium-1255 不配套，launch / goto 会挂死并留下僵尸进程。
 
+## 筛选控件 bundle（0.5.0）
+
+`dist/lightdash-filter-bar.js`（IIFE，`globalThis.LightdashFilterBar`）：复用前端查看者侧 `FilterInputs`
+（`packages/frontend/src/components/common/Filters/FilterInputs`），**前端源码一行不改**。lightdash-hub 的 dev 页
+用它替换原生筛选栏控件（渐进增强：挂载失败自动退回原生 form）。
+
+```js
+const handle = LightdashFilterBar.mount(el, {
+  items,                    // GET /d/<slug>/filters 的 FilterBarItem[]
+  getField,                 // (fieldId, tableName) => 字段对象
+  onApply,                  // (values) => void | boolean | Promise
+  searchCandidates,         // (fieldId, query) => Promise<string[]>
+  locale: 'zh',
+});
+handle.setValues(values);   // 用外部状态替换控件值
+handle.destroy();
+```
+
+- `items[].field` 是字段对象（`name` / `label` / `table` / `tableLabel` / `fieldType` / `type` /
+  `dimensionType` / `timeInterval`）；`getField` 优先。
+- **受理语义**：`onApply` 返回 `false` / 抛错 / reject = 没受理（页面还停在上一次生效的筛选上）→ bundle
+  把控件值退回；返回 `true` / `undefined` = 已受理。
+- 值形态：`FilterBarItem.value` ↔ 控件 `rule.values` ↔ `POST /d/<slug>/filters` 的 `body.filters`
+  （多选=数组、单值=标量、区间=[low, high]、相对日期=数字、无值=null）。
+- 前端源码的 4 个 app 级 hook（`useHealth` / `useFieldValues` / `useProject` / `useServerFeatureFlag`）在构建时
+  被 `src/filter-bar/stubs/` 替换；数据一律来自 `MountOptions`。
+- i18n：只带中文（构建时抽取用到的 key 并注入 zh 子集；`version.json` 的 `filterBar.i18nKeys` /
+  `i18nMissing` 可查）。抽取要认三种写法：字面量、`${I18N_KEY}` 常量前缀、`t(\`前缀.${动态}\`)` 的静态前缀。
+
 ## 降级（`degraded` 字段）
 
 未能完全复刻前端的特性会列在 `charts[].degraded`，不中断渲染：
@@ -166,7 +195,7 @@ metricsAsRows, pagination, frozenColumns, displayBar`；big_number `comparison`�
 ```bash
 npx tsx --test test/*.test.ts                 # node:test；golden 逐字节比对 + 二次渲染确定性
 UPDATE_GOLDEN=1 npx tsx --test test/*.test.ts # 有意改动后更新 test/golden/
-node scripts/build.mjs                        # esbuild 产物（dist/lightdash-render.mjs / .browser.js / vega-stack.js）+ dist/version.json
+node scripts/build.mjs                        # esbuild 产物（dist/lightdash-render.mjs / .browser.js / vega-stack.js / lightdash-filter-bar.js）+ dist/version.json
 npx tsx --test test/tooltip.test.ts            # interactive tooltip 纯函数（stack100 / ∅ / 转义）
 LIGHTDASH_RENDER_TEST_BUNDLE=1 npx tsx --test test/*.test.ts   # 用 dist 跑协议测试
 ```
