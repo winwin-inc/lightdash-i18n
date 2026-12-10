@@ -125,9 +125,34 @@ const resolveDirEntry = (dir) => {
     return null;
 };
 
+/** 包内某个文件 → 该包的根目录（向上找 `name` 相符的 package.json）；找不到返回 null */
+const packageRootOf = (file, name) => {
+    let dir = path.dirname(file);
+    for (let depth = 0; depth < 16; depth += 1) {
+        const pkgFile = path.join(dir, 'package.json');
+        if (existsSync(pkgFile)) {
+            try {
+                if (readJson(pkgFile).name === name) return dir;
+            } catch {
+                // 坏的 package.json：继续向上找
+            }
+        }
+        const parent = path.dirname(dir);
+        if (parent === dir) break;
+        dir = parent;
+    }
+    return null;
+};
+
 /**
  * 解析裸包名（可带子路径）到具体文件；失败返回 null。
+ *
  * 只在本包没有安装依赖（共享 node_modules 软链的 worktree）时才走后面的兜底。
+ *
+ * **产物必须与安装布局无关**：候选 1–3 用 `require.resolve` 拿到的是 Node 的入口（尊重 exports，
+ * 往往是 CJS 的 `main`，例如 echarts 的 `dist/echarts.js`、vega 的 `build/vega.module.js`），
+ * 候选 4–6 拿到的是包目录。两者喂给 esbuild 的结果不一样（前者不能 tree-shake / 入口不同），
+ * 所以一律先归一到包根目录，再按 `resolveDirEntry` 取同一个入口。
  */
 export const resolveWorkspaceDep = (specifier, { log = () => {} } = {}) => {
     const parts = specifier.split('/');
@@ -186,11 +211,21 @@ export const resolveWorkspaceDep = (specifier, { log = () => {} } = {}) => {
     for (const attempt of candidates) {
         const resolved = attempt();
         if (!resolved || !existsSync(resolved)) continue;
-        const joined = subPath ? path.join(resolved, subPath) : resolved;
+        // 候选 1–3 给的是入口文件，候选 4–6 给的是包目录：统一成包根目录再取入口，
+        // 保证「正常 pnpm install」与「共享 node_modules 的 worktree」构建出同一份产物
+        const rootDir = statSync(resolved).isDirectory()
+            ? resolved
+            : packageRootOf(resolved, name);
+        if (!rootDir) continue;
+        const joined = subPath ? path.join(rootDir, subPath) : resolveDirEntry(rootDir);
         const target = joined && existsSync(joined) ? resolveDirEntry(joined) : null;
         if (target && existsSync(target) && statSync(target).isFile()) {
-            log(`${specifier} -> ${target}`);
-            return target;
+            // 统一成真实路径：worktree 的 node_modules 是软链时，同一个文件经「软链路径」（本插件给的）
+            // 和「真实路径」（esbuild 自己解析传递依赖时拿到的）会被当成两个模块各打一份
+            //（0.4.1 的 vega-stack 因此含两份 vega-lite，1083 KB 而不是 830 KB）
+            const real = realpathSync(target);
+            log(`${specifier} -> ${real}`);
+            return real;
         }
     }
     return null;

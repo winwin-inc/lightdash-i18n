@@ -49,12 +49,14 @@
                 "../../../lightdash-i18n-feat-umami-analytics/packages/common/*"
             ],
             // 直接 import 进来的前端文件（CustomVisualization/responsive/types.ts）有 `import type { CSSProperties } from 'react'`，
-            // 只在类型检查时需要。共享 node_modules 下 react / @types/react 只在 pnpm 的隐藏提升目录里，且 react 包
-            // 自带不了声明，所以最后一个候选直接指向 @types/react（package.json types → index.d.ts）
+            // 只在类型检查时需要。react 包自带不了声明，所以每个候选都直接指向 @types/react
+            //（package.json types → index.d.ts）。不能把 `…/node_modules/react` 当候选：paths 按顺序取
+            // 第一个存在的路径，正常 pnpm install 的 worktree 里它是存在的纯 JS 包，会得到
+            // TS7016「找不到声明文件」——之前能过只是因为那种布局下包级 node_modules 恰好不存在
             "react": [
-                "./node_modules/react",
-                "../../packages/frontend/node_modules/react",
-                "../../node_modules/react",
+                "./node_modules/@types/react",
+                "../../packages/frontend/node_modules/@types/react",
+                "../../node_modules/@types/react",
                 "../../node_modules/.pnpm/node_modules/@types/react"
             ]
         }
