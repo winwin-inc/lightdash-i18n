@@ -10,7 +10,7 @@
  *   点「应用」才 `onApply`，产出与 hub `POST /d/<slug>/filters` 的 `body.filters` 同形。
  * - 单个控件渲染失败只影响那一行（降级成原生输入），不拖垮整条筛选栏。
  */
-import { Button, MantineProvider } from '@mantine/core';
+import { Button, DEFAULT_THEME, MantineProvider } from '@mantine/core';
 import { DatesProvider } from '@mantine/dates';
 import dayjs from 'dayjs';
 import 'dayjs/locale/zh-cn';
@@ -62,11 +62,72 @@ const BASE_CSS = `
 `;
 const EMBEDDED_CSS: string = typeof __FILTER_BAR_CSS__ === 'undefined' ? '' : __FILTER_BAR_CSS__;
 
+const hexToRgba = (hex: string, alpha: number): string => {
+    const digits = hex.replace('#', '');
+    const full =
+        digits.length === 3
+            ? digits
+                  .split('')
+                  .map((char) => char + char)
+                  .join('')
+            : digits;
+    const value = Number.parseInt(full, 16);
+    if (Number.isNaN(value)) return hex;
+    return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`;
+};
+
+/** Mantine 8 `styles/default-css-variables.css` 里与色板无关的那几个标量变量 */
+const SCALAR_VARIABLES: Record<string, string> = {
+    '--mantine-color-dimmed': 'var(--mantine-color-dark-2)',
+    '--mantine-color-placeholder': 'var(--mantine-color-dark-3)',
+    '--mantine-color-anchor': 'var(--mantine-color-blue-4)',
+    '--mantine-color-text': 'var(--mantine-color-dark-0)',
+    '--mantine-color-body': 'var(--mantine-color-dark-7)',
+    '--mantine-color-error': 'var(--mantine-color-red-8)',
+};
+
+const colorVariables = (name: string, shades: readonly string[]): Record<string, string> => {
+    const at = (index: number): string => shades[index] ?? shades[shades.length - 1] ?? '#000000';
+    return {
+        [`--mantine-color-${name}-filled`]: `var(--mantine-color-${name}-8)`,
+        [`--mantine-color-${name}-filled-hover`]: `var(--mantine-color-${name}-9)`,
+        [`--mantine-color-${name}-outline`]: `var(--mantine-color-${name}-4)`,
+        [`--mantine-color-${name}-light`]: hexToRgba(at(6), 0.15),
+        [`--mantine-color-${name}-light-hover`]: hexToRgba(at(6), 0.2),
+        [`--mantine-color-${name}-outline-hover`]: hexToRgba(at(4), 0.05),
+    };
+};
+
+/**
+ * 补齐 Mantine 的「变体变量」（`-filled` / `-light` / `-outline` / `--mantine-color-dimmed` …）。
+ *
+ * 这些变量来自 Mantine 的**静态 CSS**：前端 `App.tsx` import 了 `@mantine-8/core/styles.css`，
+ * 而本 bundle 用的精简版 `@mantine/core` 6.0.22 / `@mantine/styles` 6.0.21 里没有任何 CSS 文件，
+ * `MantineProvider withCSSVariables` 也只产出 `--mantine-color-{色}-{明度}` 这类基础变量。
+ * 缺了它们，前端 CSS module 里 `color: var(--mantine-color-red-filled)` 这类声明会整条失效
+ * （按钮没颜色、禁用态不变灰）。这里按 Mantine 8 的口径补上，**只补宿主页面还没有的**。
+ */
+const missingVariablesCss = (): string => {
+    if (typeof document === 'undefined') return '';
+    const declarations: Record<string, string> = { ...SCALAR_VARIABLES };
+    const colors = (DEFAULT_THEME as { colors?: Record<string, readonly string[]> }).colors ?? {};
+    Object.entries(colors).forEach(([name, shades]) => {
+        if (Array.isArray(shades) && shades.length >= 10) {
+            Object.assign(declarations, colorVariables(name, shades));
+        }
+    });
+    const root = getComputedStyle(document.documentElement);
+    const lines = Object.entries(declarations)
+        .filter(([name]) => !root.getPropertyValue(name).trim())
+        .map(([name, value]) => `${name}:${value}`);
+    return lines.length > 0 ? `:root{${lines.join(';')}}` : '';
+};
+
 const injectCss = (): void => {
     if (typeof document === 'undefined' || document.getElementById(CSS_ELEMENT_ID)) return;
     const style = document.createElement('style');
     style.id = CSS_ELEMENT_ID;
-    style.textContent = `${BASE_CSS}\n${EMBEDDED_CSS}`;
+    style.textContent = [BASE_CSS, missingVariablesCss(), EMBEDDED_CSS].filter(Boolean).join('\n');
     document.head.appendChild(style);
 };
 
@@ -320,7 +381,12 @@ const FilterBarApp = ({ options, controls }: { options: MountOptions; controls: 
 
     return (
         <MountOptionsContext.Provider value={options}>
-            <MantineProvider>
+            {/* withCSSVariables 必须显式传：这个精简版 @mantine/styles 6.0.21 的默认值是 false
+                （上游 Mantine 6 是 true），不传就没有任何 --mantine-* 变量，前端 CSS module 里
+                所有 var(--mantine-*) 声明都会失效（按钮无内边距 / 无分隔线 / 无颜色）。
+                前端 App.tsx 同样显式传了它。不传 withGlobalStyles / withNormalizeCSS：
+                那两样会往宿主页面注入全局样式。 */}
+            <MantineProvider withCSSVariables>
                 <DatesProvider settings={{ locale: 'zh-cn', firstDayOfWeek: 1 }}>
                     <FiltersContext.Provider value={filtersContext}>
                         <div className="ldr-fb-bar" data-fb-state={dirty ? 'dirty' : 'clean'}>

@@ -180,6 +180,10 @@ test('bundle：能构建，stub 生效、没带进 app 级重模块、中文翻�
         // 适配层的可观测契约
         assert.ok(text.includes('data-fb-apply'), '缺少「应用」按钮的标记');
         assert.ok(text.includes('data-lightdash-filter-bar'), '缺少挂载成功的标记');
+        // 样式依赖：精简版 Mantine 6 没有静态 CSS，CSS 变量与变体变量都得自己给
+        assert.ok(text.includes('withCSSVariables'), 'MantineProvider 没开 withCSSVariables');
+        assert.ok(text.includes('--mantine-color-red-filled'), '缺少 Mantine 变体变量（-filled 等）');
+        assert.ok(text.includes('--mantine-color-dimmed'), '缺少 --mantine-color-dimmed');
     } finally {
         rmSync(outDir, { recursive: true, force: true });
     }
