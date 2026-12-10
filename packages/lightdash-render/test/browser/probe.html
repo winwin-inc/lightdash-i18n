@@ -1,7 +1,9 @@
 <!doctype html>
 <!--
-  lightdash-render 浏览器产物实测页面（file:// 直接加载两个 dist IIFE，无需 HTTP 服务）。
-  由 test/browser/probe.mjs 驱动：entry 数据从 test/golden/*.input.json 注入。
+  lightdash-render 浏览器产物人工查看页（file:// 直接加载两个 dist IIFE，无需 HTTP 服务）。
+  自动断言不在本仓库：渲染层的浏览器验证统一在 lightdash-hub 的 Python Playwright e2e 里
+  （hub `tests/render/e2e/test_browser_probe.py` + `test_interactive_dev.py`，vendoring 后跑）。
+  原因：本仓库锁的 Node 版 playwright 1.44.1 与开发机上的 chromium-1255 不配套，会挂死。
 -->
 <html lang="zh-CN">
     <head>

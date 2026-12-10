@@ -1,7 +1,7 @@
 /**
  * interactive tooltip 纯函数：stack100（百分比 + 原始值）、空单元格 `∅`、header `<br/>`、
  * 以及进 innerHTML 前的转义（`seriesName` / 格式化值 / pie 的 name；`marker` 保持原 markup）。
- * 浏览器端到端断言在 `test/browser/probe.mjs`（真实 ECharts / innerHTML）。
+ * 浏览器端到端断言在 lightdash-hub 的 `tests/render/e2e/test_browser_probe.py`（真实 ECharts / innerHTML）。
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -44,7 +44,7 @@ const cartesianArgs = (name: keyof typeof FIXTURES) => ({
 const formatterOf = (option: Record<string, unknown>) =>
     (option.tooltip as { formatter: (params: unknown) => string }).formatter;
 
-/** ECharts dataset 系列的 param 形态（实测见 probe.mjs：data / value 都是行对象，encode 是下标） */
+/** ECharts dataset 系列的 param 形态（浏览器实测：data / value 都是行对象，encode 是下标） */
 const param = (
 overrides: Record<string, unknown> = {},
 ) => ({

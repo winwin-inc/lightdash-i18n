@@ -140,15 +140,17 @@ LightdashRender.version;           // { render, echarts, common, vega, vegaLite,
   静态路径固定 `TZ=UTC` + `context.locale`。用户 OS 是 `de-DE` / `fr-FR` 时，交互图与 `--svg` 存档的数字分组 /
   日期可能不一致（`zh-CN` 与 `en-US` 一致，常见场景无可感差异）。要严格一致时由宿主传一致的数据或在 Node 侧出静态产物。
 
-浏览器实测：`test/browser/probe.html` + `test/browser/probe.mjs`（Playwright，`file://` 加载两个 dist 文件）。
-`probe.mjs` 只认真正的 tooltip 元素（容器内 `div[style*="z-index"]`，**不回落到 `el.innerText`**），并带
-`interactive:false` 的负例（tooltip 元素为 `null`）与 stack100 / 转义 / `EMPTY_RENDER` / 重复 mount 断言：
+浏览器实测**不在本仓库做**：本包只负责构建产物，浏览器断言统一在 lightdash-hub（vendoring 之后跑
+hub 的 Python Playwright e2e，运行时只有一套）：
 
 ```bash
-node scripts/build.mjs && node test/browser/probe.mjs   # 截图落 /tmp/ldr-probe/
-# playwright 由本包 devDependencies 声明（与 packages/backend 同版本 ^1.44.1）；
-# chromium 缺失时执行：npx playwright install chromium（或设置 CHROMIUM_PATH）
+# hub 仓库（产物已 vendor 到 src/cli/render/renderer/vendor/<版本>/）
+uv run --frozen pytest -q tests/render/e2e/test_browser_probe.py     # 产物形态 / tooltip / stack100 / 转义 / 空结果 / 重复 mount
+uv run --frozen pytest -q tests/render/e2e/test_interactive_dev.py   # 整页：挂载 / tooltip / 图例 / 热重载 / 离线 file://
 ```
+
+`test/browser/probe.html` 仅作人工查看页（浏览器直接打开）。本包不再依赖 Node 版 playwright：
+锁定的 1.44.1 与开发机的 chromium-1255 不配套，launch / goto 会挂死并留下僵尸进程。
 
 ## 降级（`degraded` 字段）
 
