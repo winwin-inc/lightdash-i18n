@@ -228,6 +228,7 @@ packages/msy-x-cli/
 | 0.2.3 | `https://img0.banmahui.cn/msy-x/cli/msy-x-cli/0.2.3/msy-x-cli-0.2.3.tgz` | `55cf45dbcfb65d7e692ef73c047e2154a44343ec48efd260aff6648dcf9a5b8d` | 2026-11-23 | Windows 直接拉起浏览器可执行文件，并始终打印授权链接 |
 | 0.2.4 | `https://img0.banmahui.cn/msy-x/cli/msy-x-cli/0.2.4/msy-x-cli-0.2.4.tgz` | `366eaf8427c872ea8e9650412b8c5cb58f647df45d5b67e757842ced259e3a9a` | 2026-11-24 | 下线 `verified` 命令（服务端 `list_verified_content` 同步下线）；`doctor` 期望工具数 26 → 25 |
 | 0.3.3 | `https://img0.banmahui.cn/msy-x/cli/msy-x-cli/0.3.3/msy-x-cli-0.3.3.tgz` | `8e9bd87a0b0e9f0489e9afb8caeb349631154109c905b2ca1c4bd3133eb9e336` | 2026-12-03 | 发布物改为自包含单文件 bundle（清单 `dependencies: {}`）：安装 0 次 npm 源请求，tgz 206 KB、解压 1.1 MB（旧式 164 KB + 约 100 个依赖 3.6 MB / 30 MB）；根因见 §7 风险 #4（豆包沙箱旧式 tgz 冷装 55 s）；sha256 为 CI 产出 |
+| 0.3.4 | `https://img0.banmahui.cn/msy-x/cli/msy-x-cli/0.3.4/msy-x-cli-0.3.4.tgz` | `9524e4c6cdaa203bbda0119e801850b0c86195572cb669baf8789e97fa5baf37` | 2026-12-14 | 配置文件缺 `auth` 键（或 `auth:` 留空）按未登录处理，`auth login` 不再在解析配置阶段退 2；`CONFIG` 报错点名出错的键。根因：Windows 线上 `%APPDATA%\msy-x\config.yaml` 只有 `currentSite` + `sites`，豆包连接器把 CONFIG 当授权失败无限重试（见 `docs/cli/msy-x-cli-usage.md` §8）；已从 CDN 真实安装验证。sha256 为 CI 产出 |
 
 已发布的版本均已在公网验证：`curl -sSI` 返回 `200` + `content-type: application/gzip`，且 `npm i -g <url>` 后 `msy-x --version` 正确、`--help` 含 `login`/`logout`。
 
