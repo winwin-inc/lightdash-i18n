@@ -116,6 +116,121 @@ test('YAML 合法但结构非法 → CliError CONFIG，原文件同样保留', a
     assert.equal(await readFile(file, 'utf8'), badEnum);
 });
 
+/** 线上案例（2026-12-14，Windows）：手工/外部写入的配置只有 currentSite + sites，没有 auth */
+const CONFIG_WITHOUT_AUTH = [
+    'currentSite: x',
+    'sites:',
+    '  x:',
+    '    mcpUrl: https://x.brandct.com/api/v1/mcp',
+    '    authMode: oauth',
+    '    authHeader: authorization',
+    '',
+].join('\n');
+
+test('缺 auth 键 → 按空记录读（即未登录），原文件保留', async () => {
+    const { env, file } = await makeTempEnv();
+    await writeFile(file, CONFIG_WITHOUT_AUTH, 'utf8');
+
+    const config = await readConfig(env);
+    assert.equal(config.currentSite, 'x');
+    assert.equal(config.sites.x!.mcpUrl, 'https://x.brandct.com/api/v1/mcp');
+    assert.deepEqual(config.auth, {});
+    // 只读不写：不会因为「补默认值」就动用户的文件
+    assert.equal(await readFile(file, 'utf8'), CONFIG_WITHOUT_AUTH);
+});
+
+test('auth: 留空（YAML null）→ 同样按空记录处理；两次读取不共享同一个对象', async () => {
+    const { env, file } = await makeTempEnv();
+    await writeFile(file, `${CONFIG_WITHOUT_AUTH}auth:\n`, 'utf8');
+
+    const first = await readConfig(env);
+    const second = await readConfig(env);
+    assert.deepEqual(first.auth, {});
+    assert.notEqual(first.auth, second.auth, '每次解析应是全新对象，避免原地改写跨次串台');
+    // 原地改写内存里的 auth 不会污染下一次读取，也不会动文件
+    first.auth.x = { mode: 'pat', pat: 'ldpat_testtoken0000000000000000000000' };
+    assert.deepEqual((await readConfig(env)).auth, {});
+    assert.equal(
+        await readFile(file, 'utf8'),
+        `${CONFIG_WITHOUT_AUTH}auth:\n`,
+    );
+});
+
+test('auth 存在但不是 mapping（auth: "x"）→ 仍报 CONFIG，且 message 点名出错路径', async () => {
+    const { env, file } = await makeTempEnv();
+    await writeFile(file, `${CONFIG_WITHOUT_AUTH}auth: not-a-map\n`, 'utf8');
+
+    await assert.rejects(
+        readConfig(env),
+        (error: unknown) => {
+            assert.ok(error instanceof CliError, '应为 CliError');
+            assert.equal(error.code, 'CONFIG');
+            assert.equal(error.exitCode, ExitCode.USAGE);
+            // 此前只有「结构与预期不符」，看不出缺/错的是哪个键
+            assert.match(error.message, /^配置文件结构与预期不符：.*（auth: /);
+            return true;
+        },
+    );
+});
+
+test('空文件 → 报 CONFIG，message 提示「配置为空」而不是「(根): 缺失」', async () => {
+    const { env, file } = await makeTempEnv();
+    await writeFile(file, '', 'utf8');
+
+    await assert.rejects(
+        readConfig(env),
+        (error: unknown) => {
+            assert.ok(error instanceof CliError);
+            assert.equal(error.code, 'CONFIG');
+            assert.match(error.message, /（配置为空或不是 YAML 对象，顶层应为 mapping）$/);
+            return true;
+        },
+    );
+});
+
+test('缺 sites → 报 CONFIG，message 里标出「sites: 缺失」', async () => {
+    const { env, file } = await makeTempEnv();
+    await writeFile(file, 'currentSite: x\n', 'utf8');
+
+    await assert.rejects(
+        readConfig(env),
+        (error: unknown) => {
+            assert.ok(error instanceof CliError);
+            assert.equal(error.code, 'CONFIG');
+            assert.match(error.message, /（sites: 缺失）$/);
+            return true;
+        },
+    );
+});
+
+test('CONFIG message 最多列 3 条 issue，超出标注总数；只钉契约不钉 zod 原文', async () => {
+    const { env, file } = await makeTempEnv();
+    const site = (name: string): string[] => [
+        `  ${name}:`,
+        '    mcpUrl: https://x.invalid.test/api/v1/mcp',
+        '    authMode: magic',
+        '    authHeader: authorization',
+    ];
+    await writeFile(
+        file,
+        ['currentSite: x', 'sites:', ...['a', 'b', 'c', 'd', 'e'].flatMap(site), ''].join(
+            '\n',
+        ),
+        'utf8',
+    );
+
+    await assert.rejects(
+        readConfig(env),
+        (error: unknown) => {
+            assert.ok(error instanceof CliError);
+            // 前 3 条按顺序出现、第 4/5 条不出现、末尾标注总数；zod 英文原文不做精确断言
+            assert.match(error.message, /sites\.a\.authMode:[^；]*；sites\.b\.authMode:[^；]*；sites\.c\.authMode:[^；]*…，共 5 项）$/);
+            assert.doesNotMatch(error.message, /sites\.[de]\./);
+            return true;
+        },
+    );
+});
+
 test('writeConfig 原子写：内容正确、文件 0600、目录 0700、无临时文件残留', async () => {
     const { env, dir, file } = await makeTempEnv();
     const config = defaultConfig();
