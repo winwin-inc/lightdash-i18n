@@ -1,6 +1,6 @@
 # msy-x-cli 使用手册
 
-> 适用版本：0.3.3　｜　运行时：Node.js ≥ 20
+> 适用版本：0.3.4　｜　运行时：Node.js ≥ 20
 >
 > 本文是自包含的使用说明，不依赖任何内部文档。命令与接口的完整契约（入参映射、输出结构、退出码定义）由设计文档单独提供。
 
@@ -9,9 +9,9 @@
 ## 1. 安装
 
 ```bash
-npm i -g https://img0.banmahui.cn/msy-x/cli/msy-x-cli/0.3.3/msy-x-cli-0.3.3.tgz
+npm i -g https://img0.banmahui.cn/msy-x/cli/msy-x-cli/0.3.4/msy-x-cli-0.3.4.tgz
 
-msy-x --version     # 期望输出单行：msy-x 0.3.3
+msy-x --version     # 期望输出单行：msy-x 0.3.4
 msy-x --help
 ```
 
@@ -20,7 +20,7 @@ msy-x --help
 | 包名 / 可执行名 | `msy-x-cli` / `msy-x` |
 | 升级 | 用新版本地址再执行一次 `npm i -g`（覆盖安装） |
 | 卸载 | `npm uninstall -g msy-x-cli` |
-| 完整性校验 | 同目录有 `<tgz>.sha256`：`sha256sum -c msy-x-cli-0.3.3.tgz.sha256` |
+| 完整性校验 | 同目录有 `<tgz>.sha256`：`sha256sum -c msy-x-cli-0.3.4.tgz.sha256` |
 | npm 源 | tgz 已把全部依赖打进去（自包含），安装**不访问 npm 源**，`--registry` 无影响；装不上时先查 Node 版本与全局目录写权限 |
 
 ---
@@ -90,6 +90,7 @@ msy-x doctor --remote    # 追加真实验证：工具名单 + 服务端能力�
 - Windows：`%APPDATA%\msy-x\`
 - 可用 `MSY_X_CONFIG=/path/to/config.yaml` 改位置（共享机器建议指到个人目录）
 - 任何命令都不会把令牌打到终端；`--verbose` 输出也做脱敏
+- 配置文件由 CLI 自己生成，**不要手工编辑或从别的机器拷贝**（两台机器的路径、`auth` 段都可能不同）。0.3.4 起缺少 `auth` 段、或 `auth:` 后面留空，都按「未登录」处理（0.3.3 及以前会报 `CONFIG` 退 2，连 `auth login` 都跑不起来，连接器表现为反复授权失败）；其它结构错误（`auth` 不是 mapping、键类型不对、文件为空）仍报 `CONFIG`，且 `message` 会点名出错的键（如 `sites: 缺失`）
 
 ---
 
@@ -286,6 +287,7 @@ msy-x call run_semantic_metric_query --file query.json
 | 现象 | 原因与处理 |
 |---|---|
 | `AUTH_REQUIRED`（退 3） | 未登录或凭证过期：`msy-x auth login`；CI 里用 `MSY_X_PAT` |
+| 任何命令（含 `auth status` / `auth login`）都报 `CONFIG`「配置文件结构与预期不符」退 2；豆包连接器表现为反复「授权失败」不自愈 | 配置文件结构非法，命令在解析配置阶段就退出，与授权、网络无关。0.3.4 起 `message` 会点名出错的键（如 `sites: 缺失`），缺 `auth` 段不再报错。修复：按提示补齐，或备份后删掉该文件让 CLI 重新生成，再 `msy-x auth login`；先手工跑 `msy-x auth status` 能输出 JSON 才算本地环境正常 |
 | 扫码后确认页反复要求登录，或点「允许」报未授权 | 微信内置 webview 丢登录 cookie（已知限制）：复制终端里的链接用 PC 浏览器或手机系统浏览器打开后重试；确认页上验证码需与终端一致 |
 | 浏览器打开授权页后 CLI 一直等 | 本机回环回调没通：WSL 里确认 Windows 能访问 `127.0.0.1:<端口>`；或改用 PAT；不要用 `timeout` 跑登录 |
 | `FORBIDDEN`（退 4） | 该用户在该项目无权限，或 OAuth 令牌缺 `mcp:read`：用 `msy-x access` 看能力，或换 PAT |
