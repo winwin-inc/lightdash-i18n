@@ -15,7 +15,7 @@
 npm i -g msy-x-cli
 
 # 方式二：公网 tgz（当前发布方式）
-npm i -g https://img0.banmahui.cn/msy-x/cli/msy-x-cli/0.3.3/msy-x-cli-0.3.3.tgz
+npm i -g https://img0.banmahui.cn/msy-x/cli/msy-x-cli/0.3.4/msy-x-cli-0.3.4.tgz
 ```
 
 验证安装：
@@ -185,7 +185,7 @@ msy-x --verbose info        # stderr 打印请求/响应摘要（令牌已自动
 
 - **登录没弹出浏览器**：headless 环境设 `MSY_X_NO_BROWSER=1`，复制 stderr 里的授权 URL 到本地浏览器完成登录；WSL 无可用浏览器时会自动降级扫码，也可显式 `--qr`。
 - **到底连的是哪个平台**：`msy-x doctor` 会打印解析出的站点、端点与各站点凭证状态；临时确认用 `msy-x --verbose info`。注意专用环境变量（`MSY_X_MCP_URL` / `MSY_X_SITE_URL`）优先于 `--site` 之外的配置文件默认值，见「站点与项目」。
-- **怀疑配置问题**：检查 `~/.config/msy-x/config.yaml`（或 `MSY_X_CONFIG` 指向的文件）；`msy-x doctor` 能发现坏 YAML 与缺失字段。
+- **怀疑配置问题**：检查 `~/.config/msy-x/config.yaml`（或 `MSY_X_CONFIG` 指向的文件）；`msy-x doctor` 能发现坏 YAML 与缺失字段，`CONFIG` 报错会点名出错的键。配置文件只应由 CLI 生成，不要手工编辑；0.3.4 起缺少 `auth` 段或 `auth:` 留空按未登录处理，不会再让 `auth login` 也退 2。
 - **查询慢 / 超时**：加 `--timeout 300000`（上限 600 秒），或缩小 `--limit`；明细用 `--out result.csv` 落盘。
 - **单次查询结果为 0 行**：先用 `msy-x values` 核对维度取值（例如区域是「华南地区」不是「华南」）。
 - **Windows 下程序调用传参变形**（`--filters-json` 报「不是合法 JSON」、`--metrics` 报「缺少参数值」、带空格的值被拆开）：PowerShell 5.1 直接调用（参数数组也一样）、以及 Node `spawn(…'.cmd', { shell: true })`，都会剥掉参数里的双引号、丢掉空字符串参数，`{ shell: true }` 还会拆开带空格的参数并把 `&` / `%` 当 cmd 语法执行。shell-proof 写法：JSON 用单引号 `{'a':1}`、空值写 `--metrics=`；PowerShell 里用 `--%` 停止解析；程序调用直接 `spawn(node, [dist/index.js, ...args])` 不经 cmd.exe，参数数组原样到达。CLI 检测到「有对象结构却没有任何引号」的 JSON 会给出这些提示。

@@ -1323,6 +1323,61 @@ test('挂载端到端：doctor --remote 未登录退 3（stdout 检查行 + stde
 });
 
 /* ------------------------------------------------------------------ */
+/* 配置缺 auth 键：走真实入口 auth status 应退 0（线上 Windows 案例）        */
+/* ------------------------------------------------------------------ */
+
+test('挂载端到端：配置缺 auth 键时 auth status 退 0 且 logged_in:false', async () => {
+    // 2026-12-14 Windows：%APPDATA%\msy-x\config.yaml 只有 currentSite + sites，
+    // 0.3.3 及之前连 auth login 都在解析配置时退 2 报 CONFIG，连接器判成授权失败
+    const previous = process.env.MSY_X_CONFIG;
+    const dir = await mkdtemp(path.join(tmpdir(), 'msy-x-noauth-e2e-'));
+    const file = path.join(dir, 'config.yaml');
+    await writeFile(
+        file,
+        [
+            'currentSite: x',
+            'sites:',
+            '  x:',
+            '    mcpUrl: https://x.invalid.test/api/v1/mcp',
+            '    authMode: oauth',
+            '    authHeader: authorization',
+            '',
+        ].join('\n'),
+        'utf8',
+    );
+    process.env.MSY_X_CONFIG = file;
+    try {
+        const { main } = await import('../index');
+        const out = await captureStdout(async () => {
+            const code = await main([
+                'node',
+                'msy-x',
+                '--mcp-url',
+                'https://x.invalid.test/api/v1/mcp',
+                'auth',
+                'status',
+            ]);
+            assert.equal(code, 0, '缺 auth 键应按未登录退 0，而不是 CONFIG 退 2');
+        });
+        const jsonLine = out.split('\n').find((line) => line.startsWith('{"logged_in"'));
+        assert.ok(jsonLine, `stdout 应有 logged_in 开头的 JSON 行：${out}`);
+        const status = JSON.parse(jsonLine as string) as {
+            logged_in: boolean;
+            site: string;
+        };
+        assert.equal(status.logged_in, false);
+        assert.equal(status.site, 'x');
+    } finally {
+        if (previous === undefined) {
+            delete process.env.MSY_X_CONFIG;
+        } else {
+            process.env.MSY_X_CONFIG = previous;
+        }
+        await rmDir(dir, { recursive: true, force: true });
+    }
+});
+
+/* ------------------------------------------------------------------ */
 /* D6/T8：doctor 非 TTY 默认 JSON（读已解析的 ctx.format）              */
 /* ------------------------------------------------------------------ */
 
