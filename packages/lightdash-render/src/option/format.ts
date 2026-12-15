@@ -212,6 +212,8 @@ export const withPinnedIntlLocale = <T>(locale: string, fn: () => T): T => {
  * 保证同一输入在任何机器上输出一致。
  */
 export const withTimezone = <T>(timezone: string, fn: () => T): T => {
+    // 浏览器里没有 process：本地时区即用户时区（与线上前端一致），直接执行
+    if (typeof process === 'undefined') return fn();
     const previous = process.env.TZ;
     if (timezone && timezone !== previous) {
         process.env.TZ = timezone;

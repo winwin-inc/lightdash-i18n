@@ -219,8 +219,11 @@ export const renderEchartsOption = (
     let seriesInfo: ReturnType<typeof countSeriesLeaves>;
     // ECharts 在非 production 下会跑一些「两次布局结果必须一致」的开发期断言（轴标签换行 / 留白重排时
     // 会抛出空 message 的 Error）；打包产物里 NODE_ENV 已内联成 production，这里让 tsx / 测试路径与之一致
-    const previousNodeEnv = process.env.NODE_ENV;
-    if (previousNodeEnv !== 'production') process.env.NODE_ENV = 'production';
+    // 浏览器里没有 process（浏览器构建把 NODE_ENV 已 define 成 "production"）：跳过这段设置
+    const hasProcess = typeof process !== 'undefined';
+    const previousNodeEnv = hasProcess ? process.env.NODE_ENV : undefined;
+    if (hasProcess && previousNodeEnv !== 'production')
+        process.env.NODE_ENV = 'production';
     try {
         chart.setOption({
             ...option,
@@ -230,8 +233,10 @@ export const renderEchartsOption = (
         svg = chart.renderToSVGString();
         seriesInfo = countSeriesLeaves(chart);
     } finally {
-        if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
-        else process.env.NODE_ENV = previousNodeEnv;
+        if (hasProcess) {
+            if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+            else process.env.NODE_ENV = previousNodeEnv;
+        }
         chart.dispose();
     }
 

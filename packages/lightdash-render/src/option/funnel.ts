@@ -16,8 +16,9 @@ import {
 import { buildItemsMap, readMetricQuery } from './format';
 import { resolvePalette } from './colors';
 import { ChartBuildError } from './series';
+import { escapeHtml } from '../utils/html';
 import type { ChartDefinition, Results, Context } from '../contract';
-import type { OptionBuildResult } from './cartesian';
+import type { OptionBuildOptions, OptionBuildResult } from './cartesian';
 
 const asObject = (value: unknown): Record<string, unknown> =>
     value && typeof value === 'object' && !Array.isArray(value)
@@ -34,17 +35,20 @@ const round = (value: number, precision: number): number => {
 // funnel
 // ---------------------------------------------------------------------------
 
-export const buildFunnelOption = ({
-    chart,
-    results,
-    context,
-    fontFamily,
-}: {
-    chart: ChartDefinition;
-    results: Results;
-    context: Required<Context>;
-    fontFamily: string;
-}): OptionBuildResult => {
+export const buildFunnelOption = (
+    {
+        chart,
+        results,
+        context,
+        fontFamily,
+    }: {
+        chart: ChartDefinition;
+        results: Results;
+        context: Required<Context>;
+        fontFamily: string;
+    },
+    { interactive = false }: OptionBuildOptions = {},
+): OptionBuildResult => {
     const warnings: string[] = [];
     const degraded: string[] = [];
 
@@ -151,6 +155,31 @@ export const buildFunnelOption = ({
             },
         })),
         color: colorPalette,
+        // 浏览器交互才补 tooltip formatter（fe/hooks/echarts/useEchartsFunnelConfig.ts:97-109）；
+        // 静态路径不加该键（option 级 tooltip 保持现状，逐字节不变）
+        ...(interactive
+            ? {
+                  tooltip: {
+                      trigger: 'item',
+                      formatter: (params: {
+                          marker?: string;
+                          name?: string;
+                          value?: unknown;
+                      }) => {
+                          const { marker, name = '', value } = params;
+                          const { formattedValue, percentOfMax } =
+                              formatStage(value);
+                          // name 来自 group 值 / labelOverrides（项目 YAML 可控）：进 innerHTML 前转义
+                          // （marker 是 ECharts 的 span markup，保持原样）
+                          return `${marker ?? ''}<b>${escapeHtml(
+                              name,
+                          )}</b><br /> Value: ${escapeHtml(
+                              formattedValue,
+                          )} <br/> Percent: ${percentOfMax}%`;
+                      },
+                  },
+              }
+            : {}),
         top:
             legendPosition === FunnelChartLegendPosition.HORIZONTAL && showLegend
                 ? 50

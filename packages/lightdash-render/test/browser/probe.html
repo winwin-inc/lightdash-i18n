@@ -1,0 +1,40 @@
+<!doctype html>
+<!--
+  lightdash-render 浏览器产物人工查看页（file:// 直接加载两个 dist IIFE，无需 HTTP 服务）。
+  自动断言不在本仓库：渲染层的浏览器验证统一在 lightdash-hub 的 Python Playwright e2e 里
+  （hub `tests/render/e2e/test_browser_probe.py` + `test_interactive_dev.py`，vendoring 后跑）。
+  原因：本仓库锁的 Node 版 playwright 1.44.1 与开发机上的 chromium-1255 不配套，会挂死。
+-->
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>lightdash-render browser probe</title>
+        <style>
+            body {
+                margin: 0;
+                padding: 16px;
+                font-family: Inter, sans-serif;
+                background: #fff;
+            }
+            .tile {
+                display: block;
+                margin-bottom: 20px;
+                border: 1px solid #dee2e6;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="cartesian" class="tile" style="width: 640px; height: 360px"></div>
+        <div id="cartesian-neg" class="tile" style="width: 640px; height: 360px"></div>
+        <div id="cartesian-esc" class="tile" style="width: 640px; height: 360px"></div>
+        <div id="stack100" class="tile" style="width: 640px; height: 360px"></div>
+        <div id="pie" class="tile" style="width: 640px; height: 360px"></div>
+        <div id="vega" class="tile" style="width: 480px; height: 280px"></div>
+        <div id="vega-spec" class="tile" style="width: 640px; height: 360px"></div>
+        <div id="table" class="tile"></div>
+
+        <!-- IIFE：file:// 下可直接加载（无 ESM / CORS 问题） -->
+        <script src="../../dist/lightdash-render.browser.js"></script>
+        <script src="../../dist/vega-stack.js"></script>
+    </body>
+</html>

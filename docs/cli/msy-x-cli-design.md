@@ -143,6 +143,8 @@ auth:
 
 凭证**按站点隔离**：在一个站点登录不会让另一个站点也登录。
 
+校验口径（zod）：`currentSite` 与 `sites` 必填，类型不符报错；未知键忽略（为前向兼容不启用 `.strict()`）。`auth` 缺 key 或 `auth:` 留空（null）时按空记录处理，即「本机没有凭证」（0.3.4 起——此前缺 `auth` 整个文件不可用，`auth login` 也退 2，连接器表现为反复授权失败不自愈）。`auth` 存在但不是 mapping（如字符串/数组）、凭证缺字段、或其它键类型不符，仍报 `CONFIG`（退 2），`message` 列出出错的键路径（如 `sites: 缺失`、`sites.x.authMode: Invalid enum value…`），最多 3 条；空文件或顶层不是 mapping 时提示「配置为空或不是 YAML 对象」。
+
 ### 5.3 环境变量（只读覆盖，不写回文件）
 
 | 变量 | 作用 |
@@ -370,7 +372,7 @@ CLI                                 服务端
 {"error":{"code":"AUTH_REQUIRED","message":"未登录或凭证已失效","hint":"运行 msy-x auth login 重新登录"}}
 ```
 
-`code` 为英文稳定标识（供程序分支），`message` / `hint` 为中文（供人读）。可选键 `detail` 仅在服务端返回结构化载荷时出现（当前为看板门控五类）。
+`code` 为英文稳定标识（供程序分支），`message` / `hint` 以中文为主（供人读）；`CONFIG` 结构错误时 `message` 会附上出错的键路径与 zod 原文（如 `sites.x.authMode: Invalid enum value…`），便于现场定位。可选键 `detail` 仅在服务端返回结构化载荷时出现（当前为看板门控五类）。
 
 ### 9.2 退出码
 

@@ -258,6 +258,59 @@ test('doctor 坏 YAML → site-resolution fail、退 2、error 摘要 CONFIG', a
     }
 });
 
+test('doctor 配置缺 auth 键 → site-resolution ok、credentials warn、退 0（不再误报 CONFIG）', async () => {
+    // 线上案例（2026-12-14，Windows）：配置只有 currentSite + sites，没有 auth。
+    // 0.3.3 及之前在这里报 CONFIG 退 2，连接器把 auth login 也判成授权失败，无法自愈
+    const dir = await mkdtemp(path.join(tmpdir(), 'msy-x-doctor-noauth-'));
+    const file = path.join(dir, 'config.yaml');
+    await writeFile(
+        file,
+        [
+            'currentSite: x',
+            'sites:',
+            '  x:',
+            '    mcpUrl: https://x.invalid.test/api/v1/mcp',
+            '    authMode: oauth',
+            '    authHeader: authorization',
+            '',
+        ].join('\n'),
+        'utf8',
+    );
+    try {
+        const result = await runDoctor(
+            { remote: false },
+            makeCtx({ credentials: null }),
+            localDeps({ MSY_X_CONFIG: file }),
+        );
+        const lines = parseLines(result.stdout);
+        assert.equal(byName(lines, 'site-resolution').status, 'ok');
+        assert.equal(byName(lines, 'credentials').status, 'warn');
+        assert.equal(result.exitCode, 0);
+        assert.equal(result.error, null);
+    } finally {
+        await rm(dir, { recursive: true, force: true });
+    }
+});
+
+test('doctor 配置结构非法 → site-resolution 的 detail 点名出错的键', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'msy-x-doctor-shape-'));
+    const file = path.join(dir, 'config.yaml');
+    await writeFile(file, 'currentSite: x\n', 'utf8');
+    try {
+        const result = await runDoctor(
+            { remote: false },
+            makeCtx(),
+            localDeps({ MSY_X_CONFIG: file }),
+        );
+        const site = byName(parseLines(result.stdout), 'site-resolution');
+        assert.equal(site.status, 'fail');
+        assert.ok(site.detail.includes('sites: 缺失'), `应点名缺失的键：${site.detail}`);
+        assert.equal(result.exitCode, 2);
+    } finally {
+        await rm(dir, { recursive: true, force: true });
+    }
+});
+
 test('doctor 无凭证 → credentials warn（本地模式不退 3）', async () => {
     const env = await makeConfigEnv();
     try {

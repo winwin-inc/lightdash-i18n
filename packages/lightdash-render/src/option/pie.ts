@@ -9,6 +9,7 @@ import {
     formatItemValue,
     isHexCodeColor,
     PieChartLegendLabelMaxLengthDefault,
+    PieChartTooltipLabelMaxLength,
     type ItemsMap,
     type Item,
     type ResultRow,
@@ -17,8 +18,9 @@ import {
 import { buildItemsMap, readMetricQuery, describeItemType } from './format';
 import { resolvePalette, createKeyColorAssigner } from './colors';
 import { ChartBuildError } from './series';
+import { escapeHtml } from '../utils/html';
 import type { ChartDefinition, Results, Context } from '../contract';
-import type { OptionBuildResult } from './cartesian';
+import type { OptionBuildOptions, OptionBuildResult } from './cartesian';
 
 const asObject = (value: unknown): Record<string, unknown> =>
     value && typeof value === 'object' && !Array.isArray(value)
@@ -156,17 +158,20 @@ export const formatPieSliceLabel = ({
     return name;
 };
 
-export const buildPieOption = ({
-    chart,
-    results,
-    context,
-    fontFamily,
-}: {
-    chart: ChartDefinition;
-    results: Results;
-    context: Required<Context>;
-    fontFamily: string;
-}): OptionBuildResult => {
+export const buildPieOption = (
+    {
+        chart,
+        results,
+        context,
+        fontFamily,
+    }: {
+        chart: ChartDefinition;
+        results: Results;
+        context: Required<Context>;
+        fontFamily: string;
+    },
+    { interactive = false }: OptionBuildOptions = {},
+): OptionBuildResult => {
     const warnings: string[] = [];
     const degraded: string[] = [];
 
@@ -348,6 +353,44 @@ export const buildPieOption = ({
         center,
         avoidLabelOverlap: true,
         ...(hasOutsideLabels ? { labelLine: { show: true } } : {}),
+        // 浏览器交互才补 tooltip formatter；静态路径不加该键（逐字节不变）
+        ...(interactive
+            ? {
+                  tooltip: {
+                      trigger: 'item',
+                      // fe/hooks/echarts/useEchartsPieConfig.ts:277-299
+                      formatter: (params: {
+                          marker?: string;
+                          name?: string;
+                          value?: unknown;
+                          percent?: number | string;
+                      }) => {
+                          const { marker, name = '', value, percent } = params;
+                          const formattedValue = selectedMetric
+                              ? formatItemValue(selectedMetric, value)
+                              : String(value ?? '');
+                          const truncatedName =
+                              name.length > PieChartTooltipLabelMaxLength
+                                  ? `${name.slice(
+                                        0,
+                                        PieChartTooltipLabelMaxLength,
+                                    )}...`
+                                  : name;
+                          const percentFormatted = formatPercentForLabel(
+                              Number(percent),
+                              2,
+                          );
+                          // name / formatted 用户可控（group 值、metric 的 format 表达式）：进 innerHTML 前转义
+                          // （marker 是 ECharts 的 span markup，保持原样）
+                          return `${marker ?? ''} <b>${escapeHtml(
+                              truncatedName,
+                          )}</b><br />${percentFormatted}% - ${escapeHtml(
+                              formattedValue,
+                          )}`;
+                      },
+                  },
+              }
+            : {}),
     };
 
     const legendMaxItemLength =

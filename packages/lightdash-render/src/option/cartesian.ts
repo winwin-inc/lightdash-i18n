@@ -32,6 +32,11 @@ import {
     type MetricQueryLike,
 } from './format';
 import { resolvePalette, createSeriesColorResolver, readMetadata } from './colors';
+import {
+    buildCartesianTooltip,
+    buildStack100OriginalValues,
+    type Stack100OriginalValues,
+} from './tooltip';
 import { buildWideDataset, hasPivotValues, type SeriesSpec, type WideDataset } from './pivot';
 import {
     ChartBuildError,
@@ -80,6 +85,13 @@ export type OptionBuildResult = {
     degraded: string[];
     warnings: string[];
 };
+
+/**
+ * 浏览器交互路径的构建选项（设计文档 v2 §3.1 / §3.4）：
+ *   - false（默认）：输出与静态 SSR 路径逐字节一致（golden 不变，不产出 tooltip）；
+ *   - true：补 tooltip（formatter 为函数，只能在浏览器侧调用构建器时生成）。
+ */
+export type OptionBuildOptions = { interactive?: boolean };
 
 export type BuildContext = {
     chart: ChartDefinition;
@@ -552,12 +564,10 @@ export const transformToPercentageStacking = <T extends Record<string, unknown>>
     });
 };
 
-export const buildCartesianOption = ({
-    chart,
-    results,
-    context,
-    fontFamily,
-}: BuildContext): OptionBuildResult => {
+export const buildCartesianOption = (
+    { chart, results, context, fontFamily }: BuildContext,
+    { interactive = false }: OptionBuildOptions = {},
+): OptionBuildResult => {
     const warnings: string[] = [];
     const degraded: string[] = [];
 
@@ -822,11 +832,30 @@ export const buildCartesianOption = ({
     }
 
     // ---------- stack100 换算（`transformToPercentageStacking`）----------
+    // 换算前先采集原始值：interactive 的 tooltip 要显示「百分比 + 实际值」
+    // （common `createStack100TooltipFormatter`，见 tooltip.ts）。
     const stack100 = layout.stack === 'stack100';
+    let stack100OriginalValues: Stack100OriginalValues | undefined;
     if (stack100 && xField) {
         const stackedColumns = series.filter((s) => s.validStack).map((s) => s.columnKey);
+        stack100OriginalValues = buildStack100OriginalValues({
+            rows: dataRows,
+            xField,
+            stackedColumns,
+            itemsMap,
+        });
         dataRows = transformToPercentageStacking(dataRows, xField, stackedColumns);
     }
+
+    // 模板 tooltip（`eChartsConfig.tooltip`）只影响交互：离线静态路径不产出 tooltip，
+    // 但 interactive 分支实际展示的是通用表格（前端会渲染模板 + DOMPurify —— 见 tooltip.ts 头注释），
+    // 所以这里如实记 degraded（不影响 golden：golden 只比 body）。
+    const tooltipTemplate = eChartsConfig.tooltip;
+    const hasTooltipTemplate =
+        typeof tooltipTemplate === 'string'
+            ? tooltipTemplate.length > 0
+            : tooltipTemplate !== undefined && tooltipTemplate !== null;
+    if (hasTooltipTemplate) degraded.push('tooltipTemplate');
 
     // ---------- 取色 ----------
     const colorPalette = resolvePalette(chart.colorPalette);
@@ -994,7 +1023,31 @@ export const buildCartesianOption = ({
         textStyle: fontFamily ? { fontFamily } : {},
         // 颜色逐系列显式给出，这里给空表避免 ECharts 默认配色
         color: [],
+        // 浏览器交互才补 tooltip（静态路径保持没有该键，逐字节不变）
+        ...(interactive
+            ? {
+                  tooltip: buildCartesianTooltip({
+                      itemsMap,
+                      series,
+                      valueSortLegendData,
+                      flipAxes,
+                      stack100OriginalValues,
+                      stack100XField: stack100 ? xField : undefined,
+                      stack100Fallback: stack100 && !stack100OriginalValues,
+                  }),
+              }
+            : {}),
     };
+
+    if (
+        interactive &&
+        stack100 &&
+        !stack100OriginalValues &&
+        !degraded.includes('tooltipStack100')
+    ) {
+        // 退路：拿不到换算前的原始行，tooltip 只能给百分比（带 `%` 后缀）
+        degraded.push('tooltipStack100');
+    }
 
     const expectedPoints = series.reduce(
         (acc, serie) => acc + (dataset.validPoints[serie.columnKey] ?? 0),
