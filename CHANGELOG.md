@@ -7,6 +7,35 @@
 > -   自 **v2.0** 起产品主版本独立编号
 
 
+## v2.8.8 (2026-12-17)
+
+> 本版主题：**看板图表与日期筛选的两处修复**（品牌CT 开发环境反馈）。两处都是「编辑页正常、看板不对」
+> 的同一类问题：用户配置在某一层被静默丢弃。
+
+-   **修复：柱线混合图保存后看板上全变折线（对外有变化）**
+    -   根因：保存时 series 未按「分组」展开（无 pivotValues），看板上按分组重建系列时 id 对不上，
+        `mergeExistingAndExpectedSeries` 走重建分支，而重建只携带 hideMetricName / label / smooth 等，
+        不携带 `type`，重建出的系列整体回落到 `series[0]` 的类型（柱线图 → 两条折线，百分比标签却还在）
+    -   重建时按 field 携带 `type`（与 `areaStyle` 成对覆盖）及 `yAxisIndex`——三者与 label / smooth 一样
+        是面板按 Y 轴字段组级配置的用户意图，不随分组值变化；同源修正存量顺序 [BAR, LINE] 时折线被打成
+        BAR、BAR 系列继承 series[0] 面积样式、双轴 yAxisIndex 在看板丢失
+    -   新增 `utils.rebuildSeriesType.test.ts` 6 例（修复前 4 红）
+-   **修复：日期筛选查看者改值后动态上限失效（对外有变化）**
+    -   现象：「在之间」月粒度筛选首次打开时结束月按动态上限置灰；改起始月后置灰消失，可选到上限之外
+    -   根因：查看模式 `writeFixed` 剥掉 `settings.dateRange` 让下游按字面量用查看者选的值，而
+        `resolveRuleBounds` 只在 `mode === 'dynamic'` 时施加「跟随数据更新」上限 / rolling 下限，剥掉后走固定
+        分支只剩静态 min/max（没配）→ 上限与下限一起失效（chip 展示 / 查询钳制同样丢上限）；单值「是」与
+        跨 tab 同步接收方走同一条「只剥不冻结」路径
+    -   新增 `freezeDynamicDateBoundsForViewer`：settings 仍在时先解析动态边界，再剥 settings、清约束字段、把边界
+        按 `YYYY-MM-DD` 写回 `minAllowedDate/maxAllowedDate`（MONTH/QUARTER 可精确 round-trip）。不新增字段、不改
+        `resolveRuleBounds` 的 mode 语义，存量看板行为不变；冻结只在查看者会话规则上，刷新 / revert 即恢复动态
+    -   粒度：显式参数 > 规则 `dateRangeGranularity` > 单值动态回退 MONTH（EQUALS 规则不带粒度，singleDate 动态
+        默认只在月字段提供），且不把粒度写回规则
+    -   三处改调：「在之间」picker、单值「是」picker、跨 tab `applySelectionValues`；新增
+        `DateFilterInputs.dateBounds.test.tsx` 组件回归 2 例（修复前均红）
+-   **工程**：`cartesianChartConfig/utils.ts` 既有 2 处 `no-use-before-define` 与 prettier 漂移清理；
+    修正重建携带函数返回类型（`Series.type` 必选 → `Partial<Pick>`），`pnpm -F frontend typecheck` 通过
+
 ## v2.8.7 (2026-12-02)
 
 > 本版主题：**埋点：非浏览器路径的画像补全与 MCP 打标**；另修复共享空间弹窗分页。prod 侧会话随机拆分 / hostname 全为 localhost
