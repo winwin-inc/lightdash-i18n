@@ -7,7 +7,10 @@ import {
     type DashboardFilters,
 } from '@lightdash/common';
 
-import { clampFixedDateRangeValues } from '../components/common/Filters/FilterInputs/utils';
+import {
+    clampFixedDateRangeValues,
+    freezeDynamicDateBoundsForViewer,
+} from '../components/common/Filters/FilterInputs/utils';
 import {
     CATEGORY_COLUMN_LEVELS,
     getCategoryColumnName,
@@ -357,28 +360,6 @@ const isDynamicDateRule = (rule: DashboardFilterRule): boolean =>
     isSingleDateDynamic(rule) || isDateRangeDynamic(rule);
 
 /**
- * 去掉接收方的「动态默认」（singleDate / dateRange）。
- *
- * 查看者手动选值后，源 Tab 的规则会被固定成具体取值（`writeFixed` →
- * `getSingleDateRuleWithFixedValues`），而接收方仍然是动态默认。
- * 如果只复制 values 保留动态 settings，查询前 `prepareDashboardFilterRuleForQuery`
- * 会用 preset 重新解析并把继承值覆盖掉 —— 表现为「继承没生效」。
- */
-const stripDynamicDateSettings = (
-    rule: DashboardFilterRule,
-): DashboardFilterRule => {
-    if (!isDynamicDateRule(rule)) return rule;
-    const settings = isRecord(rule.settings) ? rule.settings : null;
-    if (!settings) return rule;
-
-    const nextSettings = { ...settings };
-    if (isSingleDateDynamic(rule)) delete nextSettings.singleDate;
-    if (isDateRangeDynamic(rule)) delete nextSettings.dateRange;
-
-    return { ...rule, settings: nextSettings };
-};
-
-/**
  * 兼容性闸门：来源规则的选择能不能套到目标规则上。
  *
  * 不兼容时宁可不继承，也不能覆盖作者的控件配置或造出非法的筛选器：
@@ -514,10 +495,18 @@ export const applySelectionValues = (
     const inheritedValues =
         source.values !== undefined ? [...source.values] : [];
     // 先按接收方自身边界钳制（此时 settings.dateRange 尚在，rolling /
-    // 跟随数据更新可被 resolveRuleBounds 消费），再剥离动态默认 settings——
-    // 剥离后写入存储的已是钳后值（G1），杜绝跨模式字段混用导致的错边钳制
+    // 跟随数据更新可被 resolveRuleBounds 消费），再冻结 + 剥离动态默认
+    // settings——剥离后写入存储的已是钳后值（G1），杜绝跨模式字段混用导致的错边钳制
     const clampedValues = clampFixedDateRangeValues(rule, inheritedValues);
-    const target = stripDynamicDateSettings(rule);
+    // 接收方是动态默认规则时：不能只剥 settings——剥掉后 resolveRuleBounds
+    // 走固定分支，接收方自己的 rolling 下限 / 跟随数据更新上限会静默失效
+    //（与两个 picker 的查看者覆盖路径同形同源）。这里改为「冻结成静态边界
+    // 再剥」：粒度由 helper 内部解决（区间看 dateRangeGranularity；单值
+    // EQUALS 不带粒度，按 MONTH 回退，该默认只在月字段提供）。
+    // 剥 settings 本身仍是必须的：查看者手动选值后，若保留动态 settings，
+    // 查询前 `prepareDashboardFilterRuleForQuery` 会用 preset 重新解析并把
+    // 继承值覆盖掉 —— 表现为「继承没生效」。
+    const target = freezeDynamicDateBoundsForViewer(rule);
     return {
         ...target,
         values: clampedValues,

@@ -31,6 +31,7 @@ import {
     type SingleDateSetting,
     type TableCalculation,
 } from '@lightdash/common';
+import dayjs from 'dayjs';
 import isEmpty from 'lodash/isEmpty';
 import uniq from 'lodash/uniq';
 import { type MomentInput } from 'moment';
@@ -201,6 +202,102 @@ export const getSingleDateRuleWithFixedValues = <
     return {
         ...rule,
         settings,
+    } as T;
+};
+
+/**
+ * Freeze a dynamic rule's author-configured date bounds into static
+ * `minAllowedDate` / `maxAllowedDate` for the current moment. Viewer-mode
+ * session rules ONLY.
+ *
+ * Why freeze instead of just stripping: stripping `settings.dateRange` /
+ * `settings.singleDate` (as getDateRangeRuleWithFixedValues /
+ * getSingleDateRuleWithFixedValues do) turns the rule into "fixed mode" for
+ * `resolveRuleBounds`, which then consumes only static min/max and silently
+ * drops the dynamic-only constraints — the rolling lower bound
+ * (`rollingMinAllowedMonths`) and the follow-data dynamic upper bound
+ * (`enableDynamicMaxAllowedDate`). A viewer who overrides one bound of a
+ * dynamic default could then pick months beyond the allowed window (and chip
+ * display / query clamping would lose the cap too). Freezing resolves the
+ * dynamic bounds at "now" (while settings are still present) and writes them
+ * back as static bounds, clearing the dynamic-only fields — the same shape
+ * save-time normalization (`stripDisallowedDynamicDateRange`) produces for
+ * fixed mode.
+ *
+ * Granularity resolution: explicit `granularityOverride` > rule-level
+ * `dateRangeGranularity` > MONTH fallback for single-date dynamic rules.
+ * The fallback is safe because the singleDate dynamic default (last available
+ * month, gated by `isSingleDateMonthEquals` in FilterSettings) is only
+ * offered on month fields — real single-value EQUALS rules carry NO
+ * `dateRangeGranularity` (granularity is a field attribute), so without the
+ * fallback `resolveRuleBounds` would resolve at DAY and drop both the rolling
+ * min and the dynamic max. The override/fallback is used for resolution
+ * only; `dateRangeGranularity` is never written onto the returned rule
+ * (EQUALS rules must not carry it — the cross-tab compatibility gate reads
+ * granularity).
+ *
+ * Session semantics: bounds are frozen at override time. The frozen rule is
+ * no longer dynamic, so they do not roll forward within the same session
+ * (including across the monthly data-availability day); a refresh or revert
+ * restores the dynamic default. "Round-trip exactness" of the written bounds
+ * through `resolveRuleBounds` only holds for MONTH/QUARTER range rules
+ * (dynamic bounds align to period boundaries); DAY/YEAR dynamic configs are
+ * legacy/invalid and resolve no bounds.
+ *
+ * Outbound query copies must keep going through
+ * `prepareDashboardFilterRuleForQuery` (which uses the plain strip helpers) —
+ * this freeze is a viewer-session UI concern and must not be persisted or
+ * leak into storage.
+ */
+export const freezeDynamicDateBoundsForViewer = <
+    T extends BaseFilterRule & {
+        settings?: {
+            dateRange?: DateRangeSetting;
+            singleDate?: SingleDateSetting;
+        };
+        minAllowedDate?: string;
+        maxAllowedDate?: string;
+        dateRangeGranularity?: TimeFrames;
+        enableDynamicMaxAllowedDate?: boolean;
+        rollingMinAllowedMonths?: number;
+    },
+>(
+    rule: T,
+    now: Date = new Date(),
+    granularityOverride?: TimeFrames,
+): T => {
+    if (!isDateRangeDynamic(rule) && !isSingleDateDynamic(rule)) return rule;
+
+    // Resolve while settings are still present so the dynamic branch of
+    // resolveRuleBounds applies (rolling min + follow-data dynamic max).
+    const granularity =
+        granularityOverride ??
+        rule.dateRangeGranularity ??
+        (isSingleDateDynamic(rule) ? TimeFrames.MONTH : undefined);
+    const { minDate, maxDate } = resolveRuleBounds(
+        { ...rule, dateRangeGranularity: granularity },
+        now,
+    );
+
+    const {
+        dateRange: _droppedDateRange,
+        singleDate: _droppedSingleDate,
+        ...settings
+    } = rule.settings ?? {};
+
+    return {
+        ...rule,
+        settings,
+        // Dynamic-only constraint fields are owned by the (now stripped)
+        // dynamic default; clear them like save-time fixed-mode normalization
+        rollingMinAllowedMonths: undefined,
+        enableDynamicMaxAllowedDate: undefined,
+        minAllowedDate: minDate
+            ? dayjs(minDate).format('YYYY-MM-DD')
+            : undefined,
+        maxAllowedDate: maxDate
+            ? dayjs(maxDate).format('YYYY-MM-DD')
+            : undefined,
     } as T;
 };
 
