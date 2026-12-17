@@ -18,9 +18,7 @@ import {
 import type { InfiniteQueryResults } from '../useQueryResults';
 
 export const isStackEnabled = (stack: unknown): boolean =>
-    stack === StackType.NORMAL ||
-    stack === StackType.PERCENT ||
-    stack === true;
+    stack === StackType.NORMAL || stack === StackType.PERCENT || stack === true;
 
 export const applyStackFromLayout = (
     series: Series[],
@@ -210,8 +208,7 @@ const getGroupUserPropertiesFromExistingSeries = (
     | 'filledSymbol'
 > => {
     const fieldSeries = existingSeries.filter(
-        (serie) =>
-            serie.encode.yRef.field === expectedSeries.encode.yRef.field,
+        (serie) => serie.encode.yRef.field === expectedSeries.encode.yRef.field,
     );
     if (fieldSeries.length === 0) return {};
 
@@ -243,8 +240,7 @@ const getGroupUserPropertiesFromExistingSeries = (
     const carriesBaselineIdentity = replacesMergedBaseline || !!sentinelSeries;
 
     // 携带源与渲染层 collapseBaselineSeries 的 donor 规则对齐：哨兵残留优先
-    const carryDonor =
-        sentinelSeries || firstVisibleSeries || fieldSeries[0];
+    const carryDonor = sentinelSeries || firstVisibleSeries || fieldSeries[0];
 
     return {
         ...(carryDonor.hideMetricName !== undefined && {
@@ -477,6 +473,30 @@ const getLegacyTooltipSortDirection = (
         : undefined;
 };
 
+const stripLegacyTooltipSortConfig = (serie: Series): Series => {
+    const stripped = { ...serie } as Series & LegacySeriesSortConfig;
+    delete stripped.tooltipSortByValue;
+    return stripped;
+};
+
+export const normalizeSeriesSortConfig = (serie: Series): Series => {
+    const normalized = stripLegacyTooltipSortConfig({ ...serie });
+
+    if (isSeriesSortDirection(serie.stackSeriesSortByValue)) {
+        normalized.stackSeriesSortByValue = serie.stackSeriesSortByValue;
+    } else {
+        delete normalized.stackSeriesSortByValue;
+    }
+
+    if (isSeriesSortDirection(serie.seriesSortByValue)) {
+        normalized.seriesSortByValue = serie.seriesSortByValue;
+    } else {
+        delete normalized.seriesSortByValue;
+    }
+
+    return normalized;
+};
+
 /**
  * Legacy charts stored sorting under `tooltipSortByValue`.
  * Only use when loading saved chart config, not during runtime series rebuilds.
@@ -517,33 +537,8 @@ export const migrateLegacySeriesSortConfig = (serie: Series): Series => {
     return withoutLegacyTooltipSort;
 };
 
-const stripLegacyTooltipSortConfig = (serie: Series): Series => {
-    const stripped = { ...serie } as Series & LegacySeriesSortConfig;
-    delete stripped.tooltipSortByValue;
-    return stripped;
-};
-
-export const migrateLegacySeriesListSortConfig = (
-    series: Series[],
-): Series[] => series.map(migrateLegacySeriesSortConfig);
-
-export const normalizeSeriesSortConfig = (serie: Series): Series => {
-    const normalized = stripLegacyTooltipSortConfig({ ...serie });
-
-    if (isSeriesSortDirection(serie.stackSeriesSortByValue)) {
-        normalized.stackSeriesSortByValue = serie.stackSeriesSortByValue;
-    } else {
-        delete normalized.stackSeriesSortByValue;
-    }
-
-    if (isSeriesSortDirection(serie.seriesSortByValue)) {
-        normalized.seriesSortByValue = serie.seriesSortByValue;
-    } else {
-        delete normalized.seriesSortByValue;
-    }
-
-    return normalized;
-};
+export const migrateLegacySeriesListSortConfig = (series: Series[]): Series[] =>
+    series.map(migrateLegacySeriesSortConfig);
 
 export const normalizeSeriesListSortConfig = (series: Series[]): Series[] =>
     series.map(normalizeSeriesSortConfig);
