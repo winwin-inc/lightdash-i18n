@@ -196,23 +196,26 @@ export const getExpectedSeriesMap = ({
  *
  * 图表类型尤其关键：defaultProperties.type 取自 series[0]，不携带的话
  * 柱线混合图重建后会整体回落成 series[0] 的类型（如全变折线）。
+ *
+ * 返回类型里 type 为可选：Series.type 本身必选，但无同 field 存量系列时
+ * 返回 {}，由调用方的 expectedSeries 提供默认 type。
  */
 const getGroupUserPropertiesFromExistingSeries = (
     expectedSeries: Series,
     existingSeries: Series[],
-): Pick<
-    Series,
-    | 'hideMetricName'
-    | 'color'
-    | 'name'
-    | 'label'
-    | 'smooth'
-    | 'showSymbol'
-    | 'filledSymbol'
-    | 'type'
-    | 'areaStyle'
-    | 'yAxisIndex'
-> => {
+): Partial<Pick<Series, 'type'>> &
+    Pick<
+        Series,
+        | 'hideMetricName'
+        | 'color'
+        | 'name'
+        | 'label'
+        | 'smooth'
+        | 'showSymbol'
+        | 'filledSymbol'
+        | 'areaStyle'
+        | 'yAxisIndex'
+    > => {
     const fieldSeries = existingSeries.filter(
         (serie) => serie.encode.yRef.field === expectedSeries.encode.yRef.field,
     );
