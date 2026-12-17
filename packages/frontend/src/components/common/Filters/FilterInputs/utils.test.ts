@@ -7,9 +7,11 @@ import {
 import dayjs from 'dayjs';
 import { describe, expect, it } from 'vitest';
 
+import { resolveRuleBounds } from '../utils/filterDateUtils';
 import { stripDisallowedDynamicDateRange } from './dateRangeMode';
 import {
     clampFixedDateRangeValues,
+    freezeDynamicDateBoundsForViewer,
     getDateRangeRuleWithFixedValues,
     getSingleDateRuleWithFixedValues,
     prepareDashboardFilterRuleForQuery,
@@ -66,6 +68,233 @@ describe('getDateRangeRuleWithFixedValues', () => {
         };
 
         expect(getDateRangeRuleWithFixedValues(rule)).toBe(rule);
+    });
+});
+
+describe('freezeDynamicDateBoundsForViewer', () => {
+    // 参考 2026-11-11（4 号已过）：动态最晚月 = 2026-10-31；
+    // rolling N=24 → 下限 = 2024-11-01（与上方 clampFixedDateRangeValues fixture 同口径）
+    const ref = new Date('2026-11-11');
+
+    const createRollingDynamicRule = (): DashboardFilterRule => ({
+        id: 'filter-1',
+        label: 'Created month',
+        operator: FilterOperator.IN_BETWEEN,
+        target: {
+            fieldId: 'orders_created_month',
+            tableName: 'orders',
+        },
+        dateRangeGranularity: TimeFrames.MONTH,
+        enableDynamicMaxAllowedDate: true,
+        rollingMinAllowedMonths: 24,
+        settings: {
+            completed: true,
+            dateRange: {
+                mode: 'dynamic',
+                start: {
+                    direction: 'ago',
+                    count: 12,
+                    unit: UnitOfTime.months,
+                },
+                end: {
+                    direction: 'ago',
+                    count: 1,
+                    unit: UnitOfTime.months,
+                },
+            },
+        },
+    });
+
+    it('returns non-dynamic rules by reference', () => {
+        const rule: DashboardFilterRule = {
+            id: 'filter-1',
+            label: 'Created month',
+            operator: FilterOperator.IN_BETWEEN,
+            target: {
+                fieldId: 'orders_created_month',
+                tableName: 'orders',
+            },
+            dateRangeGranularity: TimeFrames.MONTH,
+            minAllowedDate: '2024-11-01',
+            maxAllowedDate: '2026-10-31',
+            values: ['2025-01-01', '2026-06-30'],
+            settings: { completed: true },
+        };
+        expect(freezeDynamicDateBoundsForViewer(rule, ref)).toBe(rule);
+    });
+
+    it('freezes dynamic bounds into static fields and strips the dynamic settings', () => {
+        const rule = createRollingDynamicRule();
+        const frozen = freezeDynamicDateBoundsForViewer(rule, ref);
+
+        // settings 无 dateRange，其它 settings 字段保留
+        expect(
+            (frozen.settings as { dateRange?: unknown } | undefined)?.dateRange,
+        ).toBeUndefined();
+        expect(
+            (frozen.settings as { completed?: unknown } | undefined)?.completed,
+        ).toBe(true);
+        // 动态专属约束字段置 undefined（与保存规范化固定模式同形）
+        expect(frozen.rollingMinAllowedMonths).toBeUndefined();
+        expect(frozen.enableDynamicMaxAllowedDate).toBeUndefined();
+        // 冻结边界 = resolveRuleBounds(原规则) 的 minDate/maxDate
+        const { minDate, maxDate } = resolveRuleBounds(rule, ref);
+        expect(frozen.minAllowedDate).toBe(dayjs(minDate).format('YYYY-MM-DD'));
+        expect(frozen.maxAllowedDate).toBe(dayjs(maxDate).format('YYYY-MM-DD'));
+        // 显式值（月粒度 + 24 个月滚动窗口）
+        expect(frozen.minAllowedDate).toBe('2024-11-01');
+        expect(frozen.maxAllowedDate).toBe('2026-10-31');
+        // 其它字段原样保留
+        expect(frozen.dateRangeGranularity).toBe(TimeFrames.MONTH);
+        expect(frozen.id).toBe(rule.id);
+        expect(frozen.target).toBe(rule.target);
+    });
+
+    it('round-trips bounds through resolveRuleBounds (month and quarter)', () => {
+        const assertRoundTrip = (original: DashboardFilterRule): void => {
+            const frozen = freezeDynamicDateBoundsForViewer(original, ref);
+            const originalBounds = resolveRuleBounds(original, ref);
+            const frozenBounds = resolveRuleBounds(frozen, ref);
+            expect(frozenBounds.minDate?.getTime()).toBe(
+                originalBounds.minDate?.getTime(),
+            );
+            expect(frozenBounds.maxDate?.getTime()).toBe(
+                originalBounds.maxDate?.getTime(),
+            );
+        };
+
+        // MONTH：rolling 下限 + 跟随数据更新上限都参与
+        assertRoundTrip(createRollingDynamicRule());
+
+        // QUARTER：动态上限取上季度末（rolling 仅月粒度生效）
+        const quarterRule: DashboardFilterRule = {
+            ...createRollingDynamicRule(),
+            dateRangeGranularity: TimeFrames.QUARTER,
+            rollingMinAllowedMonths: undefined,
+        };
+        assertRoundTrip(quarterRule);
+
+        // 显式期望值（参考日 2026-11-11）：动态上限 = 上季度末 2026-09-30；
+        // rolling 仅月粒度消费（QUARTER 被门禁短路）→ min 无来源，保持 undefined
+        const quarterFrozen = freezeDynamicDateBoundsForViewer(
+            quarterRule,
+            ref,
+        );
+        expect(quarterFrozen.minAllowedDate).toBeUndefined();
+        expect(quarterFrozen.maxAllowedDate).toBe('2026-09-30');
+        expect(quarterFrozen.maxAllowedDate).not.toBeUndefined();
+    });
+
+    it('keeps minAllowedDate undefined when only the dynamic max is configured', () => {
+        const rule: DashboardFilterRule = {
+            ...createRollingDynamicRule(),
+            rollingMinAllowedMonths: undefined,
+        };
+        const frozen = freezeDynamicDateBoundsForViewer(rule, ref);
+        expect(frozen.minAllowedDate).toBeUndefined();
+        expect(frozen.maxAllowedDate).toBe('2026-10-31');
+    });
+
+    it('leaves both bounds undefined when no dynamic bounds resolve', () => {
+        const rule: DashboardFilterRule = {
+            ...createRollingDynamicRule(),
+            enableDynamicMaxAllowedDate: undefined,
+            rollingMinAllowedMonths: undefined,
+        };
+        const frozen = freezeDynamicDateBoundsForViewer(rule, ref);
+        expect(frozen.minAllowedDate).toBeUndefined();
+        expect(frozen.maxAllowedDate).toBeUndefined();
+        expect(frozen.rollingMinAllowedMonths).toBeUndefined();
+        expect(frozen.enableDynamicMaxAllowedDate).toBeUndefined();
+    });
+
+    // 真实形状的单值月份「是」规则：不带 dateRangeGranularity（粒度是字段属性，
+    // DateFilterInputs 对非区间算子用 field.timeInterval 补进 resolveRuleBounds）；
+    // singleDate 动态默认仅在月字段提供 → helper 内部按 MONTH 回退
+    const createDynamicEqualsRule = (
+        overrides: Partial<DashboardFilterRule> = {},
+    ): DashboardFilterRule => ({
+        id: 'filter-1',
+        label: 'Order month',
+        operator: FilterOperator.EQUALS,
+        target: { fieldId: 'orders_month', tableName: 'orders' },
+        values: ['2026-10'],
+        enableDynamicMaxAllowedDate: true,
+        settings: {
+            singleDate: {
+                mode: 'dynamic',
+                preset: 'lastAvailableMonth',
+            },
+        },
+        ...overrides,
+    });
+
+    it('freezes the dynamic max for single-value EQUALS rules without a granularity field', () => {
+        const frozen = freezeDynamicDateBoundsForViewer(
+            createDynamicEqualsRule(),
+            ref,
+        );
+        // 动态上限按 MONTH 回退解析：2026-11-11（4 号已过）→ 上月末 2026-10-31
+        expect(frozen.maxAllowedDate).toBe('2026-10-31');
+        expect(
+            (frozen.settings as { singleDate?: unknown } | undefined)
+                ?.singleDate,
+        ).toBeUndefined();
+        expect(frozen.enableDynamicMaxAllowedDate).toBeUndefined();
+    });
+
+    it('freezes the rolling min for single-value EQUALS rules (MONTH fallback)', () => {
+        const frozen = freezeDynamicDateBoundsForViewer(
+            createDynamicEqualsRule({ rollingMinAllowedMonths: 24 }),
+            ref,
+        );
+        // rolling 24 → 上月末往前 23 个整月 = 2024-11-01
+        expect(frozen.minAllowedDate).toBe('2024-11-01');
+    });
+
+    it('prefers the granularityOverride over rule.dateRangeGranularity', () => {
+        const quarterRule: DashboardFilterRule = {
+            ...createRollingDynamicRule(),
+            dateRangeGranularity: TimeFrames.QUARTER,
+            rollingMinAllowedMonths: undefined,
+        };
+        // QUARTER 口径：动态上限 = 上季度末
+        const byRule = freezeDynamicDateBoundsForViewer(quarterRule, ref);
+        expect(byRule.maxAllowedDate).toBe('2026-09-30');
+
+        // 显式覆盖成 MONTH：动态上限 = 上月末、rolling 下限也参与
+        const overridden = freezeDynamicDateBoundsForViewer(
+            {
+                ...createRollingDynamicRule(),
+                dateRangeGranularity: TimeFrames.QUARTER,
+            },
+            ref,
+            TimeFrames.MONTH,
+        );
+        expect(overridden.maxAllowedDate).toBe('2026-10-31');
+        expect(overridden.minAllowedDate).toBe('2024-11-01');
+    });
+
+    it('does not write dateRangeGranularity back onto the frozen rule', () => {
+        // EQUALS 规则不该带粒度字段（跨 tab 兼容闸门会读粒度）
+        const rule = createDynamicEqualsRule();
+        expect(rule.dateRangeGranularity).toBeUndefined();
+        const frozen = freezeDynamicDateBoundsForViewer(rule, ref);
+        expect(frozen.dateRangeGranularity).toBeUndefined();
+    });
+
+    it('clamps out-of-bounds fixed values on the frozen rule (chip/query parity)', () => {
+        const frozen = freezeDynamicDateBoundsForViewer(
+            createRollingDynamicRule(),
+            ref,
+        );
+        expect(
+            clampFixedDateRangeValues(
+                frozen,
+                ['2024-01-15', '2027-01-01'],
+                ref,
+            ),
+        ).toEqual(['2024-11-01', '2026-10-31']);
     });
 });
 
@@ -502,9 +731,7 @@ describe('clampFixedDateRangeValues — timestamp values (P1-1)', () => {
             ),
         ).toEqual([
             '2025-07-01T10:30:00+08:00',
-            dayjs('2026-05-31')
-                .endOf('day')
-                .format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
+            dayjs('2026-05-31').endOf('day').format('YYYY-MM-DDTHH:mm:ss.SSSZ'),
         ]);
     });
 
