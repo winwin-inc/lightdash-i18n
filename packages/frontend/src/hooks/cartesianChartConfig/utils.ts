@@ -188,11 +188,14 @@ export const getExpectedSeriesMap = ({
 };
 
 /**
- * 用户在配置面板按「组」写入的系列属性（如 hideMetricName，
+ * 用户在配置面板按「组」写入的系列属性（如 hideMetricName、图表类型，
  * updateAllGroupedSeries 一次写进组内全部系列）。
  * 看板上 expected 系列 id 与存量不一致时（过滤器收窄/放开后出现新分组值、
- * 或基准线合并哨兵替换逐值系列）会由 defaultProperties 重建，
- * 这些用户属性必须从同 field 的存量系列携带过去，否则看板与编辑页表现不一致。
+ * 存量系列未按分组展开、或基准线合并哨兵替换逐值系列）会由 defaultProperties
+ * 重建，这些用户属性必须从同 field 的存量系列携带过去，否则看板与编辑页表现不一致。
+ *
+ * 图表类型尤其关键：defaultProperties.type 取自 series[0]，不携带的话
+ * 柱线混合图重建后会整体回落成 series[0] 的类型（如全变折线）。
  */
 const getGroupUserPropertiesFromExistingSeries = (
     expectedSeries: Series,
@@ -206,6 +209,9 @@ const getGroupUserPropertiesFromExistingSeries = (
     | 'smooth'
     | 'showSymbol'
     | 'filledSymbol'
+    | 'type'
+    | 'areaStyle'
+    | 'yAxisIndex'
 > => {
     const fieldSeries = existingSeries.filter(
         (serie) => serie.encode.yRef.field === expectedSeries.encode.yRef.field,
@@ -245,6 +251,16 @@ const getGroupUserPropertiesFromExistingSeries = (
     return {
         ...(carryDonor.hideMetricName !== undefined && {
             hideMetricName: carryDonor.hideMetricName,
+        }),
+        // 图表类型 / 面积样式 / 坐标轴同属组级配置，按 field 携带，不随分组值变化。
+        // areaStyle 必须与 type 成对覆盖（含 undefined）：否则 BAR 系列会继承
+        // series[0] 的面积样式，LINE 系列则会丢掉面积。
+        ...(carryDonor.type !== undefined && {
+            type: carryDonor.type,
+            areaStyle: carryDonor.areaStyle,
+        }),
+        ...(carryDonor.yAxisIndex !== undefined && {
+            yAxisIndex: carryDonor.yAxisIndex,
         }),
         // 组级视觉属性（面板上 updateAllGroupedSeries 一次写给整组）：值标签、
         // 平滑、符号。重建时若从 defaultProperties 取模板系列的值，基准线
