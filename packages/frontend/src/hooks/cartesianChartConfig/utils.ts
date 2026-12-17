@@ -18,9 +18,7 @@ import {
 import type { InfiniteQueryResults } from '../useQueryResults';
 
 export const isStackEnabled = (stack: unknown): boolean =>
-    stack === StackType.NORMAL ||
-    stack === StackType.PERCENT ||
-    stack === true;
+    stack === StackType.NORMAL || stack === StackType.PERCENT || stack === true;
 
 export const applyStackFromLayout = (
     series: Series[],
@@ -190,28 +188,36 @@ export const getExpectedSeriesMap = ({
 };
 
 /**
- * 用户在配置面板按「组」写入的系列属性（如 hideMetricName，
+ * 用户在配置面板按「组」写入的系列属性（如 hideMetricName、图表类型，
  * updateAllGroupedSeries 一次写进组内全部系列）。
  * 看板上 expected 系列 id 与存量不一致时（过滤器收窄/放开后出现新分组值、
- * 或基准线合并哨兵替换逐值系列）会由 defaultProperties 重建，
- * 这些用户属性必须从同 field 的存量系列携带过去，否则看板与编辑页表现不一致。
+ * 存量系列未按分组展开、或基准线合并哨兵替换逐值系列）会由 defaultProperties
+ * 重建，这些用户属性必须从同 field 的存量系列携带过去，否则看板与编辑页表现不一致。
+ *
+ * 图表类型尤其关键：defaultProperties.type 取自 series[0]，不携带的话
+ * 柱线混合图重建后会整体回落成 series[0] 的类型（如全变折线）。
+ *
+ * 返回类型里 type 为可选：Series.type 本身必选，但无同 field 存量系列时
+ * 返回 {}，由调用方的 expectedSeries 提供默认 type。
  */
 const getGroupUserPropertiesFromExistingSeries = (
     expectedSeries: Series,
     existingSeries: Series[],
-): Pick<
-    Series,
-    | 'hideMetricName'
-    | 'color'
-    | 'name'
-    | 'label'
-    | 'smooth'
-    | 'showSymbol'
-    | 'filledSymbol'
-> => {
+): Partial<Pick<Series, 'type'>> &
+    Pick<
+        Series,
+        | 'hideMetricName'
+        | 'color'
+        | 'name'
+        | 'label'
+        | 'smooth'
+        | 'showSymbol'
+        | 'filledSymbol'
+        | 'areaStyle'
+        | 'yAxisIndex'
+    > => {
     const fieldSeries = existingSeries.filter(
-        (serie) =>
-            serie.encode.yRef.field === expectedSeries.encode.yRef.field,
+        (serie) => serie.encode.yRef.field === expectedSeries.encode.yRef.field,
     );
     if (fieldSeries.length === 0) return {};
 
@@ -243,12 +249,21 @@ const getGroupUserPropertiesFromExistingSeries = (
     const carriesBaselineIdentity = replacesMergedBaseline || !!sentinelSeries;
 
     // 携带源与渲染层 collapseBaselineSeries 的 donor 规则对齐：哨兵残留优先
-    const carryDonor =
-        sentinelSeries || firstVisibleSeries || fieldSeries[0];
+    const carryDonor = sentinelSeries || firstVisibleSeries || fieldSeries[0];
 
     return {
         ...(carryDonor.hideMetricName !== undefined && {
             hideMetricName: carryDonor.hideMetricName,
+        }),
+        // 图表类型 / 面积样式 / 坐标轴同属组级配置，按 field 携带，不随分组值变化。
+        // areaStyle 必须与 type 成对覆盖（含 undefined）：否则 BAR 系列会继承
+        // series[0] 的面积样式，LINE 系列则会丢掉面积。
+        ...(carryDonor.type !== undefined && {
+            type: carryDonor.type,
+            areaStyle: carryDonor.areaStyle,
+        }),
+        ...(carryDonor.yAxisIndex !== undefined && {
+            yAxisIndex: carryDonor.yAxisIndex,
         }),
         // 组级视觉属性（面板上 updateAllGroupedSeries 一次写给整组）：值标签、
         // 平滑、符号。重建时若从 defaultProperties 取模板系列的值，基准线
@@ -477,6 +492,30 @@ const getLegacyTooltipSortDirection = (
         : undefined;
 };
 
+const stripLegacyTooltipSortConfig = (serie: Series): Series => {
+    const stripped = { ...serie } as Series & LegacySeriesSortConfig;
+    delete stripped.tooltipSortByValue;
+    return stripped;
+};
+
+export const normalizeSeriesSortConfig = (serie: Series): Series => {
+    const normalized = stripLegacyTooltipSortConfig({ ...serie });
+
+    if (isSeriesSortDirection(serie.stackSeriesSortByValue)) {
+        normalized.stackSeriesSortByValue = serie.stackSeriesSortByValue;
+    } else {
+        delete normalized.stackSeriesSortByValue;
+    }
+
+    if (isSeriesSortDirection(serie.seriesSortByValue)) {
+        normalized.seriesSortByValue = serie.seriesSortByValue;
+    } else {
+        delete normalized.seriesSortByValue;
+    }
+
+    return normalized;
+};
+
 /**
  * Legacy charts stored sorting under `tooltipSortByValue`.
  * Only use when loading saved chart config, not during runtime series rebuilds.
@@ -517,33 +556,8 @@ export const migrateLegacySeriesSortConfig = (serie: Series): Series => {
     return withoutLegacyTooltipSort;
 };
 
-const stripLegacyTooltipSortConfig = (serie: Series): Series => {
-    const stripped = { ...serie } as Series & LegacySeriesSortConfig;
-    delete stripped.tooltipSortByValue;
-    return stripped;
-};
-
-export const migrateLegacySeriesListSortConfig = (
-    series: Series[],
-): Series[] => series.map(migrateLegacySeriesSortConfig);
-
-export const normalizeSeriesSortConfig = (serie: Series): Series => {
-    const normalized = stripLegacyTooltipSortConfig({ ...serie });
-
-    if (isSeriesSortDirection(serie.stackSeriesSortByValue)) {
-        normalized.stackSeriesSortByValue = serie.stackSeriesSortByValue;
-    } else {
-        delete normalized.stackSeriesSortByValue;
-    }
-
-    if (isSeriesSortDirection(serie.seriesSortByValue)) {
-        normalized.seriesSortByValue = serie.seriesSortByValue;
-    } else {
-        delete normalized.seriesSortByValue;
-    }
-
-    return normalized;
-};
+export const migrateLegacySeriesListSortConfig = (series: Series[]): Series[] =>
+    series.map(migrateLegacySeriesSortConfig);
 
 export const normalizeSeriesListSortConfig = (series: Series[]): Series[] =>
     series.map(normalizeSeriesSortConfig);

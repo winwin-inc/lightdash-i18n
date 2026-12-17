@@ -2,6 +2,7 @@ import {
     DimensionType,
     FilterOperator,
     TimeFrames,
+    UnitOfTime,
     type DashboardFilterRule,
     type DashboardFilters,
 } from '@lightdash/common';
@@ -890,6 +891,94 @@ describe('userFilterSelections', () => {
             // 空槽位 = 单边区间，不钳制（S1：槽位结构保留）
             expect(next.values).toEqual(['', '2026-12-31']);
         });
+
+        describe('freezes the receiver dynamic bounds (M1)', () => {
+            afterEach(() => {
+                vi.useRealTimers();
+            });
+
+            it('freezes the receiver dynamic IN_BETWEEN bounds and clamps values to them', () => {
+                // 固定「现在」：2026-11-11（4 号已过）→ 动态上限 = 上月末 2026-10-31；
+                // rolling 24 → 下限 = 2024-11-01
+                vi.useFakeTimers();
+                vi.setSystemTime(new Date('2026-11-11T12:00:00'));
+
+                const next = applySelectionValues(
+                    rule({
+                        id: 'b',
+                        fieldId: 'date',
+                        operator: FilterOperator.IN_BETWEEN,
+                        dateRangeGranularity: TimeFrames.MONTH,
+                        enableDynamicMaxAllowedDate: true,
+                        rollingMinAllowedMonths: 24,
+                        settings: {
+                            dateRange: {
+                                mode: 'dynamic',
+                                start: {
+                                    direction: 'ago',
+                                    count: 12,
+                                    unit: UnitOfTime.months,
+                                },
+                                end: {
+                                    direction: 'ago',
+                                    count: 1,
+                                    unit: UnitOfTime.months,
+                                },
+                            },
+                        },
+                    }),
+                    rule({
+                        id: 'a',
+                        fieldId: 'date',
+                        operator: FilterOperator.IN_BETWEEN,
+                        values: ['2024-01-15', '2027-01-01'],
+                    }),
+                );
+
+                // 接收方动态默认 settings 被剥、动态专属约束字段清空
+                expect(
+                    (next.settings as { dateRange?: unknown } | undefined)
+                        ?.dateRange,
+                ).toBeUndefined();
+                expect(next.rollingMinAllowedMonths).toBeUndefined();
+                expect(next.enableDynamicMaxAllowedDate).toBeUndefined();
+                // 作者动态约束冻结为静态边界（按接收方原规则口径解析）
+                expect(next.minAllowedDate).toBe('2024-11-01');
+                expect(next.maxAllowedDate).toBe('2026-10-31');
+                // 继承值按接收方边界钳制后写回
+                expect(next.values).toEqual(['2024-11-01', '2026-10-31']);
+            });
+
+            it('freezes the receiver dynamic EQUALS max without a granularity field', () => {
+                // 单值月份「是」接收方：无 dateRangeGranularity → helper 按 MONTH 回退
+                vi.useFakeTimers();
+                vi.setSystemTime(new Date('2026-11-11T12:00:00'));
+
+                const next = applySelectionValues(
+                    rule({
+                        id: 'b',
+                        fieldId: 'date',
+                        enableDynamicMaxAllowedDate: true,
+                        settings: {
+                            singleDate: {
+                                mode: 'dynamic',
+                                preset: 'lastAvailableMonth',
+                            },
+                        },
+                    }),
+                    rule({ id: 'a', fieldId: 'date', values: ['2026-03'] }),
+                );
+
+                // 冻结值非 undefined：动态上限按 MONTH 回退解析为上月末
+                expect(next.maxAllowedDate).not.toBeUndefined();
+                expect(next.maxAllowedDate).toBe('2026-10-31');
+                expect(
+                    (next.settings as { singleDate?: unknown } | undefined)
+                        ?.singleDate,
+                ).toBeUndefined();
+                expect(next.enableDynamicMaxAllowedDate).toBeUndefined();
+            });
+        });
     });
 
     describe('applySelectionToFilters', () => {
@@ -1730,7 +1819,9 @@ describe('applySelectionValues round trip (A → B → A)', () => {
     it('inherits clamped values back into the wider tab without out-of-window values', () => {
         // 场景：作者窗口 A(24 个月) → B(12 个月) → 同步回 A。
         // 期望：B 按自身窗口钳制；钳后值再回到 A 时在 A 的窗口内原样继承；
-        // A 的约束字段（rolling/动态 max）不因同步而改变。
+        // A 的可选窗口不因同步而改变、也不被 B 的 12 个月窗口污染——接收方动态
+        // 默认被继承值覆盖后会冻结成静态边界（rolling/动态 max 字段清空），
+        // 所以「窗口不变」以 minAllowedDate/maxAllowedDate 等于各自原窗口来表达。
         vi.useFakeTimers();
         vi.setSystemTime(new Date('2026-07-15T12:00:00'));
         try {
@@ -1758,16 +1849,25 @@ describe('applySelectionValues round trip (A → B → A)', () => {
                 values: ['2024-07-01', '2026-06-30'],
             };
 
-            // A → B：B 按自身 12 个月窗口钳制（2025-07-01 ~ 2026-06-30）
+            // A → B：B 按自身 12 个月窗口钳制（2025-07-01 ~ 2026-06-30），
+            // 并冻结成 B 自己的窗口
             const bAfter = applySelectionValues(tabB, aSelected);
             expect(bAfter.values).toEqual(['2025-07-01', '2026-06-30']);
-            expect(bAfter.rollingMinAllowedMonths).toBe(12);
+            expect(bAfter.rollingMinAllowedMonths).toBeUndefined();
+            expect(bAfter.enableDynamicMaxAllowedDate).toBeUndefined();
+            expect(bAfter.settings?.dateRange).toBeUndefined();
+            expect(bAfter.minAllowedDate).toBe('2025-07-01');
+            expect(bAfter.maxAllowedDate).toBe('2026-06-30');
 
-            // B → A：钳后值在 A 的 24 个月窗口内 → 原样继承，A 不越界
+            // B → A：钳后值在 A 的 24 个月窗口内 → 原样继承，A 不越界；
+            // A 冻结成自己的 24 个月窗口（不是 B 的 12 个月窗口）
             const aAfter = applySelectionValues({ ...tabA }, bAfter);
             expect(aAfter.values).toEqual(['2025-07-01', '2026-06-30']);
-            expect(aAfter.rollingMinAllowedMonths).toBe(24);
-            expect(aAfter.enableDynamicMaxAllowedDate).toBe(true);
+            expect(aAfter.rollingMinAllowedMonths).toBeUndefined();
+            expect(aAfter.enableDynamicMaxAllowedDate).toBeUndefined();
+            expect(aAfter.settings?.dateRange).toBeUndefined();
+            expect(aAfter.minAllowedDate).toBe('2024-07-01');
+            expect(aAfter.maxAllowedDate).toBe('2026-06-30');
             expect(aAfter.id).toBe('tab-a-date');
         } finally {
             vi.useRealTimers();

@@ -1,10 +1,10 @@
 import {
-    parseSingleDateCount,
-    TimeFrames,
     formatDate,
     isSingleDateDynamic,
     parseDate,
+    parseSingleDateCount,
     resolveSingleDateValue,
+    TimeFrames,
     type BaseFilterRule,
     type FilterRule,
     type SingleDateSetting,
@@ -22,7 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { buildLastAvailableMonthSetting } from './dateRangeMode';
 import FilterMonthAndYearPicker from './FilterMonthAndYearPicker';
 import {
-    getSingleDateRuleWithFixedValues,
+    freezeDynamicDateBoundsForViewer,
     resolveDisplayValues,
 } from './utils';
 
@@ -101,7 +101,15 @@ const FilterDynamicMonthPicker: FC<Props> = ({
                       const { singleDate: _drop, ...settings } = rule.settings;
                       return { ...ruleWithValues, settings };
                   })()
-                : getSingleDateRuleWithFixedValues(ruleWithValues),
+                : // 查看者覆盖动态默认值：把作者动态约束按此刻冻结成静态边界。
+                  // 本 picker 只在 DateFilterInputs 的 case TimeFrames.MONTH
+                  // 下渲染，粒度固定传 MONTH（真实 EQUALS 规则不带粒度，
+                  // 按 DAY 解析会丢 rolling 下限与动态上限）
+                  freezeDynamicDateBoundsForViewer(
+                      ruleWithValues,
+                      undefined,
+                      TimeFrames.MONTH,
+                  ),
         );
     };
 
@@ -156,8 +164,7 @@ const FilterDynamicMonthPicker: FC<Props> = ({
     // "N months ago" bound rows (availability-based semantics).
     if (isDynamic) {
         const count = parseSingleDateCount(
-            (rule.settings?.singleDate as SingleDateSetting | undefined)
-                ?.count,
+            (rule.settings?.singleDate as SingleDateSetting | undefined)?.count,
         );
         return (
             <Stack spacing="xs" w="100%">
