@@ -36,7 +36,10 @@ import {
     resolveDateRangeMode,
     resolveDynamicDateRangeValues,
 } from './dateRangeMode';
-import { getDateRangeRuleWithFixedValues, resolveDisplayValues } from './utils';
+import {
+    freezeDynamicDateBoundsForViewer,
+    resolveDisplayValues,
+} from './utils';
 
 dayjs.extend(quarterOfYear);
 
@@ -265,7 +268,16 @@ const FilterDynamicDateRangePicker: FC<Props> = ({
         onChange(
             isEditMode
                 ? ruleWithValues
-                : getDateRangeRuleWithFixedValues(ruleWithValues),
+                : // 查看者覆盖动态默认值：把作者动态约束按此刻冻结成静态边界，
+                  // 否则剥掉 dateRange 后 resolveRuleBounds 走固定分支，
+                  // rolling 下限 / 跟随数据更新上限静默失效。
+                  // 粒度显式传入本 picker 的 granularity（区间规则可能不带
+                  // dateRangeGranularity，只能由渲染入口给出）
+                  freezeDynamicDateBoundsForViewer(
+                      ruleWithValues,
+                      undefined,
+                      granularity,
+                  ),
         );
     };
 
