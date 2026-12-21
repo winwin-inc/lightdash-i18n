@@ -7,6 +7,32 @@
 > -   自 **v2.0** 起产品主版本独立编号
 
 
+## v2.8.9 (2026-12-21)
+
+> 本版主题：**看板图例改名的两处修复**（品牌五力图反馈）。仍是「编辑页正常、看板不对」这一类：
+> 用户配置在看板重建系列时被静默丢弃，这次丢的是改名。
+
+-   **修复：编辑页给系列改名后，看板图例仍显示默认「[分组值] 指标名」（对外有变化）**
+    -   现象：柱线混合图在编辑页把两个系列改名为「销售额 / 销售额同比」，保存后看板图例仍显示
+        `[康师傅] 集团_销售额` / `[康师傅] 集团_销售额同比`
+    -   根因：与 v2.8.8 同源——保存时 series 未按分组展开，看板按分组重建系列时 id 对不上走重建分支，
+        而重建只在基准线哨兵场景携带 `name`（改名被视为逐分组值的系列级意图），没有区分「存量是逐值 pivot
+        系列」与「存量是未展开的简单系列」；后者的改名其实是针对整个指标的
+    -   `getGroupUserPropertiesFromExistingSeries` 新增规则：携带源是无 pivotValues 的简单系列、且该 field
+        在 expected 里只展开出一条时携带 `name`；展开出多条时不带（同名会让 ECharts 图例合并成一个开关）；
+        逐值 pivot 存量 → 新分组值仍不继承，既有规则不退化
+    -   新增 `utils.rebuildSeriesType.test.ts` 5 例。历史图表只要保存配置里改名还在，发布后看板下次加载
+        即生效，无需重新编辑；仅当 tile 只展示一个分组值（如带 `集团` 筛选）时携带
+-   **修复：编辑页首帧可能清空已保存的透视配置（pivotConfig）**
+    -   根因：`VisualizationProvider` 把 `usePivotDimensions` 的输出直接推给 `onPivotDimensionsChange`，
+        该 hook 的入参在首帧（`lastValidResultsData` 尚未写入）为 undefined，`validPivotDimensions` 随之
+        为 undefined；此时 `resultsMatchEditingQuery` 已为 true，推出的 undefined 让 `SET_PIVOT_FIELDS([])`
+        把 `pivotConfig` 置空，并在下次保存时落库
+    -   `usePivotDimensions` 抽出纯函数 `getValidPivotDimensions` / `resolvePivotDimensionsPropagation`，
+        推送改为用 `resultsMatchEditingQuery` 已确认的那份 `resultsData.metricQuery` 校验
+        `dirtyPivotDimensions`；稳态下与旧逻辑等价，看板 tile / MinimalSavedExplorer 不传回调、零影响
+    -   新增 `usePivotDimensions.test.ts` 10 例
+
 ## v2.8.8 (2026-12-17)
 
 > 本版主题：**看板图表与日期筛选的两处修复**（品牌CT 开发环境反馈）。两处都是「编辑页正常、看板不对」
