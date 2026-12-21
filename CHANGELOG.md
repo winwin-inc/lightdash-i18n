@@ -7,6 +7,26 @@
 > -   自 **v2.0** 起产品主版本独立编号
 
 
+## v2.8.10 (2026-12-21)
+
+> 本版主题：**v2.8.9 的补完——看板图例改名在每次加载时仍然丢失**（品牌五力图反馈）。
+> v2.8.9 修的是「保存系列为简单系列」的形态，而线上真实形态是已展开的 pivot 系列，
+> 丢失点在另一处：首帧时序。
+
+-   **修复：带改名的分组系列在看板上每次加载都显示默认「[分组值] 指标名」，刷新无效（对外有变化）**
+    -   成因：看板 tile 在结果就绪后才挂载 `VisualizationProvider`，而校验透视维度用的
+        `lastValidResultsData` 在 effect 里才写入、晚一帧。首帧 `pivotKeys` 为 undefined，
+        重建 effect 以非透视形态跑一次：保存的 pivot 系列 id 对不上被整体丢弃，重建成无改名的
+        简单系列；下一帧 `pivotKeys` 就绪再重建回 pivot 系列，改名已经没了（类型/值标签按
+        field 携带所以还在，所以看起来「只有图例不对」）。编辑页非透视视图同理，从该状态
+        保存会把改名永久丢掉
+    -   `VisualizationProvider`：校验透视维度优先用当前 `resultsData.metricQuery`（挂载时即已
+        就绪），再回退 `lastValidResultsData`，消除首帧空 pivotKeys
+    -   `getGroupUserPropertiesFromExistingSeries`：expected 是简单系列且该 field 存量只有一条时
+        也携带 `name`（pivot → 简单 1:1），与 v2.8.9 的简单 → pivot 规则配合，来回重建无损
+    -   新增 `utils.rebuildSeriesType.test.ts` 2 例（pivot → 简单 → pivot 全程保留；多条分组值
+        不映射）；用线上真实配置 + 查询结果在 hook 层复现并验证
+
 ## v2.8.9 (2026-12-21)
 
 > 本版主题：**看板图例改名的两处修复**（品牌五力图反馈）。仍是「编辑页正常、看板不对」这一类：
