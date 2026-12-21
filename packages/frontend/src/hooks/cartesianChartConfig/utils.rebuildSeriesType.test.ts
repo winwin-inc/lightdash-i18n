@@ -177,3 +177,156 @@ describe('mergeExistingAndExpectedSeries — 重建时携带组级图表类型',
         );
     });
 });
+
+/**
+ * 回归：编辑页把柱线混合图的两个系列改名（销售额 / 销售额同比），保存后看板图例
+ * 却显示默认的「[康师傅] 指标名」。
+ *
+ * 成因与上面同源：存量是未展开分组的简单系列，改名落在它身上；看板重建时
+ * 改名此前只在基准线哨兵场景携带。简单系列的改名是针对整个指标的意图，
+ * 看板把它展开成唯一一条分组系列时必须带走；展开出多条时不带（同名会让
+ * ECharts 图例合并成一个开关）。
+ */
+describe('mergeExistingAndExpectedSeries — 重建时携带简单系列改名', () => {
+    const groupValue = (value: string) => ({
+        value: { raw: value, formatted: value },
+    });
+
+    /** 看板未筛选 / 筛选放开后出现两个分组值的结果 */
+    const twoGroupsResults = {
+        rows: [
+            row('2024-12', 100, -0.13),
+            { ...row('2024-12', 80, -0.2), [GROUP]: groupValue('统一') },
+            row('2025-01', 120, -0.05),
+        ],
+    } as unknown as InfiniteQueryResults;
+
+    /** 结果里只剩「统一」：康师傅那条被筛掉 */
+    const onlyTongyiResults = {
+        rows: [
+            {
+                ...row('2024-12', 100, -0.13),
+                [GROUP]: groupValue('统一'),
+            },
+        ],
+    } as unknown as InfiniteQueryResults;
+
+    const rebuildWith = (
+        existingSeries: Series[],
+        resultsData: InfiniteQueryResults,
+    ) => {
+        const defaultCartesianType =
+            existingSeries?.[0]?.type || CartesianSeriesType.BAR;
+        const defaultAreaStyle =
+            defaultCartesianType === CartesianSeriesType.LINE
+                ? existingSeries?.[0]?.areaStyle
+                : undefined;
+
+        const expectedSeriesMap = getExpectedSeriesMap({
+            defaultCartesianType,
+            defaultAreaStyle,
+            isStacked: false,
+            resultsData,
+            pivotKeys: [GROUP],
+            xField: MONTH,
+            yFields: [SALES, SALES_YOY],
+            availableDimensions: [MONTH, GROUP],
+            itemsMap: undefined,
+        });
+
+        return mergeExistingAndExpectedSeries({
+            expectedSeriesMap,
+            existingSeries,
+        });
+    };
+
+    /** 编辑页改过名的简单系列（未展开分组） */
+    const savedRenamedMixedSeries: Series[] = [
+        baseSeries(SALES, { name: '销售额' }),
+        baseSeries(SALES_YOY, {
+            type: CartesianSeriesType.BAR,
+            name: '销售额同比',
+        }),
+    ];
+
+    it('简单系列带改名 + 看板筛剩一个分组值重建：改名随系列携带', () => {
+        const merged = rebuildWith(savedRenamedMixedSeries, dashboardResults);
+
+        const sales = visibleSeriesOf(merged, SALES);
+        const yoy = visibleSeriesOf(merged, SALES_YOY);
+        expect(getSeriesId(sales[0])).toBe(`${MONTH}|${SALES}.${GROUP}.康师傅`);
+        // ★ 修复点：改名不再只在基准线场景携带
+        expect(sales[0].name).toBe('销售额');
+        expect(yoy[0].name).toBe('销售额同比');
+    });
+
+    it('简单系列带改名 + 看板展开出多个分组值：不携带改名', () => {
+        const merged = rebuildWith(savedRenamedMixedSeries, twoGroupsResults);
+
+        const sales = visibleSeriesOf(merged, SALES);
+        expect(sales).toHaveLength(2);
+        sales.forEach((serie) => expect(serie.name).toBeUndefined());
+    });
+
+    it('逐值 pivot 存量 → 新分组值：即使只展开一条也不继承改名（既有规则不退化）', () => {
+        const savedPivotedRenamed: Series[] = [
+            baseSeries(SALES_YOY, {
+                type: CartesianSeriesType.BAR,
+                name: '康师傅同比',
+            }),
+        ].map((s) => ({
+            ...s,
+            encode: {
+                ...s.encode,
+                yRef: { ...s.encode.yRef, pivotValues: PIVOT_KANG },
+            },
+        }));
+
+        const merged = rebuildWith(savedPivotedRenamed, onlyTongyiResults);
+
+        const rebuilt = merged.find(
+            (s) => !s.isFilteredOut && s.encode.yRef.field === SALES_YOY,
+        );
+        expect(getSeriesId(rebuilt!)).toBe(
+            `${MONTH}|${SALES_YOY}.${GROUP}.统一`,
+        );
+        expect(rebuilt?.name).toBeUndefined();
+    });
+
+    it('展开条数按 field 隔离：同比只展开一条带改名，销售额展开两条不带', () => {
+        // 「统一」那一行没有同比列：只为销售额展开出第二条系列
+        const tongyiSalesOnly = Object.fromEntries(
+            Object.entries(row('2024-12', 80, 0)).filter(
+                ([key]) => key !== SALES_YOY,
+            ),
+        ) as ResultRow;
+        const mixedResults = {
+            rows: [
+                row('2024-12', 100, -0.13),
+                { ...tongyiSalesOnly, [GROUP]: groupValue('统一') },
+            ],
+        } as unknown as InfiniteQueryResults;
+
+        const merged = rebuildWith(savedRenamedMixedSeries, mixedResults);
+
+        const sales = visibleSeriesOf(merged, SALES);
+        const yoy = visibleSeriesOf(merged, SALES_YOY);
+        expect(sales).toHaveLength(2);
+        expect(yoy).toHaveLength(1);
+        sales.forEach((serie) => expect(serie.name).toBeUndefined());
+        expect(yoy[0].name).toBe('销售额同比');
+    });
+
+    it('同 field 存量全部隐藏时：改名仍从隐藏的简单系列携带（与 type/label 同规则）', () => {
+        const savedHiddenRenamed: Series[] = savedRenamedMixedSeries.map(
+            (s) => ({ ...s, hidden: true }),
+        );
+
+        const merged = rebuildWith(savedHiddenRenamed, dashboardResults);
+
+        // hidden 本身不随重建携带（既有行为），重建出的系列可见
+        const sales = visibleSeriesOf(merged, SALES);
+        expect(sales[0].name).toBe('销售额');
+        expect(sales[0].hidden).toBeUndefined();
+    });
+});
