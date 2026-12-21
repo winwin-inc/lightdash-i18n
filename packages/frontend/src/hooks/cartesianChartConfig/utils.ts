@@ -254,15 +254,22 @@ const getGroupUserPropertiesFromExistingSeries = (
     // 携带源与渲染层 collapseBaselineSeries 的 donor 规则对齐：哨兵残留优先
     const carryDonor = sentinelSeries || firstVisibleSeries || fieldSeries[0];
 
-    // 存量是未按分组展开的简单系列（无 pivotValues）时，改名针对的是整个指标，
-    // 不是某个分组值：保存后看板按分组重建（编辑页显示改名、看板却回落为
-    // 默认的「[分组值] 指标名」）必须携带。仅当该 field 在 expected 里只展开出
-    // 一条时携带——展开出多条时同名会让 ECharts 图例合并成一个开关，
+    // 改名是「针对整个指标」的意图，两种 1:1 形态任一成立即携带：
+    // 1) 存量是无 pivotValues 的简单系列、且该 field 在 expected 里只展开出一条
+    //    （简单 → pivot：看板按分组重建）
+    // 2) expected 是无 pivotValues 的简单系列、且该 field 的存量只有一条
+    //    （pivot → 简单：编辑页非透视视图，或看板首帧 pivotKeys 尚未就绪时的重建）
+    // 展开出多条时不携带（同名会让 ECharts 图例合并成一个开关），
     // 此时维持逐值意图不继承的既有规则。
     const carryDonorIsSimple =
         !carryDonor.encode.yRef.pivotValues ||
         carryDonor.encode.yRef.pivotValues.length === 0;
-    const carriesFieldLevelName = carryDonorIsSimple && isSoleExpectedForField;
+    const expectedIsSimple =
+        !expectedSeries.encode.yRef.pivotValues ||
+        expectedSeries.encode.yRef.pivotValues.length === 0;
+    const carriesFieldLevelName =
+        (carryDonorIsSimple && isSoleExpectedForField) ||
+        (expectedIsSimple && fieldSeries.length === 1);
 
     return {
         ...(carryDonor.hideMetricName !== undefined && {
