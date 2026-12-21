@@ -229,12 +229,18 @@ const VisualizationProvider: FC<
         FeatureFlags.UseSqlPivotResults,
     );
 
+    // 校验透视维度用的 metricQuery 优先取当前 resultsData 的（挂载时即已就绪），
+    // 再回退到上一份有效结果：看板 tile 在结果就绪后才挂载，若只用
+    // lastValidResultsData（effect 里才写入、晚一帧），首帧 pivotKeys 会是
+    // undefined，重建 effect 以非透视形态跑一次，把保存的 pivot 系列整体丢弃。
     const { validPivotDimensions, dirtyPivotDimensions, setPivotDimensions } =
         usePivotDimensions(
             initialPivotDimensions,
             useSqlPivotResults?.enabled
-                ? unsavedMetricQuery ?? lastValidResultsData?.metricQuery
-                : lastValidResultsData?.metricQuery,
+                ? unsavedMetricQuery ??
+                      resultsData?.metricQuery ??
+                      lastValidResultsData?.metricQuery
+                : resultsData?.metricQuery ?? lastValidResultsData?.metricQuery,
         );
 
     const setChartType = useCallback(

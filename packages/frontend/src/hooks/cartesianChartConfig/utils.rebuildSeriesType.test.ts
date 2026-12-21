@@ -82,6 +82,37 @@ const rebuildForDashboard = (existingSeries: Series[]) => {
 const visibleSeriesOf = (merged: Series[], field: string): Series[] =>
     merged.filter((s) => !s.isFilteredOut && s.encode.yRef.field === field);
 
+const rebuildWith = (
+    existingSeries: Series[],
+    resultsData: InfiniteQueryResults,
+    /** `false` = 非透视（模拟看板首帧 pivotKeys 未就绪） */
+    pivotKeys: string[] | false = [GROUP],
+) => {
+    const defaultCartesianType =
+        existingSeries?.[0]?.type || CartesianSeriesType.BAR;
+    const defaultAreaStyle =
+        defaultCartesianType === CartesianSeriesType.LINE
+            ? existingSeries?.[0]?.areaStyle
+            : undefined;
+
+    const expectedSeriesMap = getExpectedSeriesMap({
+        defaultCartesianType,
+        defaultAreaStyle,
+        isStacked: false,
+        resultsData,
+        pivotKeys: pivotKeys || undefined,
+        xField: MONTH,
+        yFields: [SALES, SALES_YOY],
+        availableDimensions: [MONTH, GROUP],
+        itemsMap: undefined,
+    });
+
+    return mergeExistingAndExpectedSeries({
+        expectedSeriesMap,
+        existingSeries,
+    });
+};
+
 describe('mergeExistingAndExpectedSeries — 重建时携带组级图表类型', () => {
     it('存量未展开分组 + 看板按分组重建：同比保持 BAR，值标签仍在', () => {
         const merged = rebuildForDashboard(savedMixedSeries);
@@ -211,35 +242,6 @@ describe('mergeExistingAndExpectedSeries — 重建时携带简单系列改名',
         ],
     } as unknown as InfiniteQueryResults;
 
-    const rebuildWith = (
-        existingSeries: Series[],
-        resultsData: InfiniteQueryResults,
-    ) => {
-        const defaultCartesianType =
-            existingSeries?.[0]?.type || CartesianSeriesType.BAR;
-        const defaultAreaStyle =
-            defaultCartesianType === CartesianSeriesType.LINE
-                ? existingSeries?.[0]?.areaStyle
-                : undefined;
-
-        const expectedSeriesMap = getExpectedSeriesMap({
-            defaultCartesianType,
-            defaultAreaStyle,
-            isStacked: false,
-            resultsData,
-            pivotKeys: [GROUP],
-            xField: MONTH,
-            yFields: [SALES, SALES_YOY],
-            availableDimensions: [MONTH, GROUP],
-            itemsMap: undefined,
-        });
-
-        return mergeExistingAndExpectedSeries({
-            expectedSeriesMap,
-            existingSeries,
-        });
-    };
-
     /** 编辑页改过名的简单系列（未展开分组） */
     const savedRenamedMixedSeries: Series[] = [
         baseSeries(SALES, { name: '销售额' }),
@@ -328,5 +330,77 @@ describe('mergeExistingAndExpectedSeries — 重建时携带简单系列改名',
         const sales = visibleSeriesOf(merged, SALES);
         expect(sales[0].name).toBe('销售额');
         expect(sales[0].hidden).toBeUndefined();
+    });
+});
+
+/**
+ * 回归：看板上带改名的 pivot 系列每次加载都丢改名（刷新无效）。
+ *
+ * 看板 tile 在结果就绪后才挂载 VisualizationProvider，校验透视维度用的
+ * lastValidResultsData 晚一帧才写入：首帧 pivotKeys 为 undefined，重建 effect
+ * 以非透视形态跑一次，保存的 pivot 系列 id 对不上被整体丢弃，重建成无改名的
+ * 简单系列；下一帧 pivotKeys 就绪再重建回 pivot 系列，改名已经没了。
+ * 两步都必须 1:1 携带改名，来回重建才无损。
+ */
+describe('mergeExistingAndExpectedSeries — pivot ↔ 简单来回重建不丢改名', () => {
+    const withPivot = (
+        field: string,
+        value: string,
+        extra: Partial<Series>,
+    ): Series => ({
+        ...baseSeries(field, extra),
+        encode: {
+            ...baseSeries(field, extra).encode,
+            yRef: { field, pivotValues: [{ field: GROUP, value }] },
+        },
+    });
+
+    it('首帧 pivotKeys 未就绪：pivot → 简单 → pivot，改名全程保留', () => {
+        const savedPivotRenamed: Series[] = [
+            withPivot(SALES, '康师傅', { name: '销售额' }),
+            withPivot(SALES_YOY, '康师傅', {
+                type: CartesianSeriesType.BAR,
+                name: '销售额同比',
+            }),
+        ];
+
+        // 第一帧：pivotKeys 尚未就绪，expected 是简单系列
+        const asSimple = rebuildWith(
+            savedPivotRenamed,
+            dashboardResults,
+            false,
+        );
+        const simpleSales = visibleSeriesOf(asSimple, SALES)[0];
+        expect(simpleSales.encode.yRef.pivotValues).toBeUndefined();
+        expect(simpleSales.name).toBe('销售额');
+        expect(visibleSeriesOf(asSimple, SALES_YOY)[0].name).toBe('销售额同比');
+
+        // 第二帧：pivotKeys 就绪，从上一步的简单系列重建回 pivot 系列
+        const backToPivot = rebuildWith(
+            asSimple.filter((s) => !s.isFilteredOut),
+            dashboardResults,
+        );
+        expect(getSeriesId(visibleSeriesOf(backToPivot, SALES)[0])).toBe(
+            `${MONTH}|${SALES}.${GROUP}.康师傅`,
+        );
+        expect(visibleSeriesOf(backToPivot, SALES)[0].name).toBe('销售额');
+        expect(visibleSeriesOf(backToPivot, SALES_YOY)[0].name).toBe(
+            '销售额同比',
+        );
+    });
+
+    it('同 field 存量有多条分组系列（改名各不同）：简单系列不带改名，无法 1:1 映射', () => {
+        const savedTwoValues: Series[] = [
+            withPivot(SALES, '康师傅', { name: '康师傅销售额' }),
+            withPivot(SALES, '统一', { name: '统一销售额' }),
+        ];
+
+        const asSimple = rebuildWith(savedTwoValues, dashboardResults, false);
+
+        const sales = visibleSeriesOf(asSimple, SALES);
+        expect(sales).toHaveLength(1);
+        expect(sales[0].name).toBeUndefined();
+        // 类型照旧携带（既有行为不退化）
+        expect(sales[0].type).toBe(CartesianSeriesType.LINE);
     });
 });
