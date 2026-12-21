@@ -48,7 +48,9 @@ import {
     useFeatureFlag,
     useFeatureFlagEnabled,
 } from '../../hooks/useFeatureFlagEnabled';
-import usePivotDimensions from '../../hooks/usePivotDimensions';
+import usePivotDimensions, {
+    resolvePivotDimensionsPropagation,
+} from '../../hooks/usePivotDimensions';
 import { type InfiniteQueryResults } from '../../hooks/useQueryResults';
 import { useRegisterDashboardVisibleColorKeys } from '../../providers/DashboardChartColorSync/useDashboardChartColorSync';
 import { type EchartSeriesClickEvent } from '../SimpleChart';
@@ -227,12 +229,19 @@ const VisualizationProvider: FC<
         FeatureFlags.UseSqlPivotResults,
     );
 
-    const { validPivotDimensions, setPivotDimensions } = usePivotDimensions(
-        initialPivotDimensions,
-        useSqlPivotResults?.enabled
-            ? (unsavedMetricQuery ?? lastValidResultsData?.metricQuery)
-            : lastValidResultsData?.metricQuery,
-    );
+    // 校验透视维度用的 metricQuery 优先取当前 resultsData 的（挂载时即已就绪），
+    // 再回退到上一份有效结果：看板 tile 在结果就绪后才挂载，若只用
+    // lastValidResultsData（effect 里才写入、晚一帧），首帧 pivotKeys 会是
+    // undefined，重建 effect 以非透视形态跑一次，把保存的 pivot 系列整体丢弃。
+    const { validPivotDimensions, dirtyPivotDimensions, setPivotDimensions } =
+        usePivotDimensions(
+            initialPivotDimensions,
+            useSqlPivotResults?.enabled
+                ? unsavedMetricQuery ??
+                      resultsData?.metricQuery ??
+                      lastValidResultsData?.metricQuery
+                : resultsData?.metricQuery ?? lastValidResultsData?.metricQuery,
+        );
 
     const setChartType = useCallback(
         (value: ChartType) => onChartTypeChange?.(value),
@@ -494,11 +503,22 @@ const VisualizationProvider: FC<
     }, [resultsData?.metricQuery, unsavedMetricQuery]);
 
     useEffect(() => {
-        if (!resultsMatchEditingQuery) return;
-        onPivotDimensionsChange?.(validPivotDimensions);
+        // 校验必须用 resultsMatchEditingQuery 已确认属于当前编辑查询的那份
+        // metricQuery，不能用 usePivotDimensions 的入参：首帧 lastValidResultsData
+        // 尚未写入时入参为 undefined，validPivotDimensions 随之为 undefined，
+        // 直接推会把已保存的 pivotConfig 清空并落库。
+        const { shouldPropagate, validPivotDimensions: validated } =
+            resolvePivotDimensionsPropagation({
+                resultsMatchEditingQuery,
+                resultsMetricQuery: resultsData?.metricQuery,
+                pivotDimensions: dirtyPivotDimensions,
+            });
+        if (!shouldPropagate) return;
+        onPivotDimensionsChange?.(validated);
     }, [
         resultsMatchEditingQuery,
-        validPivotDimensions,
+        resultsData?.metricQuery,
+        dirtyPivotDimensions,
         onPivotDimensionsChange,
     ]);
 

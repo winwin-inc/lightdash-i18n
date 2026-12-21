@@ -203,6 +203,7 @@ export const getExpectedSeriesMap = ({
 const getGroupUserPropertiesFromExistingSeries = (
     expectedSeries: Series,
     existingSeries: Series[],
+    { isSoleExpectedForField }: { isSoleExpectedForField: boolean },
 ): Partial<Pick<Series, 'type'>> &
     Pick<
         Series,
@@ -221,9 +222,11 @@ const getGroupUserPropertiesFromExistingSeries = (
     );
     if (fieldSeries.length === 0) return {};
 
-    // 组级属性（hideMetricName）任何同 field 系列都携带；系列级自定义色只从
-    // 第一个非隐藏系列取（与渲染层 collapseBaselineSeries 的取色规则一致，
-    // 用户隐藏的系列不捐色）。全部隐藏时只携带 hideMetricName。
+    // 组级属性（hideMetricName / type / label …）按下面的 carryDonor 统一携带；
+    // 系列级自定义色 / 改名则另受条件限制（仅基准线身份，或携带源是无
+    // pivotValues 的简单系列且该 field 只展开出一条）。carryDonor 优先哨兵残留、
+    // 再第一个非隐藏系列（与渲染层 collapseBaselineSeries 的取色规则一致，
+    // 用户隐藏的系列不捐色）；全部隐藏时才落到 fieldSeries[0]。
     const firstVisibleSeries = fieldSeries.find(
         (serie) => serie.hidden !== true,
     );
@@ -250,6 +253,23 @@ const getGroupUserPropertiesFromExistingSeries = (
 
     // 携带源与渲染层 collapseBaselineSeries 的 donor 规则对齐：哨兵残留优先
     const carryDonor = sentinelSeries || firstVisibleSeries || fieldSeries[0];
+
+    // 改名是「针对整个指标」的意图，两种 1:1 形态任一成立即携带：
+    // 1) 存量是无 pivotValues 的简单系列、且该 field 在 expected 里只展开出一条
+    //    （简单 → pivot：看板按分组重建）
+    // 2) expected 是无 pivotValues 的简单系列、且该 field 的存量只有一条
+    //    （pivot → 简单：编辑页非透视视图，或看板首帧 pivotKeys 尚未就绪时的重建）
+    // 展开出多条时不携带（同名会让 ECharts 图例合并成一个开关），
+    // 此时维持逐值意图不继承的既有规则。
+    const carryDonorIsSimple =
+        !carryDonor.encode.yRef.pivotValues ||
+        carryDonor.encode.yRef.pivotValues.length === 0;
+    const expectedIsSimple =
+        !expectedSeries.encode.yRef.pivotValues ||
+        expectedSeries.encode.yRef.pivotValues.length === 0;
+    const carriesFieldLevelName =
+        (carryDonorIsSimple && isSoleExpectedForField) ||
+        (expectedIsSimple && fieldSeries.length === 1);
 
     return {
         ...(carryDonor.hideMetricName !== undefined && {
@@ -280,7 +300,7 @@ const getGroupUserPropertiesFromExistingSeries = (
             carryDonor.color !== undefined && {
                 color: carryDonor.color,
             }),
-        ...(carriesBaselineIdentity &&
+        ...((carriesBaselineIdentity || carriesFieldLevelName) &&
             carryDonor.name !== undefined && {
                 name: carryDonor.name,
             }),
@@ -296,6 +316,19 @@ export const mergeExistingAndExpectedSeries = ({
     expectedSeriesMap,
     existingSeries,
 }: MergeExistingAndExpectedSeriesArgs) => {
+    // 每个 yField 在 expected 里展开出几条系列：简单系列改名的携带只在
+    // 「只展开出一条」时成立（见 getGroupUserPropertiesFromExistingSeries）
+    const expectedCountByField = new Map<string, number>();
+    Object.values(expectedSeriesMap).forEach((serie) => {
+        const { field } = serie.encode.yRef;
+        expectedCountByField.set(
+            field,
+            (expectedCountByField.get(field) ?? 0) + 1,
+        );
+    });
+    const isSoleExpectedForField = (serie: Series): boolean =>
+        expectedCountByField.get(serie.encode.yRef.field) === 1;
+
     const { existingValidSeries, existingValidSeriesIds } =
         existingSeries.reduce<{
             existingValidSeries: Series[];
@@ -342,6 +375,10 @@ export const mergeExistingAndExpectedSeries = ({
             ...getGroupUserPropertiesFromExistingSeries(
                 expectedSeries,
                 existingSeries,
+                {
+                    isSoleExpectedForField:
+                        isSoleExpectedForField(expectedSeries),
+                },
             ),
         }));
     }
@@ -367,6 +404,10 @@ export const mergeExistingAndExpectedSeries = ({
                 ...getGroupUserPropertiesFromExistingSeries(
                     expectedSeries,
                     existingSeries,
+                    {
+                        isSoleExpectedForField:
+                            isSoleExpectedForField(expectedSeries),
+                    },
                 ),
             };
             // Add series to the end of its group
