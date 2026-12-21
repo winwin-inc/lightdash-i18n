@@ -48,7 +48,9 @@ import {
     useFeatureFlag,
     useFeatureFlagEnabled,
 } from '../../hooks/useFeatureFlagEnabled';
-import usePivotDimensions from '../../hooks/usePivotDimensions';
+import usePivotDimensions, {
+    resolvePivotDimensionsPropagation,
+} from '../../hooks/usePivotDimensions';
 import { type InfiniteQueryResults } from '../../hooks/useQueryResults';
 import { useRegisterDashboardVisibleColorKeys } from '../../providers/DashboardChartColorSync/useDashboardChartColorSync';
 import { type EchartSeriesClickEvent } from '../SimpleChart';
@@ -227,12 +229,13 @@ const VisualizationProvider: FC<
         FeatureFlags.UseSqlPivotResults,
     );
 
-    const { validPivotDimensions, setPivotDimensions } = usePivotDimensions(
-        initialPivotDimensions,
-        useSqlPivotResults?.enabled
-            ? (unsavedMetricQuery ?? lastValidResultsData?.metricQuery)
-            : lastValidResultsData?.metricQuery,
-    );
+    const { validPivotDimensions, dirtyPivotDimensions, setPivotDimensions } =
+        usePivotDimensions(
+            initialPivotDimensions,
+            useSqlPivotResults?.enabled
+                ? unsavedMetricQuery ?? lastValidResultsData?.metricQuery
+                : lastValidResultsData?.metricQuery,
+        );
 
     const setChartType = useCallback(
         (value: ChartType) => onChartTypeChange?.(value),
@@ -494,11 +497,22 @@ const VisualizationProvider: FC<
     }, [resultsData?.metricQuery, unsavedMetricQuery]);
 
     useEffect(() => {
-        if (!resultsMatchEditingQuery) return;
-        onPivotDimensionsChange?.(validPivotDimensions);
+        // 校验必须用 resultsMatchEditingQuery 已确认属于当前编辑查询的那份
+        // metricQuery，不能用 usePivotDimensions 的入参：首帧 lastValidResultsData
+        // 尚未写入时入参为 undefined，validPivotDimensions 随之为 undefined，
+        // 直接推会把已保存的 pivotConfig 清空并落库。
+        const { shouldPropagate, validPivotDimensions: validated } =
+            resolvePivotDimensionsPropagation({
+                resultsMatchEditingQuery,
+                resultsMetricQuery: resultsData?.metricQuery,
+                pivotDimensions: dirtyPivotDimensions,
+            });
+        if (!shouldPropagate) return;
+        onPivotDimensionsChange?.(validated);
     }, [
         resultsMatchEditingQuery,
-        validPivotDimensions,
+        resultsData?.metricQuery,
+        dirtyPivotDimensions,
         onPivotDimensionsChange,
     ]);
 
