@@ -546,6 +546,21 @@ describe('useTableConfig', () => {
         );
     });
 
+    it('should strip a baked-in table name from custom column names when table names are hidden', () => {
+        // Same rule as the non-pivot table header (getDataAndColumns): a label
+        // saved while "show table names" was on must not keep showing it.
+        const { result } = renderTableConfigHook({ showTableNames: false });
+        act(() => {
+            result.current.updateColumnProperty('orders_col_a', {
+                name: 'Orders Custom Column A',
+            });
+        });
+
+        expect(result.current.getFieldLabel('orders_col_a')).toBe(
+            'Custom Column A',
+        );
+    });
+
     it('should persist pivotRowDimensionAlignment after reopening table configuration', () => {
         const { result } = renderTableConfigHook({
             pivotRowDimensionAlignment: 'center',

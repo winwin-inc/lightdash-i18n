@@ -3100,7 +3100,7 @@ export default class SchedulerTask {
                 const customLabels = getCustomLabelsFromTableConfig(
                     chart.chartConfig.config,
                 );
-                const exportCustomLabels = normalizeExportCustomLabels(
+                const pivotCustomLabels = normalizeExportCustomLabels(
                     customLabels,
                     itemMap,
                     showTableNames,
@@ -3137,7 +3137,7 @@ export default class SchedulerTask {
                         rows: formattedRows,
                         itemMap,
                         metricQuery: chart.metricQuery,
-                        customLabels: exportCustomLabels,
+                        customLabels: pivotCustomLabels,
                         onlyRaw: true,
                         maxColumnLimit:
                             this.lightdashConfig.pivotTable.maxColumnLimit,
@@ -3158,7 +3158,7 @@ export default class SchedulerTask {
                         showTableNames,
                         tabName,
                         chart.tableConfig.columnOrder,
-                        exportCustomLabels,
+                        customLabels,
                         getHiddenTableFields(chart.chartConfig),
                     );
                 }
@@ -3260,7 +3260,7 @@ export default class SchedulerTask {
                         const customLabels = getCustomLabelsFromTableConfig(
                             chart.chartConfig.config,
                         );
-                        const exportCustomLabels = normalizeExportCustomLabels(
+                        const pivotCustomLabels = normalizeExportCustomLabels(
                             customLabels,
                             itemMap,
                             showTableNames,
@@ -3294,7 +3294,7 @@ export default class SchedulerTask {
                                 rows: formattedRows,
                                 itemMap,
                                 metricQuery: chart.metricQuery,
-                                customLabels: exportCustomLabels,
+                                customLabels: pivotCustomLabels,
                                 onlyRaw: true,
                                 maxColumnLimit:
                                     this.lightdashConfig.pivotTable
@@ -3317,7 +3317,7 @@ export default class SchedulerTask {
                                 showTableNames,
                                 chartTabName,
                                 chart.tableConfig.columnOrder,
-                                exportCustomLabels,
+                                customLabels,
                                 getHiddenTableFields(chart.chartConfig),
                             );
                         }

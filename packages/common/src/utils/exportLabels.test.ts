@@ -73,6 +73,20 @@ describe('getExportItemLabel', () => {
         );
         expect(getExportItemLabel(undefined, undefined, false)).toBeUndefined();
     });
+
+    it('treats an empty custom label as no custom label', () => {
+        expect(getExportItemLabel(metric, '', false)).toBe('加权铺货同比');
+    });
+
+    it('strips exactly one prefix, like the on-screen header', () => {
+        expect(
+            getExportItemLabel(
+                metric,
+                `${TABLE_LABEL} ${TABLE_LABEL} 加权铺货同比`,
+                false,
+            ),
+        ).toBe(`${TABLE_LABEL} 加权铺货同比`);
+    });
 });
 
 describe('normalizeExportCustomLabels', () => {
@@ -103,6 +117,20 @@ describe('normalizeExportCustomLabels', () => {
                 true,
             ),
         ).toEqual({ [METRIC_ID]: `${TABLE_LABEL} 自定义` });
+    });
+
+    it('gives fields without a custom label a table-name label for pivots', () => {
+        // Pivot exporters fall back to the bare field label, so when table
+        // names are shown every field needs an explicit label.
+        expect(normalizeExportCustomLabels(undefined, itemsMap, true)).toEqual({
+            [METRIC_ID]: `${TABLE_LABEL} 加权铺货同比`,
+        });
+    });
+
+    it('does not add labels when table names are hidden', () => {
+        expect(normalizeExportCustomLabels(undefined, itemsMap, false)).toEqual(
+            {},
+        );
     });
 
     it('returns an empty object for missing input', () => {
