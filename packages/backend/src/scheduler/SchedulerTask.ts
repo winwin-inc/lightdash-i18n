@@ -97,6 +97,7 @@ import {
     isTableChartConfig,
     isTileInSelectedTabs,
     isVizTableConfig,
+    normalizeExportCustomLabels,
     operatorActionValue,
     pivotResultsAsCsv,
     setUuidParam,
@@ -511,6 +512,12 @@ export default class SchedulerTask {
                             await this.schedulerService.savedChartModel.get(
                                 savedChartUuid,
                             );
+                        // XLSX 推送与 CSV 推送、界面一致：表格图跟随「显示表名」配置
+                        const showTableNames = isTableChartConfig(
+                            chart.chartConfig.config,
+                        )
+                            ? chart.chartConfig.config.showTableNames ?? false
+                            : false;
                         const downloadResult =
                             await this.asyncQueryService.downloadSyncQueryResults(
                                 {
@@ -519,6 +526,7 @@ export default class SchedulerTask {
                                     queryUuid: query.queryUuid,
                                     type: DownloadFileType.XLSX,
                                     onlyRaw: csvOptions?.formatted === false,
+                                    showTableNames,
                                     customLabels:
                                         getCustomLabelsFromTableConfig(
                                             chart.chartConfig.config,
@@ -822,6 +830,13 @@ export default class SchedulerTask {
                                         ),
                                     }),
                                 });
+                            // XLSX 推送与 CSV 推送、界面一致：表格图跟随「显示表名」配置
+                            const showTableNames = isTableChartConfig(
+                                chart.chartConfig.config,
+                            )
+                                ? chart.chartConfig.config.showTableNames ??
+                                  false
+                                : false;
                             const downloadResult =
                                 await this.asyncQueryService.downloadSyncQueryResults(
                                     {
@@ -833,6 +848,7 @@ export default class SchedulerTask {
                                         leadingColumns,
                                         onlyRaw:
                                             csvOptions?.formatted === false,
+                                        showTableNames,
                                         customLabels:
                                             getCustomLabelsFromTableConfig(
                                                 chart.chartConfig.config,
@@ -2548,7 +2564,11 @@ export default class SchedulerTask {
                     rows: formattedRows,
                     itemMap,
                     metricQuery: payload.metricQuery,
-                    customLabels: payload.customLabels,
+                    customLabels: normalizeExportCustomLabels(
+                        payload.customLabels,
+                        itemMap,
+                        payload.showTableNames,
+                    ),
                     onlyRaw: true,
                     maxColumnLimit:
                         this.lightdashConfig.pivotTable.maxColumnLimit,
@@ -3080,6 +3100,11 @@ export default class SchedulerTask {
                 const customLabels = getCustomLabelsFromTableConfig(
                     chart.chartConfig.config,
                 );
+                const exportCustomLabels = normalizeExportCustomLabels(
+                    customLabels,
+                    itemMap,
+                    showTableNames,
+                );
 
                 const refreshToken = await this.userService.getRefreshToken(
                     scheduler.createdBy,
@@ -3112,7 +3137,7 @@ export default class SchedulerTask {
                         rows: formattedRows,
                         itemMap,
                         metricQuery: chart.metricQuery,
-                        customLabels,
+                        customLabels: exportCustomLabels,
                         onlyRaw: true,
                         maxColumnLimit:
                             this.lightdashConfig.pivotTable.maxColumnLimit,
@@ -3133,7 +3158,7 @@ export default class SchedulerTask {
                         showTableNames,
                         tabName,
                         chart.tableConfig.columnOrder,
-                        customLabels,
+                        exportCustomLabels,
                         getHiddenTableFields(chart.chartConfig),
                     );
                 }
@@ -3235,6 +3260,11 @@ export default class SchedulerTask {
                         const customLabels = getCustomLabelsFromTableConfig(
                             chart.chartConfig.config,
                         );
+                        const exportCustomLabels = normalizeExportCustomLabels(
+                            customLabels,
+                            itemMap,
+                            showTableNames,
+                        );
 
                         const chartTabName =
                             await this.googleDriveClient.createNewTab(
@@ -3264,7 +3294,7 @@ export default class SchedulerTask {
                                 rows: formattedRows,
                                 itemMap,
                                 metricQuery: chart.metricQuery,
-                                customLabels,
+                                customLabels: exportCustomLabels,
                                 onlyRaw: true,
                                 maxColumnLimit:
                                     this.lightdashConfig.pivotTable
@@ -3287,7 +3317,7 @@ export default class SchedulerTask {
                                 showTableNames,
                                 chartTabName,
                                 chart.tableConfig.columnOrder,
-                                customLabels,
+                                exportCustomLabels,
                                 getHiddenTableFields(chart.chartConfig),
                             );
                         }

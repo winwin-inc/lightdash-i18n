@@ -22,9 +22,8 @@ import {
     getDashboardFiltersForTileAndTables,
     getErrorMessage,
     getExportFilterColumns,
+    getExportItemLabel,
     getHiddenTableFields,
-    getItemLabel,
-    getItemLabelWithoutTableName,
     getItemMap,
     getPivotConfig,
     isCustomSqlDimension,
@@ -38,6 +37,7 @@ import {
     MetricQuery,
     MissingConfigError,
     NO_CHARTS_TO_EXPORT_MESSAGE,
+    normalizeExportCustomLabels,
     ParametersValuesMap,
     QueryExecutionContext,
     SCHEDULER_TASKS,
@@ -596,17 +596,14 @@ export class CsvService extends BaseService {
                       (a, b) => columnOrder.indexOf(a) - columnOrder.indexOf(b),
                   );
 
-        const csvHeader = sortedFieldIds.map((id) => {
-            if (customLabels[id]) {
-                return customLabels[id];
-            }
-            if (itemMap[id]) {
-                return showTableNames
-                    ? getItemLabel(itemMap[id])
-                    : getItemLabelWithoutTableName(itemMap[id]);
-            }
-            return id;
-        });
+        const csvHeader = sortedFieldIds.map(
+            (id) =>
+                getExportItemLabel(
+                    itemMap[id],
+                    customLabels[id],
+                    showTableNames,
+                ) ?? id,
+        );
 
         // Increasing CHUNK_SIZE increases memory usage, but increases speed of CSV generation
         const CHUNK_SIZE = 50000;
@@ -888,7 +885,11 @@ export class CsvService extends BaseService {
 
         const pivotConfig = getPivotConfig(chart);
         if (pivotConfig && isTableChartConfig(config)) {
-            const customLabels = getCustomLabelsFromTableConfig(config);
+            const customLabels = normalizeExportCustomLabels(
+                getCustomLabelsFromTableConfig(config),
+                itemMap,
+                config.showTableNames ?? false,
+            );
 
             const downloadUrl = this.pivotTableService.downloadPivotTableCsv({
                 pivotConfig,
@@ -1542,7 +1543,11 @@ export class CsvService extends BaseService {
                         exploreId,
                         onlyRaw,
                         truncated,
-                        customLabels,
+                        customLabels: normalizeExportCustomLabels(
+                            customLabels,
+                            fields,
+                            showTableNames,
+                        ),
                         pivotDetails: null, // TODO: this is using old way of running queries + pivoting, therefore pivotDetails is not available
                     });
 

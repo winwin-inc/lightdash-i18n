@@ -2,8 +2,7 @@ import {
     DimensionType,
     DownloadFileType,
     getErrorMessage,
-    getItemLabel,
-    getItemLabelWithoutTableName,
+    getExportItemLabel,
     isMomentInput,
     ItemsMap,
 } from '@lightdash/common';
@@ -148,19 +147,12 @@ export function processFieldsForExport(
             : availableFieldIds;
 
     const headers = sortedFieldIds.map((fieldId) => {
-        let header: string;
-        if (customLabels[fieldId]) {
-            header = customLabels[fieldId];
-        } else {
-            const item = fields[fieldId];
-            if (!item) {
-                header = fieldId;
-            } else {
-                header = showTableNames
-                    ? getItemLabel(item)
-                    : getItemLabelWithoutTableName(item);
-            }
-        }
+        const header =
+            getExportItemLabel(
+                fields[fieldId],
+                customLabels[fieldId],
+                showTableNames,
+            ) ?? fieldId;
         return onlyRaw ? stripCompactUnitHintsFromHeader(header) : header;
     });
 

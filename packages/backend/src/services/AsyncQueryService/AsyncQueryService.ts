@@ -67,6 +67,7 @@ import {
     MergeQueryErrorKind,
     type MetricOverrides,
     MetricQuery,
+    normalizeExportCustomLabels,
     normalizeIndexColumns,
     NotFoundError,
     type Organization,
@@ -955,6 +956,15 @@ export class AsyncQueryService extends ProjectService {
                 queryHistory.metricQuery.metricOverrides,
             );
 
+        // Pivot exporters read `customLabels[fieldId]` directly and do not know
+        // `showTableNames`, so labels are normalized up-front (strips/adds the
+        // `"<tableLabel> "` prefix the same way the on-screen header does).
+        const exportCustomLabels = normalizeExportCustomLabels(
+            customLabels,
+            fieldsForDownload,
+            showTableNames,
+        );
+
         switch (type) {
             case DownloadFileType.CSV:
                 // Check if this is a pivot table download
@@ -972,7 +982,7 @@ export class AsyncQueryService extends ProjectService {
                         options: {
                             onlyRaw,
                             showTableNames,
-                            customLabels,
+                            customLabels: exportCustomLabels,
                             columnOrder,
                             hiddenFields,
                             pivotConfig,
@@ -991,7 +1001,7 @@ export class AsyncQueryService extends ProjectService {
                     {
                         onlyRaw,
                         showTableNames,
-                        customLabels,
+                        customLabels: exportCustomLabels,
                         columnOrder,
                         hiddenFields,
                         pivotConfig,
@@ -1015,7 +1025,7 @@ export class AsyncQueryService extends ProjectService {
                         options: {
                             onlyRaw,
                             showTableNames,
-                            customLabels,
+                            customLabels: exportCustomLabels,
                             columnOrder,
                             hiddenFields,
                             pivotConfig,
@@ -1033,7 +1043,7 @@ export class AsyncQueryService extends ProjectService {
                     {
                         onlyRaw,
                         showTableNames,
-                        customLabels,
+                        customLabels: exportCustomLabels,
                         columnOrder,
                         hiddenFields,
                         attachmentDownloadName,

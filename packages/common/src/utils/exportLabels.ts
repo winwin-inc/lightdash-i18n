@@ -23,10 +23,9 @@ export const getExportItemLabel = (
 
     if (isField(item)) {
         const tablePrefix = `${item.tableLabel} `;
-        const label =
-            customLabel?.startsWith(tablePrefix)
-                ? customLabel.slice(tablePrefix.length)
-                : (customLabel ?? item.label);
+        const label = customLabel?.startsWith(tablePrefix)
+            ? customLabel.slice(tablePrefix.length)
+            : customLabel ?? item.label;
         return showTableNames ? `${item.tableLabel} ${label}` : label;
     }
 
@@ -52,7 +51,7 @@ export const normalizeExportCustomLabels = (
             return [
                 fieldId,
                 item
-                    ? (getExportItemLabel(item, label, showTableNames) ?? label)
+                    ? getExportItemLabel(item, label, showTableNames) ?? label
                     : label,
             ];
         }),

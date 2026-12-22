@@ -1,5 +1,8 @@
 import { type Item, type TableCalculation } from '../types/field';
-import { getExportItemLabel, normalizeExportCustomLabels } from './exportLabels';
+import {
+    getExportItemLabel,
+    normalizeExportCustomLabels,
+} from './exportLabels';
 
 const TABLE_LABEL = '康师傅报表1_品类总览';
 
@@ -94,7 +97,11 @@ describe('normalizeExportCustomLabels', () => {
 
     it('adds the prefix when table names are shown', () => {
         expect(
-            normalizeExportCustomLabels({ [METRIC_ID]: '自定义' }, itemsMap, true),
+            normalizeExportCustomLabels(
+                { [METRIC_ID]: '自定义' },
+                itemsMap,
+                true,
+            ),
         ).toEqual({ [METRIC_ID]: `${TABLE_LABEL} 自定义` });
     });
 
