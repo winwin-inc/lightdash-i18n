@@ -1,6 +1,5 @@
 import {
     assertUnreachable,
-    CartesianChartDataModel,
     ChartType,
     FeatureFlags,
     isDimension,
@@ -42,6 +41,8 @@ import { useChartColorConfig } from '../../hooks/useChartColorConfig/useChartCol
 import {
     calculateSeriesLikeIdentifier,
     getBaselineUserColor,
+    getFallbackSeriesColors,
+    getSortedSeriesIdentifiersForColor,
     isGroupedSeries,
 } from '../../hooks/useChartColorConfig/utils';
 import {
@@ -418,36 +419,29 @@ const VisualizationProvider: FC<
                 ? computedSeries
                 : chartConfig.config.eChartsConfig.series;
 
-        const sortedSeriesIdentifiers = (allSeries ?? [])
-            .map((series) => calculateSeriesLikeIdentifier(series).join('|'))
-            .sort((a, b) => b.localeCompare(a));
-
         // 当 useHashBased 开启时，以看板级合并色表为准
         if (useHashBased) {
             return Object.fromEntries(
-                sortedSeriesIdentifiers.map((identifier) => {
-                    const parts = identifier.split('|');
-                    const value = parts[parts.length - 1] ?? identifier;
-                    const color =
-                        resolveChartColor(value) ??
-                        resolveSyncedHashColor(
-                            value,
-                            colorPalette,
-                            chartHashAssignments,
-                        );
-                    return [identifier, color];
-                }),
+                getSortedSeriesIdentifiersForColor(allSeries).map(
+                    (identifier) => {
+                        const parts = identifier.split('|');
+                        const value = parts[parts.length - 1] ?? identifier;
+                        const color =
+                            resolveChartColor(value) ??
+                            resolveSyncedHashColor(
+                                value,
+                                colorPalette,
+                                chartHashAssignments,
+                            );
+                        return [identifier, color];
+                    },
+                ),
             );
         }
 
-        return Object.fromEntries(
-            sortedSeriesIdentifiers.map((identifier, i) => {
-                return [
-                    identifier,
-                    CartesianChartDataModel.getDefaultColor(i, colorPalette),
-                ];
-            }),
-        );
+        // 取色口径与渲染一致：被筛掉的历史系列（isFilteredOut）不占调色板位置，
+        // 否则切换筛选后当前系列整体偏色，与编辑页不一致
+        return getFallbackSeriesColors({ series: allSeries, colorPalette });
     }, [
         chartConfig,
         colorPalette,
