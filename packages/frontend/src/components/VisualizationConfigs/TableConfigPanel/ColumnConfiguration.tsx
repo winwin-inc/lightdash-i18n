@@ -14,7 +14,7 @@ import {
     IconLockOpen,
     IconX,
 } from '@tabler/icons-react';
-import { useCallback, useEffect, useState, type FC } from 'react';
+import { useCallback, useEffect, useRef, useState, type FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import MantineIcon from '../../common/MantineIcon';
 import {
@@ -49,6 +49,10 @@ const ColumnConfigurationInput: FC<ColumnConfigurationInputProps> = ({
     );
     const [debouncedValue] = useDebouncedValue(value, 500);
 
+    // 只提交用户真实输入：default/override 变化（如切换「显示表名」）不算编辑，
+    // 否则关掉「显示表名」后 default 由「表名 字段」变为「字段」，会把旧值写进配置
+    const isDirtyRef = useRef(false);
+
     // 列名提交规则只保留一份：debounce 与失焦都走这里，避免两处规则漂移
     const commitName = useCallback(
         (nextValue: string) => {
@@ -63,15 +67,18 @@ const ColumnConfigurationInput: FC<ColumnConfigurationInputProps> = ({
     );
 
     useEffect(() => {
+        // default/override 变化属于回流，重置 dirty 标记，避免把非用户输入提交出去
+        isDirtyRef.current = false;
         setValue(fieldLabelOverride ?? fieldLabelDefault ?? '');
     }, [fieldId, fieldLabelOverride, fieldLabelDefault]);
 
     useEffect(() => {
         // 等用户停止输入再提交，避免每个字符都写一次配置
-        if (value !== debouncedValue) {
+        if (!isDirtyRef.current || value !== debouncedValue) {
             return;
         }
 
+        isDirtyRef.current = false;
         commitName(debouncedValue);
     }, [commitName, debouncedValue, value]);
 
@@ -81,10 +88,15 @@ const ColumnConfigurationInput: FC<ColumnConfigurationInputProps> = ({
             placeholder={fieldLabelDefault}
             value={value}
             onChange={(e) => {
+                isDirtyRef.current = true;
                 setValue(e.currentTarget.value);
             }}
             onBlur={() => {
                 // 输入后立刻点保存/失焦时，不等 500ms debounce，立即提交
+                if (!isDirtyRef.current) {
+                    return;
+                }
+                isDirtyRef.current = false;
                 commitName(value);
             }}
         />

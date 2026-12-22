@@ -87,6 +87,95 @@ describe('FileDownloadUtils', () => {
 
             expect(headers).toEqual(['本期销售额(M:百万)']);
         });
+
+        describe('show table names vs custom labels', () => {
+            // Custom label saved while "show table names" was on, leaking the
+            // `<tableLabel> ` prefix into export files.
+            const prefixedFields = {
+                weighted: {
+                    name: 'weighted',
+                    label: '加权铺货同比',
+                    table: 't',
+                    tableLabel: '康师傅报表1_品类总览',
+                    sql: '${TABLE}.weighted',
+                    hidden: false,
+                    fieldType: 'metric' as const,
+                    type: 'number' as const,
+                },
+            };
+
+            it('strips the table-name prefix from custom labels when showTableNames is false', () => {
+                const { headers } = processFieldsForExport(
+                    prefixedFields as never,
+                    {
+                        showTableNames: false,
+                        customLabels: {
+                            weighted: '康师傅报表1_品类总览 加权铺货同比',
+                        },
+                    },
+                );
+
+                expect(headers).toEqual(['加权铺货同比']);
+            });
+
+            it('keeps the table-name prefix in custom labels when showTableNames is true', () => {
+                const { headers } = processFieldsForExport(
+                    prefixedFields as never,
+                    {
+                        showTableNames: true,
+                        customLabels: {
+                            weighted: '康师傅报表1_品类总览 加权铺货同比',
+                        },
+                    },
+                );
+
+                expect(headers).toEqual(['康师傅报表1_品类总览 加权铺货同比']);
+            });
+
+            it('falls back to the field label without table name when showTableNames is false and no custom label', () => {
+                const { headers } = processFieldsForExport(
+                    prefixedFields as never,
+                    {
+                        showTableNames: false,
+                    },
+                );
+
+                expect(headers).toEqual(['加权铺货同比']);
+            });
+
+            it('falls back to "tableLabel label" when showTableNames is true and no custom label', () => {
+                const { headers } = processFieldsForExport(
+                    prefixedFields as never,
+                    {
+                        showTableNames: true,
+                    },
+                );
+
+                expect(headers).toEqual(['康师傅报表1_品类总览 加权铺货同比']);
+            });
+
+            it('keeps custom labels of table calculations (non-field items) as-is', () => {
+                const fieldsWithTableCalc = {
+                    ...prefixedFields,
+                    calc: {
+                        name: 'calc',
+                        displayName: '计算列',
+                        sql: '$weighted * 2',
+                    },
+                };
+                const { headers } = processFieldsForExport(
+                    fieldsWithTableCalc as never,
+                    {
+                        showTableNames: false,
+                        customLabels: {
+                            calc: '自定义计算列名',
+                        },
+                    },
+                );
+
+                expect(headers).toEqual(['加权铺货同比', '自定义计算列名']);
+            });
+        });
     });
 
     describe('sanitizeGenericFileName', () => {

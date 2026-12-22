@@ -205,4 +205,61 @@ describe('ColumnConfiguration 列名提交规则', () => {
             expect(blurCalls).toEqual([[FIELD_ID, { name: typed }]]);
         },
     );
+
+    // 回归：切换「显示表名」→ getFieldLabelDefault 由「表名 字段」变为「字段」。
+    // 这是配置回流而非用户输入，不得把旧值（仍带表名的 label）写进 columnProperties.name，
+    // 否则导出文件带表名而界面上没有。
+    it('does not commit when the default label changes (e.g. toggling show table names)', () => {
+        const updateColumnProperty = vi.fn();
+
+        const { rerender } = render(
+            <MantineProvider>
+                <Harness
+                    fieldId={FIELD_ID}
+                    fieldLabelDefault="orders Col A"
+                    initialName={undefined}
+                    onUpdate={updateColumnProperty}
+                />
+            </MantineProvider>,
+        );
+        const input = screen.getByRole('textbox');
+
+        expect(input).toHaveValue('orders Col A');
+
+        // 用户取消勾选「显示表名」→ default 变为不带表名的 label
+        rerender(
+            <MantineProvider>
+                <Harness
+                    fieldId={FIELD_ID}
+                    fieldLabelDefault="Col A"
+                    initialName={undefined}
+                    onUpdate={updateColumnProperty}
+                />
+            </MantineProvider>,
+        );
+
+        // 输入框跟随新 default 展示（重置优先）
+        expect(input).toHaveValue('Col A');
+
+        // 等待 debounce（500ms）到期，确认没有任何提交
+        act(() => {
+            vi.advanceTimersByTime(600);
+        });
+
+        expect(updateColumnProperty).not.toHaveBeenCalled();
+    });
+
+    it('commits the name the user actually typed', () => {
+        const { input, updateColumnProperty } = setup();
+
+        typeName(input, '新名字');
+        act(() => {
+            vi.advanceTimersByTime(600);
+        });
+
+        expect(updateColumnProperty).toHaveBeenCalledTimes(1);
+        expect(updateColumnProperty).toHaveBeenCalledWith(FIELD_ID, {
+            name: '新名字',
+        });
+    });
 });

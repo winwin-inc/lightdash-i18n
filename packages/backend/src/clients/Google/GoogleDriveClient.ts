@@ -5,8 +5,7 @@ import {
     Field,
     ForbiddenError,
     formatDate,
-    getItemLabel,
-    getItemLabelWithoutTableName,
+    getExportItemLabel,
     GoogleSheetsTransientError,
     isDimension,
     isField,
@@ -301,17 +300,14 @@ export class GoogleDriveClient {
             .sort((a, b) => columnOrder.indexOf(a) - columnOrder.indexOf(b))
             .filter((id) => !hiddenFields.includes(id));
 
-        const csvHeader = sortedFieldIds.map((id) => {
-            if (customLabels[id]) {
-                return customLabels[id];
-            }
-            if (itemMap[id]) {
-                return showTableNames
-                    ? getItemLabel(itemMap[id])
-                    : getItemLabelWithoutTableName(itemMap[id]);
-            }
-            return id;
-        });
+        const csvHeader = sortedFieldIds.map(
+            (id) =>
+                getExportItemLabel(
+                    itemMap[id],
+                    customLabels[id],
+                    showTableNames,
+                ) ?? id,
+        );
 
         const values = csvContent.map((row) =>
             sortedFieldIds.map((fieldId) => {

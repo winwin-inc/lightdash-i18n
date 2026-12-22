@@ -398,7 +398,7 @@ describe('bound value filters (非类目字段绑定父级类目)', () => {
                     tabFilters: { [TAB_UUID]: filters },
                 },
                 filters.dimensions[0],
-                '醋',
+                ['醋'],
                 projectUuid,
                 dashboardContext,
                 {
@@ -733,12 +733,12 @@ describe('多级绑定的联动（父级变化后的收敛 / 清空）', () => {
         values: ['旧商品'],
     });
 
-    const runCascade = (newValue: string | null) => {
+    const runCascade = (newValues: string[]) => {
         const filters = asFilters([categoryL4, groupRule, brandRule, skuRule]);
         return updateCategoryFilterCascadeAsync(
             filters,
-            { ...groupRule, values: newValue === null ? [] : [newValue] },
-            newValue,
+            { ...groupRule, values: newValues },
+            newValues,
             projectUuid,
             dashboardContext,
             {
@@ -761,7 +761,7 @@ describe('多级绑定的联动（父级变化后的收敛 / 清空）', () => {
         mockSearchResults(['海天酱油']);
         mockSearchResults(['海天金标生抽']);
 
-        const result = await runCascade('海天');
+        const result = await runCascade(['海天']);
 
         expect(api).toHaveBeenCalledTimes(2);
         expect(result.dimensions.find((d) => d.id === 'b')?.values).toEqual([
@@ -783,7 +783,7 @@ describe('多级绑定的联动（父级变化后的收敛 / 清空）', () => {
         // 只有类目子级才会被清空。品牌无法判断时保留旧值，商品再按旧品牌校验一次。
         mockSearchResults(['旧商品']);
 
-        const result = await runCascade(null);
+        const result = await runCascade([]);
 
         expect(api).toHaveBeenCalledTimes(1);
         expect(String(api.mock.calls[0]?.[0]?.url)).toContain(
@@ -1044,7 +1044,7 @@ describe('hideTilesWhenEmpty：绑定字段无值时清空（级联侧）', () =
         const result = await updateCategoryFilterCascadeAsync(
             filters,
             { ...category, values: ['酱油'] },
-            '酱油',
+            ['酱油'],
             projectUuid,
             dashboardContext,
             {

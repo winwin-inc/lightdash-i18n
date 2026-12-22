@@ -1,4 +1,5 @@
 import {
+    CartesianChartDataModel,
     ChartType,
     type ChartConfig,
     type Series,
@@ -112,3 +113,45 @@ export const getBaselineUserColor = (
     const serieId = calculateSeriesLikeIdentifier(seriesLike).join('.');
     return chartConfig.config?.metadata?.[serieId]?.color ?? null;
 };
+
+/**
+ * 取色口径：只保留真正会渲染的系列。
+ *
+ * 看板侧的 computedSeries 来自 mergeExistingAndExpectedSeries，会保留同一 field 下
+ * 已不在当前结果里的历史 pivot 系列并标记 isFilteredOut（渲染时被
+ * useCartesianChartConfig 剔除）。这些系列若参与取色，会挤占调色板下标，让
+ * 真正渲染的系列整体偏色：切换筛选后图例颜色跟着变，且与编辑页不一致
+ * （编辑页的 validConfig 已滤掉 isFilteredOut）。与 collectVisibleColorKeys 同口径。
+ */
+export const getRenderedSeriesForColor = (
+    series: Series[] | undefined,
+): Series[] => (series ?? []).filter((serie) => !serie.isFilteredOut);
+
+/**
+ * 参与取色的系列标识（`指标字段|pivot值`），按与历史一致的规则降序排列。
+ * 颜色同步模式用其中的 pivot 值查色表，非同步模式按位次取调色板颜色。
+ */
+export const getSortedSeriesIdentifiersForColor = (
+    series: Series[] | undefined,
+): string[] =>
+    getRenderedSeriesForColor(series)
+        .map((serie) => calculateSeriesLikeIdentifier(serie).join('|'))
+        .sort((a, b) => b.localeCompare(a));
+
+/**
+ * 非颜色同步模式的默认色：按系列标识的排序位次取调色板颜色。
+ * 前提是调用方没有手动指定颜色（手动色在 getSeriesColor 里优先返回）。
+ */
+export const getFallbackSeriesColors = ({
+    series,
+    colorPalette,
+}: {
+    series: Series[] | undefined;
+    colorPalette: string[];
+}): Record<string, string> =>
+    Object.fromEntries(
+        getSortedSeriesIdentifiersForColor(series).map((identifier, index) => [
+            identifier,
+            CartesianChartDataModel.getDefaultColor(index, colorPalette),
+        ]),
+    );

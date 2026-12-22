@@ -244,7 +244,9 @@ const useTableConfig = (
 
             const item = fieldId && itemsMap ? itemsMap[fieldId] : undefined;
 
-            if (isField(item) && showTableNames) {
+            // 与 getDataAndColumns 的表格表头规则一致：自定义列名里固化的
+            // 「表名 」前缀先剥掉，仅在显示表名时加回（透视表也走这里）
+            if (isField(item)) {
                 const tableNamePrefix = `${item.tableLabel} `;
                 const labelWithoutTableName = labelOverride.startsWith(
                     tableNamePrefix,
@@ -252,7 +254,9 @@ const useTableConfig = (
                     ? labelOverride.slice(tableNamePrefix.length)
                     : labelOverride;
 
-                return `${item.tableLabel} ${labelWithoutTableName}`;
+                return showTableNames
+                    ? `${item.tableLabel} ${labelWithoutTableName}`
+                    : labelWithoutTableName;
             }
 
             return labelOverride;

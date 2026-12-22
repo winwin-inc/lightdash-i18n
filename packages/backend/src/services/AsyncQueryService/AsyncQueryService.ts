@@ -67,6 +67,7 @@ import {
     MergeQueryErrorKind,
     type MetricOverrides,
     MetricQuery,
+    normalizeExportCustomLabels,
     normalizeIndexColumns,
     NotFoundError,
     type Organization,
@@ -955,6 +956,17 @@ export class AsyncQueryService extends ProjectService {
                 queryHistory.metricQuery.metricOverrides,
             );
 
+        // Pivot exporters read `customLabels[fieldId]` directly and do not know
+        // `showTableNames`, so labels are normalized up-front for them. The
+        // regular CSV/XLSX paths apply the same rule themselves on the raw
+        // labels (processFieldsForExport) - normalizing there too would strip a
+        // second, legitimate table-name prefix.
+        const pivotCustomLabels = normalizeExportCustomLabels(
+            customLabels,
+            fieldsForDownload,
+            showTableNames,
+        );
+
         switch (type) {
             case DownloadFileType.CSV:
                 // Check if this is a pivot table download
@@ -972,7 +984,7 @@ export class AsyncQueryService extends ProjectService {
                         options: {
                             onlyRaw,
                             showTableNames,
-                            customLabels,
+                            customLabels: pivotCustomLabels,
                             columnOrder,
                             hiddenFields,
                             pivotConfig,
@@ -1015,7 +1027,7 @@ export class AsyncQueryService extends ProjectService {
                         options: {
                             onlyRaw,
                             showTableNames,
-                            customLabels,
+                            customLabels: pivotCustomLabels,
                             columnOrder,
                             hiddenFields,
                             pivotConfig,
