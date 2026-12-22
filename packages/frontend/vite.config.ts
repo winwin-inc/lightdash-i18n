@@ -1,22 +1,20 @@
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import reactPlugin from '@vitejs/plugin-react';
+import * as http from 'node:http';
+import * as https from 'node:https';
 import * as path from 'path';
 import { compression } from 'vite-plugin-compression2';
 // @ts-expect-error: types for @vitejs/plugin-legacy are not resolved under our TS moduleResolution, but runtime usage is valid
 import legacy from '@vitejs/plugin-legacy';
+import { loadEnv, type Plugin } from 'vite';
 import monacoEditorPlugin from 'vite-plugin-monaco-editor';
 import svgrPlugin from 'vite-plugin-svgr';
-import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 // Load environment variables from .env files
 // Use __dirname to ensure we load from packages/frontend directory
 // Empty prefix '' loads all variables including VITE_ prefixed ones
-const env = loadEnv(
-    process.env.NODE_ENV || 'development',
-    __dirname,
-    '',
-);
+const env = loadEnv(process.env.NODE_ENV || 'development', __dirname, '');
 // Merge with process.env for non-VITE_ prefixed vars (like FE_PORT, PORT)
 const mergedEnv = { ...process.env, ...env };
 
@@ -26,8 +24,7 @@ const BE_PORT = mergedEnv.PORT ? parseInt(mergedEnv.PORT) : 8080;
 // Proxy target for API requests
 // If VITE_PROXY_TARGET is set, proxy API requests to that target
 // Otherwise, use local backend (default behavior)
-const PROXY_TARGET =
-    env.VITE_PROXY_TARGET || `http://localhost:${BE_PORT}`;
+const PROXY_TARGET = env.VITE_PROXY_TARGET || `http://localhost:${BE_PORT}`;
 
 // Log proxy configuration in development
 if (process.env.NODE_ENV === 'development') {
@@ -43,6 +40,137 @@ if (process.env.NODE_ENV === 'development') {
         console.log(`[Vite Proxy] Using local backend: ${PROXY_TARGET}`);
     }
 }
+
+// ---------------------------------------------------------------------------
+// 远程后端的连接复用（仅 dev server + 远程目标生效）
+//
+// 办公网到线上后端新建 TCP 连接经常丢首个 SYN：要等 1~11 秒重传，甚至 21 秒超时。
+// 首屏会并发几十个 API 请求，不复用连接时每个并发请求都要新建一条，首屏被 SYN
+// 重传拖慢；代理连接失败还会变成 5xx，前端显示成「图表加载失败」。
+//
+// 处理：所有代理共用一个 keep-alive 连接池，启动即预热、活跃期间定时探测，请求
+// 优先走已经建好的连接。探测只打 /api/v1/health，并且只在最近有代理流量的
+// 时间窗口内进行，开发服务器挂着不动时不会持续打扰线上。
+// ---------------------------------------------------------------------------
+const proxyTargetUrl = new URL(PROXY_TARGET);
+const isRemoteProxyTarget = !['localhost', '127.0.0.1'].includes(
+    proxyTargetUrl.hostname,
+);
+const isDevServer =
+    process.env.NODE_ENV === 'development' && process.env.VITEST !== 'true';
+
+/** 预热连接数：与浏览器对同一主机的 HTTP/1.1 并发上限一致，首屏并发请求都有现成连接可用 */
+const PROXY_WARM_SOCKETS = 6;
+/** 空闲连接保留时长。agent 的 timeout 只回收连接池里的空闲连接，不影响进行中的请求 */
+const PROXY_SOCKET_IDLE_MS = 5 * 60_000;
+/** 探测间隔：要短于常见负载均衡的空闲断连时间（15 秒左右） */
+const PROXY_KEEPALIVE_INTERVAL_MS = 10_000;
+/** 最近一次代理请求之后的这段时间内持续探测 */
+const PROXY_ACTIVE_WINDOW_MS = 5 * 60_000;
+/** 单次探测的建连超时：超时就换个端口重试，比干等 SYN 重传快 */
+const PROXY_CONNECT_TIMEOUT_MS = 3_000;
+
+const RemoteProxyAgent =
+    proxyTargetUrl.protocol === 'https:' ? https.Agent : http.Agent;
+const remoteProxyAgent =
+    isDevServer && isRemoteProxyTarget
+        ? new RemoteProxyAgent({
+              keepAlive: true,
+              keepAliveMsecs: 15_000,
+              timeout: PROXY_SOCKET_IDLE_MS,
+              // 与连接池同宽：多出来的请求排队等现成连接，而不是新建连接去碰丢包
+              maxSockets: PROXY_WARM_SOCKETS,
+              maxFreeSockets: PROXY_WARM_SOCKETS,
+          })
+        : undefined;
+
+/** 最近一次经过代理的请求时间。启动时记为「现在」：首次打开页面时连接已经预热好 */
+let lastProxyRequestAt = Date.now();
+const markProxyRequest = () => {
+    lastProxyRequestAt = Date.now();
+};
+
+const countFreeProxySockets = (): number =>
+    remoteProxyAgent
+        ? Object.values(remoteProxyAgent.freeSockets).reduce(
+              (total, sockets) => total + sockets.length,
+              0,
+          )
+        : 0;
+
+/** 发一次探测请求。成功、失败、超时都会结束，不抛错 */
+const pingRemoteProxyTarget = (): Promise<void> => {
+    if (!remoteProxyAgent) return Promise.resolve();
+    const pingClient = proxyTargetUrl.protocol === 'https:' ? https : http;
+    return new Promise<void>((resolve) => {
+        const request = pingClient.get(
+            new URL('/api/v1/health', proxyTargetUrl),
+            { agent: remoteProxyAgent },
+            (response) => {
+                response.on('error', () => undefined);
+                response.resume();
+            },
+        );
+        const connectTimeout = setTimeout(() => {
+            request.destroy(new Error('proxy keepalive: connect timeout'));
+        }, PROXY_CONNECT_TIMEOUT_MS);
+        request.on('error', () => undefined); // 这一条没建上：下一轮再试
+        request.on('close', () => {
+            clearTimeout(connectTimeout);
+            resolve();
+        });
+    });
+};
+
+let proxyPoolReadyLogged = false;
+/** 把连接池补满并逐条用一遍：已有的空闲连接也要在负载均衡断开前用一次，否则下一轮就失效 */
+const warmRemoteProxySockets = async (): Promise<void> => {
+    if (!remoteProxyAgent) return;
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+        await Promise.all(
+            Array.from({ length: PROXY_WARM_SOCKETS }, () =>
+                pingRemoteProxyTarget(),
+            ),
+        );
+        const free = countFreeProxySockets();
+        if (free >= PROXY_WARM_SOCKETS) {
+            if (!proxyPoolReadyLogged) {
+                proxyPoolReadyLogged = true;
+                console.log(
+                    `[Vite Proxy] keep-alive pool ready: ${free} connections to ${PROXY_TARGET}`,
+                );
+            }
+            return;
+        }
+    }
+    console.warn(
+        `[Vite Proxy] keep-alive pool partially warmed: ${countFreeProxySockets()}/${PROXY_WARM_SOCKETS} connections (network is dropping new connections)`,
+    );
+};
+
+const remoteProxyKeepAlivePlugin: Plugin | null = remoteProxyAgent
+    ? {
+          name: 'lightdash-remote-proxy-keepalive',
+          configureServer(server) {
+              // 启动即预热：首次打开页面时不用现建连接
+              void warmRemoteProxySockets();
+              const timer = setInterval(() => {
+                  if (
+                      Date.now() - lastProxyRequestAt >
+                      PROXY_ACTIVE_WINDOW_MS
+                  ) {
+                      return;
+                  }
+                  void warmRemoteProxySockets();
+              }, PROXY_KEEPALIVE_INTERVAL_MS);
+              timer.unref();
+              server.httpServer?.once('close', () => {
+                  clearInterval(timer);
+                  remoteProxyAgent?.destroy();
+              });
+          },
+      }
+    : null;
 
 /**
  * Rewrite Set-Cookie headers for dev proxy: remove HttpOnly/Secure, set Domain=localhost.
@@ -61,10 +189,7 @@ function rewriteSetCookieForLocalhost(
         if (!modified.includes('Domain=')) {
             modified += '; Domain=localhost';
         } else {
-            modified = modified.replace(
-                /Domain=[^;]+/gi,
-                'Domain=localhost',
-            );
+            modified = modified.replace(/Domain=[^;]+/gi, 'Domain=localhost');
         }
         if (!modified.includes('Path=')) {
             modified += '; Path=/';
@@ -91,6 +216,7 @@ export default defineConfig({
     },
     plugins: [
         svgrPlugin(),
+        ...(remoteProxyKeepAlivePlugin ? [remoteProxyKeepAlivePlugin] : []),
         reactPlugin(),
         legacy({
             targets: ['defaults', 'not IE 11'],
@@ -284,9 +410,13 @@ export default defineConfig({
                     : '/',
                 // Allow insecure certificates when proxying to HTTPS in development
                 secure: false,
+                // 远程目标：走 keep-alive 连接池（见上方 remoteProxyAgent）
+                agent: remoteProxyAgent,
                 // Preserve headers including cookies
                 configure: (proxy, _options) => {
-                    proxy.on('proxyRes', (proxyRes, req, res) => {
+                    // 有代理流量：保持连接池预热
+                    proxy.on('proxyReq', markProxyRequest);
+                    proxy.on('proxyRes', (proxyRes, _req, _res) => {
                         const modified = rewriteSetCookieForLocalhost(
                             proxyRes.headers['set-cookie'],
                             PROXY_TARGET,
@@ -308,8 +438,12 @@ export default defineConfig({
                     ? undefined
                     : '/',
                 secure: false,
+                // 远程目标：走 keep-alive 连接池（见上方 remoteProxyAgent）
+                agent: remoteProxyAgent,
                 configure: (proxy, _options) => {
-                    proxy.on('proxyRes', (proxyRes, req, res) => {
+                    // 有代理流量：保持连接池预热
+                    proxy.on('proxyReq', markProxyRequest);
+                    proxy.on('proxyRes', (proxyRes, _req, _res) => {
                         const modified = rewriteSetCookieForLocalhost(
                             proxyRes.headers['set-cookie'],
                             PROXY_TARGET,
@@ -330,8 +464,12 @@ export default defineConfig({
                     ? undefined
                     : '/',
                 secure: false,
+                // 远程目标：走 keep-alive 连接池（见上方 remoteProxyAgent）
+                agent: remoteProxyAgent,
                 configure: (proxy, _options) => {
-                    proxy.on('proxyRes', (proxyRes, req, res) => {
+                    // 有代理流量：保持连接池预热
+                    proxy.on('proxyReq', markProxyRequest);
+                    proxy.on('proxyRes', (proxyRes, _req, _res) => {
                         const modified = rewriteSetCookieForLocalhost(
                             proxyRes.headers['set-cookie'],
                             PROXY_TARGET,
