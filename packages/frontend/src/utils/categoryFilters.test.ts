@@ -1180,7 +1180,7 @@ describe('updateCategoryFilterCascadeAsync', () => {
         const result = await updateCategoryFilterCascadeAsync(
             filters,
             parent,
-            'P2',
+            ['P2'],
             projectUuid,
             dashboardContext,
         );
@@ -1222,7 +1222,7 @@ describe('updateCategoryFilterCascadeAsync', () => {
         const result = await updateCategoryFilterCascadeAsync(
             filters,
             parent,
-            'P2',
+            ['P2'],
             projectUuid,
             dashboardContext,
         );
@@ -1255,7 +1255,7 @@ describe('updateCategoryFilterCascadeAsync', () => {
         const result = await updateCategoryFilterCascadeAsync(
             filters,
             parent,
-            'P2',
+            ['P2'],
             projectUuid,
             dashboardContext,
         );
@@ -1288,7 +1288,7 @@ describe('updateCategoryFilterCascadeAsync', () => {
         const result = await updateCategoryFilterCascadeAsync(
             filters,
             parent,
-            'P2',
+            ['P2'],
             projectUuid,
             dashboardContext,
         );
@@ -1319,7 +1319,7 @@ describe('updateCategoryFilterCascadeAsync', () => {
         const result = await updateCategoryFilterCascadeAsync(
             filters,
             parent,
-            'P2',
+            ['P2'],
             projectUuid,
             dashboardContext,
         );
@@ -1359,7 +1359,7 @@ describe('updateCategoryFilterCascadeAsync', () => {
         const result = await updateCategoryFilterCascadeAsync(
             filters,
             parent,
-            'P2',
+            ['P2'],
             projectUuid,
             dashboardContext,
         );
@@ -1400,7 +1400,7 @@ describe('updateCategoryFilterCascadeAsync', () => {
         const result = await updateCategoryFilterCascadeAsync(
             filters,
             parent,
-            'P2',
+            ['P2'],
             projectUuid,
             dashboardContext,
         );
@@ -1453,7 +1453,7 @@ describe('category resolution issues', () => {
         const result = await updateCategoryFilterCascadeAsync(
             filters,
             parent,
-            'P2',
+            ['P2'],
             projectUuid,
             dashboardContext,
             { onResolutionIssue },
@@ -1481,7 +1481,7 @@ describe('category resolution issues', () => {
         await updateCategoryFilterCascadeAsync(
             filters,
             parent,
-            'P2',
+            ['P2'],
             projectUuid,
             dashboardContext,
             { onResolutionIssue },
@@ -1543,7 +1543,7 @@ describe('category resolution issues', () => {
         await updateCategoryFilterCascadeAsync(
             filters,
             parent,
-            'P2',
+            ['P2'],
             projectUuid,
             dashboardContext,
             { onResolutionIssue },
@@ -1584,7 +1584,7 @@ describe('category filter leftover values', () => {
         const result = await updateCategoryFilterCascadeAsync(
             filters,
             parent,
-            'P2',
+            ['P2'],
             projectUuid,
             dashboardContext,
         );

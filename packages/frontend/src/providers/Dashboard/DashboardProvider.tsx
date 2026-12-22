@@ -83,7 +83,7 @@ import {
     createCategoryRequestSession,
     getCategoryChainFilters,
     getCategoryFiltersSignature,
-    getCategoryFilterUpdateValue,
+    getCategoryFilterUpdateValues,
     hasBoundFilters,
     initializeCategoryFiltersAsync,
     isBoundValueFilter,
@@ -913,7 +913,7 @@ const DashboardProvider: React.FC<
             targetTabUuid: string,
             filters: DashboardFilters,
             changedFilter: DashboardFilterRule,
-            newValue: string | null,
+            newValues: string[],
             session?: CategoryRequestSession,
         ): Promise<DashboardFilters> => {
             if (!canApplyCategoryFilters || !projectUuid) return filters;
@@ -924,7 +924,7 @@ const DashboardProvider: React.FC<
             const cascaded = await updateCategoryFilterCascadeAsync(
                 filters,
                 changedFilter,
-                newValue,
+                newValues,
                 projectUuid,
                 dashboardFilterContext,
                 {
@@ -1196,7 +1196,7 @@ const DashboardProvider: React.FC<
         async (
             filters: DashboardFilters,
             changedFilter: DashboardFilterRule,
-            newValue: string | null,
+            newValues: string[],
             session?: CategoryRequestSession,
         ): Promise<{
             globalFilters: DashboardFilters;
@@ -1208,7 +1208,7 @@ const DashboardProvider: React.FC<
             const cascaded = await updateCrossScopeCategoryCascadeAsync(
                 { globalFilters: filters, tabFilters },
                 changedFilter,
-                newValue,
+                newValues,
                 projectUuid,
                 dashboardFilterContext,
                 {
@@ -1326,15 +1326,17 @@ const DashboardProvider: React.FC<
                 return;
             }
 
-            // 清空时传 null：级联把父级视为「没有值」，
+            // 清空时为空数组：级联把父级视为「没有值」，
             // 后代类目随之清空（cascadeChildrenAsync 的 clear 分支）。
-            const newValue = getCategoryFilterUpdateValue(item);
+            // 取**全部**选中值：多选父级（一级类目选了 A、B）按 `IN (A, B)` 向下级联。
+            const newValues = getCategoryFilterUpdateValues(item);
             logCategoryCascade('global filter update: cascade start', {
                 filterId: item.id,
                 fieldId: item.target.fieldId,
-                oldValue:
-                    dashboardFilters.dimensions[index]?.values?.[0] ?? null,
-                newValue,
+                oldValues: (
+                    dashboardFilters.dimensions[index]?.values ?? []
+                ).map((value) => String(value)),
+                newValues,
                 isEdit,
                 isTemporary,
                 isClearing: isClearingCategory,
@@ -1375,7 +1377,7 @@ const DashboardProvider: React.FC<
             void updateGlobalCascadeWithFieldSearch(
                 nextFilters,
                 item,
-                newValue,
+                newValues,
                 session,
             )
                 .then(
@@ -1998,7 +2000,8 @@ const DashboardProvider: React.FC<
                 return;
             }
 
-            const newValue = String(item.values![0]);
+            // 变更后的**全部**选中值（此处必有值）：多选父级按 `IN (…)` 向下级联
+            const newValues = getCategoryFilterUpdateValues(item);
             // 快速连选：以最新展示态为起点，避免丢掉尚未提交的选择
             const baseFilters =
                 existingDisplay?.filters ?? tabFilters[uuid] ?? emptyFilters;
@@ -2032,7 +2035,7 @@ const DashboardProvider: React.FC<
                 uuid,
                 displayState.filters,
                 item,
-                newValue,
+                newValues,
                 session,
             )
                 .then((refined) => {

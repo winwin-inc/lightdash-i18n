@@ -672,14 +672,14 @@ type FieldSearchResult =
 
 /**
  * 类目值解析结果。
- * - resolved: 解析出有效类目（当前值有效，或重置为第一个有权限的类目）
+ * - resolved: 解析出有效类目（当前选中的值仍有效则全部保留，或重置为第一个有权限的类目）
  * - clear: 链路断裂（父级没有值 / 父级被删除）→ 当前级应被清空
  * - keep: 无法判断类目是否存在（没有候选值）→ 保留当前值
  * - error: 请求失败，无法判断
  * - cancelled: 操作已被更新的操作取代 → 放弃本次解析，不写回
  */
 type CategoryValueResolution =
-    | { status: 'resolved'; value: string }
+    | { status: 'resolved'; values: string[] }
     | { status: 'clear'; reason: 'parent-unresolved' }
     | { status: 'keep'; reason: 'no-candidates' }
     | { status: 'error'; error: unknown }
@@ -862,7 +862,12 @@ type ResolveCategoryValueArgs = {
     chain: CategoryChain;
     projectUuid: string;
     dashboardContext?: DashboardFilterContext;
-    parentValueOverride?: string | null;
+    /**
+     * 父级的**全部**选中值（用户刚切换父级时传入）。
+     * - undefined：首次加载，用父级在链上当前的全部选中值
+     * - 空数组：用户清空了父级（「任何值」）→ 链路断裂
+     */
+    parentValuesOverride?: string[];
     /**
      * 是否允许在「带级联的查询没有候选」时，再用不带级联的查询兜底一次。
      * 只用于恢复被误清空的筛选器（寻常路径不需要，避免请求翻倍）。
@@ -873,16 +878,21 @@ type ResolveCategoryValueArgs = {
 };
 
 /**
- * 读取筛选器当前值（统一成字符串）。
+ * 读取筛选器当前**全部**选中值（统一成字符串）；没有值时为空数组。
+ *
+ * 级联按全部选中值处理：多选的父级（一级类目同时选了 A、B）向下级联时条件是
+ * `IN (A, B)`，只取 values[0] 会把 B 下面的候选全部丢掉。
  */
-const getFilterCurrentValue = (
-    filter: DashboardFilterRule,
-): string | undefined => {
-    if (filter.values && filter.values.length > 0) {
-        return String(filter.values[0]);
-    }
-    return undefined;
-};
+const getFilterCurrentValues = (filter: DashboardFilterRule): string[] =>
+    (filter.values ?? [])
+        .map((value) => String(value))
+        // 空字符串视同没有值（与改造前一致）：不会拿 `IN ('')` 去查候选、
+        // 清空时也不会被当成「仍有选中值」
+        .filter((value) => value !== '');
+
+/** 两个值列表是否完全一致（长度、顺序、内容） */
+const isSameValueList = (a: string[], b: string[]): boolean =>
+    a.length === b.length && a.every((value, index) => value === b[index]);
 
 /* -------------------------------------------------------------------------- */
 /*                              类目级联诊断日志                              */
@@ -898,7 +908,7 @@ const summarizeRule = (rule: DashboardFilterRule) => ({
     parentFieldId: rule.parentFieldId ?? null,
     parentScope: rule.parentScope ?? null,
     parentTabUuid: rule.parentTabUuid ?? null,
-    value: getFilterCurrentValue(rule) ?? null,
+    values: getFilterCurrentValues(rule),
     operator: rule.operator,
     disabled: rule.disabled ?? false,
 });
@@ -972,12 +982,12 @@ const remapRuleToTable = (
 
 /**
  * 收集 field/search 级联条件：目标筛选器左侧已有值的规则（对齐下拉 getAutocompleteFilterGroup），
- * 并对父级类目应用 override。
+ * 并对父级类目应用 override（父级条件带上**全部**选中值）。
  */
 const collectFieldSearchFilters = (
     chain: CategoryChain,
     child: CategoryChainEntry,
-    parentValueOverride?: string | null,
+    parentValuesOverride?: string[],
 ): DashboardFilterRule[] | undefined => {
     const currentIndex = chain.findIndex(
         (entry) => entry.rule.id === child.rule.id,
@@ -1006,17 +1016,14 @@ const collectFieldSearchFilters = (
         return undefined;
     }
 
-    // parentValueOverride === null 表示用户清空了父级
-    // parentValueOverride === undefined 表示首次加载，用父级当前值
-    // parentValueOverride 有具体值表示用户切换了父级
+    // parentValuesOverride 有具体值（可为空数组）表示用户切换了父级
+    // parentValuesOverride === undefined 表示首次加载，用父级当前的全部选中值
     // 父级即使还带 disabled 标记，只要当前有「确认选中的值」，也要作为级联条件：
     // 否则子级会退化成「不带父级条件」的查询，联动结果与类目层级对不上。
-    const parentLabel =
-        parentValueOverride !== undefined
-            ? parentValueOverride
-            : getFilterCurrentValue(parentEntry.rule);
+    const parentValues =
+        parentValuesOverride ?? getFilterCurrentValues(parentEntry.rule);
 
-    if (!parentLabel) {
+    if (parentValues.length === 0) {
         // 父级没有值 → 链路断裂
         return undefined;
     }
@@ -1033,20 +1040,17 @@ const collectFieldSearchFilters = (
     // 字段本就可直接用于查询，改写反而可能把本来能用的条件改坏。
     const shouldRemapParent = parentEntry.location.scope === 'global';
 
+    const parentRuleWithValues: DashboardFilterRule = {
+        ...parentEntry.rule,
+        // 父级条件带上**全部**选中值：EQUALS 多值会被编译成 IN (…)，
+        // 子级候选 = 各选中父级下候选的并集（与下拉自动补全发送的条件一致）。
+        // 只取第一个值会让其余选中值下的候选被整体丢弃。
+        values: parentValues,
+        operator: FilterOperator.EQUALS,
+    };
     const parentRule: DashboardFilterRule = shouldRemapParent
-        ? remapRuleToTable(
-              {
-                  ...parentEntry.rule,
-                  values: [parentLabel],
-                  operator: FilterOperator.EQUALS,
-              },
-              childTableName,
-          )
-        : {
-              ...parentEntry.rule,
-              values: [parentLabel],
-              operator: FilterOperator.EQUALS,
-          };
+        ? remapRuleToTable(parentRuleWithValues, childTableName)
+        : parentRuleWithValues;
 
     const withoutParent = leftEntries.filter(
         (entry) => entry.rule.target.fieldId !== parentFieldId,
@@ -1085,7 +1089,7 @@ const shouldCascadeCategoryFilter = (
     filter: DashboardFilterRule,
     recoverableFilterIds?: Set<string>,
 ): boolean => {
-    if (getFilterCurrentValue(filter) !== undefined) {
+    if (getFilterCurrentValues(filter).length > 0) {
         return true;
     }
     return shouldResolveCategoryFilter(filter, recoverableFilterIds);
@@ -1094,9 +1098,10 @@ const shouldCascadeCategoryFilter = (
 /**
  * 按仓库实际类目解析筛选器值（field/search + 左侧筛选 + 父级 + dashboardSlug）
  *
- * 以底层表实际数据为准：
- * - 当前值在实际数据里 → 保留
- * - 当前值不在实际数据里 → 重置为第一个有权限的类目
+ * 以底层表实际数据为准（按**全部**选中值逐个校验）：
+ * - 当前选中的值在实际数据里 → 全部保留（顺序不变）
+ * - 部分选中值不在实际数据里 → 只保留仍有效的那些
+ * - 没有任何选中值有效（或原本就没有值）→ 重置为第一个有权限的类目
  * - 父级没有值（链路断裂）→ 清空当前值（避免带着失效值查询出空页面）
  * - 查询没有候选值 → keep（无法区分「表里没这个类目」与「行级过滤把行都过滤了」，保留原值）
  *   - 例外：被旧逻辑清空并禁用的筛选器（无值 + disabled）→ 用不带级联的查询恢复
@@ -1107,7 +1112,7 @@ const resolveCategoryFilterValueAsync = async ({
     chain,
     projectUuid,
     dashboardContext,
-    parentValueOverride,
+    parentValuesOverride,
     allowUnfilteredFallback = false,
     session,
 }: ResolveCategoryValueArgs): Promise<CategoryValueResolution> => {
@@ -1119,7 +1124,7 @@ const resolveCategoryFilterValueAsync = async ({
     const searchFilters = collectFieldSearchFilters(
         chain,
         childEntry ?? { rule: filter, location: GLOBAL_FILTER_LOCATION },
-        parentValueOverride,
+        parentValuesOverride,
     );
     // 配置了父级但父级无值时，collect 返回 undefined：链路断裂 → 清空当前级
     if (getParentFieldId(filter) && searchFilters === undefined) {
@@ -1144,14 +1149,14 @@ const resolveCategoryFilterValueAsync = async ({
     }
 
     const fieldValues = result.values;
-    const currentValue = getFilterCurrentValue(filter);
+    const currentValues = getFilterCurrentValues(filter);
 
     if (fieldValues.length === 0) {
         // 空结果：无法区分「底层表确实没有该类目」与「行级过滤把候选值都过滤了」。
         // 直接保留原值：清空会抹掉看板里已经保存的类目。
         // （不做「不带级联」的兜底查询：保留原值与兜底命中当前值的结果一致，
         //   兜底多出来的请求只会拖慢初始化。）
-        if (allowUnfilteredFallback && currentValue === undefined) {
+        if (allowUnfilteredFallback && currentValues.length === 0) {
             // 例外：被旧逻辑清空并禁用的筛选器需要恢复，
             // 此时用不带级联条件的查询再试一次（罕见路径，请求量可忽略）。
             const fallback = await fetchFieldSearchValues(
@@ -1172,18 +1177,22 @@ const resolveCategoryFilterValueAsync = async ({
             }
 
             if (fallback.values.length > 0) {
-                return { status: 'resolved', value: fallback.values[0] };
+                return { status: 'resolved', values: [fallback.values[0]] };
             }
         }
 
         return { status: 'keep', reason: 'no-candidates' };
     }
 
-    if (currentValue && fieldValues.includes(currentValue)) {
-        return { status: 'resolved', value: currentValue };
+    // 仍在候选里的选中值全部保留（顺序不变）：多选的子级不会被折叠成第一个值
+    const keptValues = currentValues.filter((value) =>
+        fieldValues.includes(value),
+    );
+    if (keptValues.length > 0) {
+        return { status: 'resolved', values: keptValues };
     }
 
-    return { status: 'resolved', value: fieldValues[0] };
+    return { status: 'resolved', values: [fieldValues[0]] };
 };
 
 const resolveBoundValuesAsync = async ({
@@ -1191,14 +1200,15 @@ const resolveBoundValuesAsync = async ({
     chain,
     projectUuid,
     dashboardContext,
-    parentValueOverride,
+    parentValuesOverride,
     session,
 }: {
     filter: DashboardFilterRule;
     chain: CategoryChain;
     projectUuid: string;
     dashboardContext?: DashboardFilterContext;
-    parentValueOverride?: string | null;
+    /** 父级的全部选中值（语义同 ResolveCategoryValueArgs.parentValuesOverride） */
+    parentValuesOverride?: string[];
     session?: CategoryRequestSession;
 }): Promise<BoundValuesResolution> => {
     if (!isBoundValueFilter(filter)) {
@@ -1228,7 +1238,7 @@ const resolveBoundValuesAsync = async ({
     const searchFilters = collectFieldSearchFilters(
         chain,
         entry ?? { rule: filter, location: GLOBAL_FILTER_LOCATION },
-        parentValueOverride,
+        parentValuesOverride,
     );
     // 父级没有值：链路断裂。默认保留用户的值（否则切 Tab 会把作者默认值也消掉）；
     // 但开启了「无值时隐藏关联图表」的筛选器必须真正变空才能隐藏，故清空。
@@ -1680,11 +1690,14 @@ const describeChainChildMatches = (
 /**
  * 父改子联动（链上）：父改子时按 field/search 实际类目纠正选中值；
  * 链路断裂（中间某级没有值）时清空更下级，避免带着失效值查询出空页面。
+ *
+ * `parentValues` 是父级**变更后的全部选中值**（空数组 = 没有值 / 被清空）：
+ * 按全部选中值向下级联，多选父级（一级类目选了 A、B）的条件是 `IN (A, B)`。
  */
 const cascadeChildrenAsync = async (
     chain: CategoryChain,
     parentEntry: CategoryChainEntry,
-    parentValue: string | null,
+    parentValues: string[],
     ctx: CascadeContext,
 ): Promise<{
     chain: CategoryChain;
@@ -1711,7 +1724,7 @@ const cascadeChildrenAsync = async (
     for (const originalChild of childEntries) {
         logCategoryCascade('cascade child detected', {
             parent: summarizeRule(parentEntry.rule),
-            parentValue,
+            parentValues,
             child: summarizeRule(originalChild.rule),
             childScope: originalChild.location.scope,
             childTabUuid: originalChild.location.tabUuid,
@@ -1749,14 +1762,14 @@ const cascadeChildrenAsync = async (
                 chain: currentChain,
                 projectUuid: ctx.projectUuid,
                 dashboardContext: ctx.dashboardContext,
-                parentValueOverride: parentValue,
+                parentValuesOverride: parentValues,
                 session: ctx.session,
             });
 
             logCategoryCascade('bound values resolved', {
                 child: summarizeRule(child.rule),
                 parent: summarizeRule(parentEntry.rule),
-                parentValue,
+                parentValues,
                 status: boundResolution.status,
                 reason:
                     'reason' in boundResolution
@@ -1793,11 +1806,11 @@ const cascadeChildrenAsync = async (
             if (boundResolution.status === 'keep') {
                 // 无法判断这一级：保留当前值，但下级仍要按这个值重新解析
                 // （否则「集团变了、品牌保留旧值」时，商品会一直停在更早的状态）
-                const keptValue = getFilterCurrentValue(child.rule) ?? null;
+                const keptValues = getFilterCurrentValues(child.rule);
                 const childResult = await cascadeChildrenAsync(
                     currentChain,
                     child,
-                    keptValue,
+                    keptValues,
                     ctx,
                 );
                 currentChain = childResult.chain;
@@ -1834,12 +1847,11 @@ const cascadeChildrenAsync = async (
 
             // 继续向下：普通维度之间也能成链（类目 → 集团 → 品牌 → 商品），
             // 品牌的值变了，商品必须按新品牌重算。
+            // 带**全部**解析后的值向下：集团多选时品牌按「集团 IN (…)」重算。
             const boundChildResult = await cascadeChildrenAsync(
                 currentChain,
                 { ...child, rule: appliedBoundChild },
-                appliedBoundChild.values && appliedBoundChild.values.length > 0
-                    ? String(appliedBoundChild.values[0])
-                    : null,
+                getFilterCurrentValues(appliedBoundChild),
                 ctx,
             );
             currentChain = boundChildResult.chain;
@@ -1893,11 +1905,11 @@ const cascadeChildrenAsync = async (
         if (!ctx.canUpdate(child)) {
             // 不属于当前作用域（例如 Tab 链上的全局父级）：
             // 不改它的值，但需要继续向下级联（全局二级 → Tab 三级）
-            const childValue = getFilterCurrentValue(child.rule) ?? null;
+            const childValues = getFilterCurrentValues(child.rule);
             const childResult = await cascadeChildrenAsync(
                 currentChain,
                 child,
-                childValue,
+                childValues,
                 ctx,
             );
             currentChain = childResult.chain;
@@ -1917,18 +1929,20 @@ const cascadeChildrenAsync = async (
             chain: currentChain,
             projectUuid: ctx.projectUuid,
             dashboardContext: ctx.dashboardContext,
-            parentValueOverride: parentValue,
+            parentValuesOverride: parentValues,
             session: ctx.session,
         });
 
         logCategoryCascade('cascade child resolved', {
             child: summarizeRule(child.rule),
             parent: summarizeRule(parentEntry.rule),
-            parentValue,
+            parentValues,
             status: resolution.status,
             reason: 'reason' in resolution ? resolution.reason : undefined,
-            resolvedValue:
-                resolution.status === 'resolved' ? resolution.value : undefined,
+            resolvedValues:
+                resolution.status === 'resolved'
+                    ? resolution.values
+                    : undefined,
         });
 
         if (resolution.status === 'cancelled') {
@@ -1953,7 +1967,7 @@ const cascadeChildrenAsync = async (
             const childResult = await cascadeChildrenAsync(
                 currentChain,
                 child,
-                getFilterCurrentValue(child.rule) ?? null,
+                getFilterCurrentValues(child.rule),
                 ctx,
             );
             currentChain = childResult.chain;
@@ -1970,7 +1984,7 @@ const cascadeChildrenAsync = async (
 
         if (resolution.status === 'keep') {
             // 无法判断类目是否存在：保留子级当前值，并按当前值继续向下级联
-            const keptValue = getFilterCurrentValue(child.rule) ?? null;
+            const keptValues = getFilterCurrentValues(child.rule);
 
             // 父级刚变过却拿不到候选值 → 子级保留旧值，表现为「联动没生效」，
             // 明确告知用户原因（初始化阶段不提示：空结果在首屏很常见）。
@@ -1985,7 +1999,7 @@ const cascadeChildrenAsync = async (
             const childResult = await cascadeChildrenAsync(
                 currentChain,
                 child,
-                keptValue,
+                keptValues,
                 ctx,
             );
             currentChain = childResult.chain;
@@ -2023,16 +2037,17 @@ const cascadeChildrenAsync = async (
             continue;
         }
 
-        const resolvedValue = resolution.value;
+        // 联动后的全部选中值：仍在候选里的原值（顺序不变），或第一个有权限的类目
+        const resolvedValues = resolution.values;
 
-        const currentValue = getFilterCurrentValue(child.rule);
+        const currentValues = getFilterCurrentValues(child.rule);
         const wasCleared = child.rule.disabled === true;
 
         let appliedRule = child.rule;
-        if (!currentValue || currentValue !== resolvedValue || wasCleared) {
+        if (!isSameValueList(currentValues, resolvedValues) || wasCleared) {
             appliedRule = {
                 ...child.rule,
-                values: [resolvedValue],
+                values: resolvedValues,
                 operator: FilterOperator.EQUALS,
                 // 旧版本把「类目不存在」的筛选器清空并禁用，这里恢复成可用状态；
                 // 有确认选中的值时同样适用：值是实际选中的，筛选器应当生效
@@ -2049,16 +2064,16 @@ const cascadeChildrenAsync = async (
             // 诊断日志：联动是否生效、值改成了什么
             // eslint-disable-next-line no-console
             console.debug(
-                `[categoryFilters] Cascaded ${
-                    child.rule.target.fieldId
-                }: ${String(currentValue ?? 'any')} → ${resolvedValue}`,
+                `[categoryFilters] Cascaded ${child.rule.target.fieldId}: ${
+                    currentValues.length > 0 ? currentValues.join(',') : 'any'
+                } → ${resolvedValues.join(',')}`,
             );
         }
 
         const childResult = await cascadeChildrenAsync(
             currentChain,
             { ...child, rule: appliedRule },
-            resolvedValue,
+            resolvedValues,
             ctx,
         );
         currentChain = childResult.chain;
@@ -2072,9 +2087,10 @@ const cascadeChildrenAsync = async (
 };
 
 /**
- * 异步初始化类目筛选器：以底层表实际数据为准
- * - 当前值在实际数据里 → 保留
- * - 当前值不在实际数据里 → 重置为第一个有权限的类目（并按一级→四级顺序联动子级）
+ * 异步初始化类目筛选器：以底层表实际数据为准（按**全部**选中值逐个校验）
+ * - 当前选中的值都在实际数据里 → 全部保留
+ * - 部分选中值不在实际数据里 → 只保留仍有效的那些（不补齐）
+ * - 没有任何选中值有效 → 重置为第一个有权限的类目（并按一级→四级顺序联动子级）
  * - 父级没有值（链路断裂）→ 清空当前值，并继续清空更下级
  * - 查询没有候选值 → 保留原值（无法区分「表里没这个类目」与「行级过滤把行都过滤了」，
  *   清空会直接抹掉看板里已经保存的类目）
@@ -2164,7 +2180,7 @@ export const initializeCategoryFiltersAsync = async (
         // 只有被旧逻辑误清空、且服务端仍保存着原值的筛选器才恢复。
         if (!shouldResolveCategoryFilter(currentFilter, recoverableFilterIds)) {
             // 被禁用但仍有确认选中的值 → 这一级依然是有效的链路，不能清空后代
-            if (getFilterCurrentValue(currentFilter) !== undefined) {
+            if (getFilterCurrentValues(currentFilter).length > 0) {
                 continue;
             }
             // 被禁用且没有值：链路在这一级断开 → 更下级（子类目）失去依据
@@ -2264,18 +2280,19 @@ export const initializeCategoryFiltersAsync = async (
             continue;
         }
 
-        const resolvedValue = resolution.value;
+        // 解析后的全部选中值：仍在候选里的原值（顺序不变），或第一个有权限的类目
+        const resolvedValues = resolution.values;
 
-        const currentValue = getFilterCurrentValue(currentFilter);
+        const currentValues = getFilterCurrentValues(currentFilter);
         const wasCleared = currentFilter.disabled === true;
-        if (currentValue === resolvedValue && !wasCleared) {
+        if (isSameValueList(currentValues, resolvedValues) && !wasCleared) {
             continue;
         }
 
         hasChanges = true;
         const updatedFilter: DashboardFilterRule = {
             ...currentFilter,
-            values: [resolvedValue],
+            values: resolvedValues,
             operator: FilterOperator.EQUALS,
             // 旧版本把「类目不存在」的筛选器清空并禁用，这里恢复成可用状态
             ...(wasCleared ? { disabled: false } : {}),
@@ -2403,11 +2420,14 @@ export const initializeCategoryFiltersAsync = async (
  * 异步处理类目筛选器联动：父改子时按 field/search 实际类目纠正选中值
  *
  * 只更新传入作用域（filters）里的规则；跨作用域的父级查找通过 `scope.chain` 完成。
+ *
+ * `newValues` 是触发联动的筛选器**变更后的全部选中值**（空数组 = 被清空成「任何值」）：
+ * 按全部选中值向下级联，多选父级（一级类目选了 A、B）的条件是 `IN (A, B)`。
  */
 export const updateCategoryFilterCascadeAsync = async (
     filters: DashboardFilters,
     changedFilter: DashboardFilterRule,
-    newValue: string | null,
+    newValues: string[],
     projectUuid: string,
     dashboardContext?: DashboardFilterContext,
     options?: {
@@ -2450,20 +2470,15 @@ export const updateCategoryFilterCascadeAsync = async (
 
     const scopeRuleIds = new Set(filters.dimensions.map((d) => d.id));
 
-    const result = await cascadeChildrenAsync(
-        chain,
-        changedEntry,
-        newValue ? String(newValue) : null,
-        {
-            projectUuid,
-            dashboardContext,
-            recoverableFilterIds,
-            canUpdate: (entry) => scopeRuleIds.has(entry.rule.id),
-            session: options?.session,
-            onResolutionIssue: options?.onResolutionIssue,
-            onValuesAutoAdjusted: options?.onValuesAutoAdjusted,
-        },
-    );
+    const result = await cascadeChildrenAsync(chain, changedEntry, newValues, {
+        projectUuid,
+        dashboardContext,
+        recoverableFilterIds,
+        canUpdate: (entry) => scopeRuleIds.has(entry.rule.id),
+        session: options?.session,
+        onResolutionIssue: options?.onResolutionIssue,
+        onValuesAutoAdjusted: options?.onValuesAutoAdjusted,
+    });
 
     if (result.cancelled) {
         // 已被新操作取代：放弃本次联动
@@ -2497,13 +2512,16 @@ export const updateCategoryFilterCascadeAsync = async (
  *
  * 每个请求只在自己的作用域里写回（canUpdate 限定作用域），互不干扰。
  * 链里找不到变更规则的作用域会被跳过（例如别的 Tab 的筛选器）。
+ *
+ * `newValues` 是变更规则**变更后的全部选中值**（空数组 = 被清空成「任何值」），
+ * 按全部选中值向下级联（多选父级的条件是 `IN (…)`）。
  */
 export const updateCategoryCascadeForLocationsAsync = async (
     layers: CategoryFilterLayers,
     requests: {
         location: CategoryFilterLocation;
         rule: DashboardFilterRule;
-        newValue: string | null;
+        newValues: string[];
     }[],
     projectUuid: string,
     dashboardContext?: DashboardFilterContext,
@@ -2550,7 +2568,7 @@ export const updateCategoryCascadeForLocationsAsync = async (
             scope: scope.scope,
             tabUuid: scope.tabUuid,
             changedFilter: summarizeRule(request.rule),
-            newValue: request.newValue,
+            newValues: request.newValues,
             changedEntryFound: !!changedEntry,
             chain: summarizeChain(chain),
         });
@@ -2560,7 +2578,7 @@ export const updateCategoryCascadeForLocationsAsync = async (
         const result = await cascadeChildrenAsync(
             chain,
             changedEntry,
-            request.newValue ? String(request.newValue) : null,
+            request.newValues,
             {
                 projectUuid,
                 dashboardContext,
@@ -2666,29 +2684,31 @@ export const shouldCascadeCategoryFilterUpdate = ({
     !isTemporary;
 
 /**
- * 筛选器变更后的有效取值：被清空（「任何值」）时为 null。
+ * 筛选器变更后的有效取值：**全部**选中值（统一成字符串）；被清空（「任何值」）时为空数组。
  *
- * 级联把 null 视为「父级没有值」：后代类目随之清空
+ * 级联按全部选中值处理：多选父级（一级类目选了 A、B）向下级联的条件是
+ * `IN (A, B)`；只取第一个值会把其余选中值下的候选全部丢掉。
+ *
+ * 级联把空数组视为「父级没有值」：后代类目随之清空
  * （cascadeChildrenAsync 的 clear 分支）。
  */
-export const getCategoryFilterUpdateValue = (
+export const getCategoryFilterUpdateValues = (
     filter: DashboardFilterRule,
-): string | null => {
-    const values = filter.values;
-    if (!values || values.length === 0) return null;
-    return String(values[0]);
-};
+): string[] => getFilterCurrentValues(filter);
 
 /**
  * 跨作用域联动：全局筛选器变更时，把联动传播到各 Tab 的子类目筛选器。
  *
  * 处理顺序：先全局（全局一二级），再各 Tab（Tab 三四级）。
  * 这样 Tab 解析时拿到的全局父级值已经是最终值。
+ *
+ * `newValues` 是变更筛选器**变更后的全部选中值**（空数组 = 被清空成「任何值」），
+ * 按全部选中值向下级联（多选父级的条件是 `IN (…)`）。
  */
 export const updateCrossScopeCategoryCascadeAsync = async (
     layers: CategoryFilterLayers,
     changedFilter: DashboardFilterRule,
-    newValue: string | null,
+    newValues: string[],
     projectUuid: string,
     dashboardContext?: DashboardFilterContext,
     options?: {
@@ -2740,7 +2760,7 @@ export const updateCrossScopeCategoryCascadeAsync = async (
 
     logCategoryCascade('cross scope cascade scopes', {
         changedFieldId: changedFilter.target.fieldId,
-        newValue,
+        newValues,
         activeTabUuid,
         allTabCount: Object.keys(layers.tabFilters).length,
         cascadedTabCount: tabUuids.length,
@@ -2752,7 +2772,7 @@ export const updateCrossScopeCategoryCascadeAsync = async (
         scopes.map((scope) => ({
             location: scope,
             rule: changedFilter,
-            newValue,
+            newValues,
         })),
         projectUuid,
         dashboardContext,

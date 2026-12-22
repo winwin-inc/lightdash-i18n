@@ -383,6 +383,7 @@ export * from './utils/dbt';
 export * from './utils/dependencyGraph';
 export * from './utils/email';
 export * from './utils/fields';
+export * from './utils/exportLabels';
 export * from './utils/filters';
 export * from './utils/formatting';
 export * from './utils/getActiveTabForTabs';
