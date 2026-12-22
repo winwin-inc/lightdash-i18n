@@ -56,6 +56,7 @@ const proxyTargetUrl = new URL(PROXY_TARGET);
 const isRemoteProxyTarget = !['localhost', '127.0.0.1'].includes(
     proxyTargetUrl.hostname,
 );
+const isHttpsProxyTarget = proxyTargetUrl.protocol === 'https:';
 const isDevServer =
     process.env.NODE_ENV === 'development' && process.env.VITEST !== 'true';
 
@@ -77,8 +78,7 @@ const PROXY_ACTIVE_WINDOW_MS = 5 * 60_000;
 /** 单次保活探测的建连超时：超时就换个端口重来，比干等 SYN 重传快 */
 const PROXY_WARMUP_CONNECT_TIMEOUT_MS = 3_000;
 
-const RemoteProxyAgent =
-    proxyTargetUrl.protocol === 'https:' ? https.Agent : http.Agent;
+const RemoteProxyAgent = isHttpsProxyTarget ? https.Agent : http.Agent;
 const remoteProxyAgent =
     isDevServer && isRemoteProxyTarget
         ? new RemoteProxyAgent({
@@ -105,20 +105,23 @@ const markProxyRequest = () => {
  */
 const armProxyRequest = (proxyReq: http.ClientRequest): void => {
     markProxyRequest();
+    // 连上之后没有任何响应数据：用请求级超时，Node 挂到连接上并在请求结束时自行清理，
+    // 不在连接池里复用的连接上累积监听器
+    proxyReq.setTimeout(PROXY_RESPONSE_TIMEOUT_MS, () => {
+        proxyReq.destroy(new Error('proxy request timed out (no response)'));
+    });
+    // 建连阶段（只有新建的连接会经过这里）：一个定时器就够
     proxyReq.on('socket', (socket) => {
-        const armResponseTimeout = () =>
-            socket.setTimeout(PROXY_RESPONSE_TIMEOUT_MS);
-        if (socket.connecting) {
-            socket.setTimeout(PROXY_CONNECT_TIMEOUT_MS);
-            socket.once('connect', armResponseTimeout);
-        } else {
-            armResponseTimeout();
-        }
-        socket.on('timeout', () => {
+        if (!socket.connecting) return;
+        const connectTimer = setTimeout(() => {
             proxyReq.destroy(
-                new Error('proxy request timed out (no response)'),
+                new Error(
+                    'proxy connect timeout (network is dropping connections)',
+                ),
             );
-        });
+        }, PROXY_CONNECT_TIMEOUT_MS);
+        connectTimer.unref();
+        socket.once('connect', () => clearTimeout(connectTimer));
     });
 };
 
@@ -133,11 +136,15 @@ const countFreeProxySockets = (): number =>
 /** 发一次探测请求。成功、失败、超时都会结束，不抛错 */
 const pingRemoteProxyTarget = (): Promise<void> => {
     if (!remoteProxyAgent) return Promise.resolve();
-    const pingClient = proxyTargetUrl.protocol === 'https:' ? https : http;
+    const pingClient = isHttpsProxyTarget ? https : http;
     return new Promise<void>((resolve) => {
         const request = pingClient.get(
             new URL('/api/v1/health', proxyTargetUrl),
-            { agent: remoteProxyAgent },
+            {
+                agent: remoteProxyAgent,
+                // 与下面代理配置的 secure: false 保持一致：自签证书的远程目标也能预热
+                ...(isHttpsProxyTarget ? { rejectUnauthorized: false } : {}),
+            },
             (response) => {
                 response.on('error', () => undefined);
                 response.resume();
