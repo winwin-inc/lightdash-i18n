@@ -61,14 +61,21 @@ const isDevServer =
 
 /** 预热连接数：与浏览器对同一主机的 HTTP/1.1 并发上限一致，首屏并发请求都有现成连接可用 */
 const PROXY_WARM_SOCKETS = 6;
-/** 空闲连接保留时长。agent 的 timeout 只回收连接池里的空闲连接，不影响进行中的请求 */
-const PROXY_SOCKET_IDLE_MS = 5 * 60_000;
+/**
+ * 空闲连接保留时长，要短于线上负载均衡的断连时间（约 15 秒）：由连接池先丢弃空闲连接，
+ * 避免把请求发到服务端刚关掉的连接上。保活探测每 10 秒用一遍连接，池里的连接不会被它回收。
+ */
+const PROXY_SOCKET_IDLE_MS = 12_000;
+/** 代理请求建连超时：丢包时 SYN 重传要等很久，超时就报错，不让请求无限挂着 */
+const PROXY_CONNECT_TIMEOUT_MS = 8_000;
+/** 代理请求响应超时（连上之后没有任何响应数据）：复用的连接可能已被对端悄悄关掉 */
+const PROXY_RESPONSE_TIMEOUT_MS = 180_000;
 /** 探测间隔：要短于常见负载均衡的空闲断连时间（15 秒左右） */
 const PROXY_KEEPALIVE_INTERVAL_MS = 10_000;
 /** 最近一次代理请求之后的这段时间内持续探测 */
 const PROXY_ACTIVE_WINDOW_MS = 5 * 60_000;
-/** 单次探测的建连超时：超时就换个端口重试，比干等 SYN 重传快 */
-const PROXY_CONNECT_TIMEOUT_MS = 3_000;
+/** 单次保活探测的建连超时：超时就换个端口重来，比干等 SYN 重传快 */
+const PROXY_WARMUP_CONNECT_TIMEOUT_MS = 3_000;
 
 const RemoteProxyAgent =
     proxyTargetUrl.protocol === 'https:' ? https.Agent : http.Agent;
@@ -78,7 +85,9 @@ const remoteProxyAgent =
               keepAlive: true,
               keepAliveMsecs: 15_000,
               timeout: PROXY_SOCKET_IDLE_MS,
-              // 与连接池同宽：多出来的请求排队等现成连接，而不是新建连接去碰丢包
+              // 与连接池同宽：浏览器对同一主机最多 6 个并发，单标签页的请求全部复用现成连接；
+              // 多出来的请求排队等（保活探测正在占用连接时，新建连接只会撞上丢包）。
+              // 个别连接卡死由请求超时兜底释放，不会一直占着名额。
               maxSockets: PROXY_WARM_SOCKETS,
               maxFreeSockets: PROXY_WARM_SOCKETS,
           })
@@ -88,6 +97,29 @@ const remoteProxyAgent =
 let lastProxyRequestAt = Date.now();
 const markProxyRequest = () => {
     lastProxyRequestAt = Date.now();
+};
+
+/**
+ * 给每个代理请求加上超时：建连阶段和连上之后分别计时。超时就销毁请求（走代理的 error → 5xx），
+ * 图表会显示加载失败，而不是一直转圈。
+ */
+const armProxyRequest = (proxyReq: http.ClientRequest): void => {
+    markProxyRequest();
+    proxyReq.on('socket', (socket) => {
+        const armResponseTimeout = () =>
+            socket.setTimeout(PROXY_RESPONSE_TIMEOUT_MS);
+        if (socket.connecting) {
+            socket.setTimeout(PROXY_CONNECT_TIMEOUT_MS);
+            socket.once('connect', armResponseTimeout);
+        } else {
+            armResponseTimeout();
+        }
+        socket.on('timeout', () => {
+            proxyReq.destroy(
+                new Error('proxy request timed out (no response)'),
+            );
+        });
+    });
 };
 
 const countFreeProxySockets = (): number =>
@@ -113,7 +145,7 @@ const pingRemoteProxyTarget = (): Promise<void> => {
         );
         const connectTimeout = setTimeout(() => {
             request.destroy(new Error('proxy keepalive: connect timeout'));
-        }, PROXY_CONNECT_TIMEOUT_MS);
+        }, PROXY_WARMUP_CONNECT_TIMEOUT_MS);
         request.on('error', () => undefined); // 这一条没建上：下一轮再试
         request.on('close', () => {
             clearTimeout(connectTimeout);
@@ -414,8 +446,7 @@ export default defineConfig({
                 agent: remoteProxyAgent,
                 // Preserve headers including cookies
                 configure: (proxy, _options) => {
-                    // 有代理流量：保持连接池预热
-                    proxy.on('proxyReq', markProxyRequest);
+                    proxy.on('proxyReq', armProxyRequest);
                     proxy.on('proxyRes', (proxyRes, _req, _res) => {
                         const modified = rewriteSetCookieForLocalhost(
                             proxyRes.headers['set-cookie'],
@@ -441,8 +472,7 @@ export default defineConfig({
                 // 远程目标：走 keep-alive 连接池（见上方 remoteProxyAgent）
                 agent: remoteProxyAgent,
                 configure: (proxy, _options) => {
-                    // 有代理流量：保持连接池预热
-                    proxy.on('proxyReq', markProxyRequest);
+                    proxy.on('proxyReq', armProxyRequest);
                     proxy.on('proxyRes', (proxyRes, _req, _res) => {
                         const modified = rewriteSetCookieForLocalhost(
                             proxyRes.headers['set-cookie'],
@@ -467,8 +497,7 @@ export default defineConfig({
                 // 远程目标：走 keep-alive 连接池（见上方 remoteProxyAgent）
                 agent: remoteProxyAgent,
                 configure: (proxy, _options) => {
-                    // 有代理流量：保持连接池预热
-                    proxy.on('proxyReq', markProxyRequest);
+                    proxy.on('proxyReq', armProxyRequest);
                     proxy.on('proxyRes', (proxyRes, _req, _res) => {
                         const modified = rewriteSetCookieForLocalhost(
                             proxyRes.headers['set-cookie'],
