@@ -11,6 +11,9 @@ import { getItemLabelWithoutTableName } from './item';
  * while the option was on leaked the table name into the file even though the
  * chart on screen did not show it.
  *
+ * Apply it once per download: feeding an already-normalized label back in
+ * strips a second (legitimate) table-name prefix.
+ *
  * Returns `undefined` when both the item and the custom label are unknown, so
  * callers can fall back to the raw field id.
  */
@@ -19,14 +22,13 @@ export const getExportItemLabel = (
     customLabel: string | undefined,
     showTableNames: boolean,
 ): string | undefined => {
-    if (!item) return customLabel;
+    if (!item) return customLabel || undefined;
 
     if (isField(item)) {
         const tablePrefix = `${item.tableLabel} `;
-        const label =
-            customLabel?.startsWith(tablePrefix)
-                ? customLabel.slice(tablePrefix.length)
-                : (customLabel ?? item.label);
+        const label = customLabel?.startsWith(tablePrefix)
+            ? customLabel.slice(tablePrefix.length)
+            : customLabel || item.label;
         return showTableNames ? `${item.tableLabel} ${label}` : label;
     }
 
@@ -35,25 +37,46 @@ export const getExportItemLabel = (
 };
 
 /**
- * Rewrites custom labels with {@link getExportItemLabel} so they can be handed
- * verbatim to exporters that do not know about "show table names" (pivot
- * exports read `customLabels[fieldId]` first). Idempotent: labels that already
- * match the rule are returned unchanged. Fields missing from `itemsMap` are
- * left untouched.
+ * Custom labels for pivot exports. Pivot exporters read `customLabels[fieldId]`
+ * first and otherwise fall back to the bare field label, without knowing about
+ * "show table names" - so labels are normalized here and, when table names are
+ * shown, every field without a custom label gets one that carries its table
+ * label (what the on-screen pivot header shows). Fields missing from `itemsMap`
+ * are left untouched.
+ *
+ * Only hand the result to pivot exporters; the regular CSV/XLSX paths apply
+ * {@link getExportItemLabel} themselves.
  */
 export const normalizeExportCustomLabels = (
     customLabels: Record<string, string> | undefined,
     itemsMap: ItemsMap | undefined,
     showTableNames: boolean,
-): Record<string, string> =>
-    Object.fromEntries(
+): Record<string, string> => {
+    const normalized = Object.fromEntries(
         Object.entries(customLabels ?? {}).map(([fieldId, label]) => {
             const item = itemsMap?.[fieldId];
             return [
                 fieldId,
                 item
-                    ? (getExportItemLabel(item, label, showTableNames) ?? label)
+                    ? getExportItemLabel(item, label, showTableNames) ?? label
                     : label,
             ];
         }),
     );
+
+    if (!showTableNames || !itemsMap) return normalized;
+
+    const hasCustomLabel = (fieldId: string) =>
+        Object.prototype.hasOwnProperty.call(customLabels ?? {}, fieldId);
+
+    return {
+        ...Object.fromEntries(
+            Object.entries(itemsMap).flatMap(([fieldId, item]) => {
+                if (!isField(item) || hasCustomLabel(fieldId)) return [];
+                const label = getExportItemLabel(item, undefined, true);
+                return label ? [[fieldId, label]] : [];
+            }),
+        ),
+        ...normalized,
+    };
+};

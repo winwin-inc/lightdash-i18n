@@ -15,15 +15,16 @@ import {
     useExplorerDispatch,
     useExplorerSelector,
 } from '../../../features/explorer/store';
+import { useMergeSafe } from '../../../features/mergeQuery/context/useMerge';
+import { resolveMergeColumnOrder } from '../../../features/mergeQuery/utils/resolveMergeColumnOrder';
 import { uploadGsheet } from '../../../hooks/gdrive/useGdrive';
+import { useExplore } from '../../../hooks/useExplore';
 import { useExplorerQuery } from '../../../hooks/useExplorerQuery';
 import { useProjectUuid } from '../../../hooks/useProjectUuid';
 import { Can } from '../../../providers/Ability';
 import useApp from '../../../providers/App/useApp';
 import { ExplorerSection } from '../../../providers/Explorer/types';
 import useExplorerContext from '../../../providers/Explorer/useExplorerContext';
-import { useMergeSafe } from '../../../features/mergeQuery/context/useMerge';
-import { resolveMergeColumnOrder } from '../../../features/mergeQuery/utils/resolveMergeColumnOrder';
 import AddColumnButton from '../../AddColumnButton';
 import ExportSelector from '../../ExportSelector';
 import SortButton from '../../SortButton';
@@ -50,13 +51,18 @@ const ResultsCard: FC = memo(() => {
 
     // Get query state from new hook
     const { queryResults, getDownloadQueryUuid } = useExplorerQuery();
+    // 结果表的表头只在 explore 有 join 时带表名（见 useColumns），下载沿用同一规则
+    const { data: exploreData } = useExplore(tableName, {
+        refetchOnMount: false,
+    });
+    const hasJoins = (exploreData?.joinedTables ?? []).length > 0;
     const merge = useMergeSafe();
     const mergeResults = merge?.mergeResults;
     const mergedTotalResults =
         mergeResults?.unpivotedResults?.totalResults ??
         mergeResults?.results.totalResults;
     const totalResults = mergeResults
-        ? (mergedTotalResults ?? mergeResults.metricQuery.limit)
+        ? mergedTotalResults ?? mergeResults.metricQuery.limit
         : queryResults.totalResults;
     const savedChart = useExplorerContext(
         (context) => context.state.savedChart,
@@ -88,7 +94,7 @@ const ResultsCard: FC = memo(() => {
                 exploreId: tableName,
                 metricQuery,
                 columnOrder: exportColumnOrder,
-                showTableNames: true,
+                showTableNames: hasJoins,
                 // No pivotConfig - ResultsCard only shows raw table data
             });
         } else {
@@ -171,7 +177,7 @@ const ResultsCard: FC = memo(() => {
                                         customLabels={undefined} // for results table download, don't override labels
                                         hiddenFields={undefined} // for results table download, don't hide columns
                                         chartName={savedChart?.name}
-                                        showTableNames
+                                        showTableNames={hasJoins}
                                     />
                                 </Popover.Dropdown>
                             </Popover>
