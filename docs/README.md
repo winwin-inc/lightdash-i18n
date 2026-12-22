@@ -53,6 +53,7 @@
 | [msy-x-cli 使用手册](./cli/msy-x-cli-usage.md) | **对外 · 自包含**：安装、OAuth / PAT 登录、站点切换、常用命令、排错（0.1.0） |
 | [msy-x-cli 开发计划](./cli/msy-x-cli-dev-plan.md) | **内部**：包结构、分阶段任务、测试、发版流程与 CDN 基线 |
 | [msy-x-cli × 豆包：授权链路修复](./cli/msy-x-cli-doubao-auth-flow.md) | 弹门户页 → 弹授权页：OIDC 未登录时存下授权请求并跳官网首页自动拉起登录，登录后回跳授权端点（**代码已提交，待预发验证**） |
+| [msy-x-cli × 豆包：CLI 发布物签名要求评估](./cli/msy-x-cli-signing/README.md) | 纯 JS npm 包无原生文件：维持现状，提审走「原生签名不适用」并附证据（**草案，待豆包确认**）；附证据审计、签名采购调研、原生打包备选方案 |
 
 ## dashboard/ — 看板筛选器与看板能力
 
