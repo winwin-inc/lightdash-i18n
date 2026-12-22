@@ -76,7 +76,7 @@ const mockSearchResults = (results: string[]) => {
 const syncAndCascade = async (
     tabFilters: Record<string, DashboardFilters>,
     sourceRule: DashboardFilterRule,
-    newValue: string,
+    newValues: string[],
 ) => {
     const synced = applySelectionToTabFilters(
         tabFilters,
@@ -99,7 +99,7 @@ const syncAndCascade = async (
             {
                 location: { scope: 'tab', tabUuid: TAB_B },
                 rule: receivedRule,
-                newValue,
+                newValues,
             },
         ],
         projectUuid,
@@ -162,7 +162,7 @@ describe('categoryFilters cross tab inheritance', () => {
         const { tabFilters: next } = await syncAndCascade(
             tabFilters,
             sourceRule,
-            'new',
+            ['new'],
         );
 
         const tabB = next[TAB_B];
@@ -202,7 +202,7 @@ describe('categoryFilters cross tab inheritance', () => {
         const { tabFilters: next } = await syncAndCascade(
             tabFilters,
             sourceRule,
-            'new',
+            ['new'],
         );
 
         // 没有确认值（作者没配默认值）→ 不请求仓库，保持「任何值」
@@ -238,7 +238,7 @@ describe('categoryFilters cross tab inheritance', () => {
         const { tabFilters: next } = await syncAndCascade(
             tabFilters,
             sourceRule,
-            'new',
+            ['new'],
         );
 
         expect(api).not.toHaveBeenCalled();
@@ -307,7 +307,7 @@ describe('categoryFilters cross tab inheritance', () => {
         const { tabFilters: next } = await syncAndCascade(
             tabFilters,
             sourceRule,
-            '',
+            [],
         );
 
         // 父级没值 → 子级清空，避免「父级空、子级还留着旧值」

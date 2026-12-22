@@ -308,7 +308,7 @@ describe('入口解析结束后的候选可用性上报', () => {
         const result = await updateCategoryFilterCascadeAsync(
             filters,
             { ...categoryRule(['酱油']), values: ['酱油'] },
-            '酱油',
+            ['酱油'],
             projectUuid,
             dashboardContext,
             {
@@ -362,7 +362,7 @@ describe('入口解析结束后的候选可用性上报', () => {
                 tabFilters: { [TAB_UUID]: asFilters([tabProbe]) },
             },
             categoryRule(['酱油']),
-            '酱油',
+            ['酱油'],
             projectUuid,
             dashboardContext,
             { activeTabUuid: TAB_UUID, onCandidateAvailability },

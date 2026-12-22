@@ -10,7 +10,7 @@ import {
     clearFieldSearchCacheForTests,
     createCategoryRequestSession,
     findParentCategoryEntry,
-    getCategoryFilterUpdateValue,
+    getCategoryFilterUpdateValues,
     getCategoryFiltersSignature,
     initializeCategoryFiltersAsync,
     shouldCascadeCategoryFilterUpdate,
@@ -266,7 +266,7 @@ describe('categoryFilters cross scope', () => {
                     tabFilters: {},
                 },
                 g1,
-                'P2',
+                ['P2'],
                 projectUuid,
                 dashboardContext,
             );
@@ -316,7 +316,7 @@ describe('categoryFilters cross scope', () => {
                     tabFilters: { [TAB_UUID]: asFilters([t3]) },
                 },
                 g2,
-                'C2',
+                ['C2'],
                 projectUuid,
                 dashboardContext,
             );
@@ -376,7 +376,7 @@ describe('categoryFilters cross scope', () => {
                     tabFilters: { [TAB_UUID]: asFilters([t3]) },
                 },
                 g2,
-                'C2',
+                ['C2'],
                 projectUuid,
                 dashboardContext,
                 { session },
@@ -431,7 +431,7 @@ describe('categoryFilters cross scope', () => {
                     tabFilters: { [TAB_UUID]: asFilters([t3, t4]) },
                 },
                 t3,
-                'T2',
+                ['T2'],
                 projectUuid,
                 dashboardContext,
             );
@@ -482,7 +482,7 @@ describe('categoryFilters cross scope', () => {
                     tabFilters: { [TAB_UUID]: asFilters([t2, t3]) },
                 },
                 g1,
-                null,
+                [],
                 projectUuid,
                 dashboardContext,
             );
@@ -550,7 +550,7 @@ describe('categoryFilters cross scope', () => {
                     tabFilters: { [TAB_UUID]: asFilters([t3, t4]) },
                 },
                 g2,
-                null,
+                [],
                 projectUuid,
                 dashboardContext,
             );
@@ -743,9 +743,9 @@ describe('shouldCascadeCategoryFilterUpdate', () => {
     });
 
     it('treats a cleared category filter as no value', () => {
-        expect(getCategoryFilterUpdateValue(clearedCategory)).toBeNull();
+        expect(getCategoryFilterUpdateValues(clearedCategory)).toEqual([]);
         expect(
-            getCategoryFilterUpdateValue(
+            getCategoryFilterUpdateValues(
                 categoryFilter({
                     id: 'g1',
                     fieldId: 'cls_1',
@@ -753,7 +753,7 @@ describe('shouldCascadeCategoryFilterUpdate', () => {
                     values: ['P1'],
                 }),
             ),
-        ).toBe('P1');
+        ).toEqual(['P1']);
     });
 
     it('does not cascade for non category filters, temporary filters or edit mode', () => {
@@ -864,7 +864,7 @@ describe('categoryFilters screenshot scenario', () => {
         const result = await updateCrossScopeCategoryCascadeAsync(
             layers,
             layers.globalFilters.dimensions[0],
-            '乳制品',
+            ['乳制品'],
             projectUuid,
             dashboardContext,
         );
@@ -927,7 +927,7 @@ describe('categoryFilters screenshot scenario', () => {
         const result = await updateCrossScopeCategoryCascadeAsync(
             layers,
             layers.globalFilters.dimensions[0],
-            '乳制品',
+            ['乳制品'],
             projectUuid,
             dashboardContext,
         );
@@ -981,7 +981,7 @@ describe('categoryFilters screenshot scenario', () => {
         const result = await updateCrossScopeCategoryCascadeAsync(
             layers,
             layers.globalFilters.dimensions[0],
-            '乳制品',
+            ['乳制品'],
             projectUuid,
             dashboardContext,
         );
@@ -1029,7 +1029,7 @@ describe('categoryFilters screenshot scenario', () => {
         const result = await updateCrossScopeCategoryCascadeAsync(
             layers,
             layers.globalFilters.dimensions[0],
-            '乳制品',
+            ['乳制品'],
             projectUuid,
             dashboardContext,
         );
@@ -1059,7 +1059,7 @@ describe('categoryFilters screenshot scenario', () => {
         const result = await updateCrossScopeCategoryCascadeAsync(
             layers,
             layers.globalFilters.dimensions[0],
-            '乳制品',
+            ['乳制品'],
             projectUuid,
             dashboardContext,
             { onResolutionIssue },
@@ -1117,7 +1117,7 @@ describe('category cascade parent scope fallback', () => {
                 tabFilters: { [TAB_UUID]: asFilters([t2]) },
             },
             g1,
-            '乳制品',
+            ['乳制品'],
             projectUuid,
             dashboardContext,
         );
@@ -1156,7 +1156,7 @@ describe('category cascade parent scope fallback', () => {
                 tabFilters: { [TAB_UUID]: asFilters([t2]) },
             },
             g1,
-            '乳制品',
+            ['乳制品'],
             projectUuid,
             dashboardContext,
         );
@@ -1229,7 +1229,7 @@ describe('updateCrossScopeCategoryCascadeAsync active tab scoping', () => {
         const result = await updateCrossScopeCategoryCascadeAsync(
             layers,
             layers.globalFilters.dimensions[0],
-            '乳制品',
+            ['乳制品'],
             projectUuid,
             dashboardContext,
             { activeTabUuid: TAB_UUID },
@@ -1254,7 +1254,7 @@ describe('updateCrossScopeCategoryCascadeAsync active tab scoping', () => {
         const result = await updateCrossScopeCategoryCascadeAsync(
             layers,
             layers.globalFilters.dimensions[0],
-            '乳制品',
+            ['乳制品'],
             projectUuid,
             dashboardContext,
             { activeTabUuid: 'tab-does-not-exist' },
@@ -1343,7 +1343,7 @@ describe('category cascade across denormalized marts', () => {
                 tabFilters: { [TAB_UUID]: asFilters([tabL2]) },
             },
             globalL1,
-            '食品',
+            ['食品'],
             projectUuid,
             dashboardContext,
             { activeTabUuid: TAB_UUID },
@@ -1404,7 +1404,7 @@ describe('category cascade across denormalized marts', () => {
                 tabFilters: { [TAB_UUID]: asFilters([tabL2, tabL3]) },
             },
             tabL2,
-            '乳制品',
+            ['乳制品'],
             projectUuid,
             dashboardContext,
             { activeTabUuid: TAB_UUID },
@@ -1467,7 +1467,7 @@ describe('tab-only cascade (no global filters) via updateCategoryFilterCascadeAs
         return updateCategoryFilterCascadeAsync(
             tabFiltersForTab,
             l1,
-            '沙宣',
+            ['沙宣'],
             projectUuid,
             dashboardContext,
             {
