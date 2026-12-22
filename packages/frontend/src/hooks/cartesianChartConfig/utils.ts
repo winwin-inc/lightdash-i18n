@@ -441,6 +441,87 @@ export const mergeExistingAndExpectedSeries = ({
     );
 };
 
+/**
+ * 渲染期继承「指标级改名」——只影响图例 / 提示框显示的名字，不写回配置、不落库。
+ *
+ * 现象：看板默认筛选下图例是用户起的名字，切换筛选（换一个分组值）后回落成
+ * 默认的「[分组值] 指标名」。
+ *
+ * 成因：改名写在那一条系列上（系列 = 指标 × 分组值）。换分组值后是另一条系列，
+ * mergeExistingAndExpectedSeries 只在 简单 ↔ 单条分组 之间携带改名，
+ * 逐值 pivot → 新分组值不继承。
+ *
+ * 规则：某指标当前只渲染一条系列，且该指标下所有带改名的系列名字一致时，
+ * 这条系列显示该改名。以下情况不处理，保持原样：
+ * - 该指标展开出多条系列（同名会让 ECharts 把图例合并成一个开关）；
+ * - 该指标下改名不一致（逐值起了不同的名字，无法判断继承哪个）；
+ * - 基准线指标（按 x 轴合并成一条参考线，有自己的携带规则）。
+ *
+ * allSeries 需传入含 isFilteredOut 系列的完整列表：改名通常在「被筛掉的那个
+ * 分组值」的系列上。纯函数，无需继承时原样返回入参引用（保持 memo 稳定）。
+ */
+export const withInheritedSeriesNames = <T extends CartesianChart>(
+    chart: T,
+    allSeries: Series[] | undefined,
+): T => {
+    const series = chart.eChartsConfig?.series;
+    if (!series || series.length === 0 || !allSeries) return chart;
+
+    const baselineFieldIds = chart.layout.baselineFieldIds ?? [];
+    const isInheritable = (serie: Series) =>
+        !baselineFieldIds.includes(serie.encode.yRef.field) &&
+        !isBaselineMergedPivotValues(serie.encode.yRef.pivotValues);
+
+    // 每个指标实际渲染几条系列（hidden 的系列不会进 ECharts，不计）
+    const renderedCountByField = series.reduce<Map<string, number>>(
+        (acc, serie) => {
+            if (!serie.hidden) {
+                const { field } = serie.encode.yRef;
+                acc.set(field, (acc.get(field) ?? 0) + 1);
+            }
+            return acc;
+        },
+        new Map(),
+    );
+
+    // 指标 → 该指标下一致的改名；undefined = 没有改名，或改名不一致
+    const inheritedNameByField = allSeries.reduce<
+        Map<string, string | undefined>
+    >((acc, serie) => {
+        const { field } = serie.encode.yRef;
+        if (serie.name === undefined || !isInheritable(serie)) return acc;
+        if (!acc.has(field)) {
+            acc.set(field, serie.name);
+        } else if (acc.get(field) !== serie.name) {
+            acc.set(field, undefined);
+        }
+        return acc;
+    }, new Map());
+
+    let inherited = false;
+    const seriesWithNames = series.map((serie) => {
+        const { field } = serie.encode.yRef;
+        if (
+            serie.name !== undefined ||
+            serie.hidden ||
+            !isInheritable(serie) ||
+            renderedCountByField.get(field) !== 1
+        ) {
+            return serie;
+        }
+        const name = inheritedNameByField.get(field);
+        if (name === undefined) return serie;
+        inherited = true;
+        return { ...serie, name };
+    });
+
+    if (!inherited) return chart;
+    return {
+        ...chart,
+        eChartsConfig: { ...chart.eChartsConfig, series: seriesWithNames },
+    };
+};
+
 export const getSeriesGroupedByField = (series: Series[]) => {
     const seriesGroupMap = series.reduce<
         Record<string, { index: number; value: Series[] }>

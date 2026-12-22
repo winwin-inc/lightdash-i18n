@@ -70,6 +70,7 @@ import { EMPTY_X_AXIS } from '../cartesianChartConfig/useCartesianChartConfig';
 import {
     getSeriesSortDirection,
     getStackSeriesSortDirection,
+    withInheritedSeriesNames,
     type SeriesSortDirection,
 } from '../cartesianChartConfig/utils';
 import {
@@ -4198,10 +4199,22 @@ const useEchartsCartesianConfig = (
     const theme = useMantineTheme();
     const isMobile = useMediaQuery('(max-width: 768px)');
 
-    const validCartesianConfig = useMemo(() => {
-        if (!isCartesianVisualizationConfig(visualizationConfig)) return;
-        return visualizationConfig.chartConfig.validConfig;
-    }, [visualizationConfig]);
+    // 改名（图例名）按「指标」生效：换一个分组值后该指标只渲染一条系列时，
+    // 显示同指标下已有的改名。只在渲染层解析，不写回配置（保存仍按系列原样存）。
+    const cartesianChartConfig = isCartesianVisualizationConfig(
+        visualizationConfig,
+    )
+        ? visualizationConfig.chartConfig
+        : undefined;
+    const validSeriesConfig = cartesianChartConfig?.validConfig;
+    const allConfigSeries = cartesianChartConfig?.dirtyEchartsConfig?.series;
+    const validCartesianConfig = useMemo(
+        () =>
+            validSeriesConfig
+                ? withInheritedSeriesNames(validSeriesConfig, allConfigSeries)
+                : undefined,
+        [validSeriesConfig, allConfigSeries],
+    );
 
     const tooltipConfig = useMemo(() => {
         if (!isCartesianVisualizationConfig(visualizationConfig)) return;
