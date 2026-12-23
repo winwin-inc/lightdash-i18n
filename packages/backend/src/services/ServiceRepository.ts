@@ -17,6 +17,7 @@ import { ContentService } from './ContentService/ContentService';
 import { CsvService } from './CsvService/CsvService';
 import { DashboardService } from './DashboardService/DashboardService';
 import { DownloadFileService } from './DownloadFileService/DownloadFileService';
+import { FavoritesService } from './FavoritesService/FavoritesService';
 import { FeatureFlagService } from './FeatureFlag/FeatureFlagService';
 import { GdriveService } from './GdriveService/GdriveService';
 import { GithubAppService } from './GithubAppService/GithubAppService';
@@ -95,6 +96,7 @@ interface ServiceManifest {
     csvService: CsvService;
     dashboardService: DashboardService;
     downloadFileService: DownloadFileService;
+    favoritesService: FavoritesService;
     gitIntegrationService: GitIntegrationService;
     githubAppService: GithubAppService;
     gitlabAppService: GitlabAppService;
@@ -1046,6 +1048,23 @@ export class ServiceRepository
                 new FeatureFlagService({
                     lightdashConfig: this.context.lightdashConfig,
                     featureFlagModel: this.models.getFeatureFlagModel(),
+                }),
+        );
+    }
+
+    public getFavoritesService(): FavoritesService {
+        return this.getService(
+            'favoritesService',
+            () =>
+                new FavoritesService({
+                    analytics: this.context.lightdashAnalytics,
+                    userFavoritesModel:
+                        this.models.getUserFavoritesModel(),
+                    projectModel: this.models.getProjectModel(),
+                    spaceModel: this.models.getSpaceModel(),
+                    savedChartModel: this.models.getSavedChartModel(),
+                    dashboardModel: this.models.getDashboardModel(),
+                    appModel: this.models.getAppModel(),
                 }),
         );
     }

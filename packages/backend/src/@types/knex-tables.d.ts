@@ -249,6 +249,10 @@ import {
     UserDashboardCategoryTableName,
 } from '../database/entities/userDashboardCategory';
 import {
+    UserFavoritesTable,
+    UserFavoritesTableName,
+} from '../database/entities/userFavorites';
+import {
     ProjectUserWarehouseCredentialPreferenceTable,
     ProjectUserWarehouseCredentialPreferenceTableName,
     UserWarehouseCredentialsTable,
@@ -432,6 +436,7 @@ declare module 'knex/types/tables' {
         [ChangesetsTableName]: ChangesetsTable;
         [ChangesTableName]: ChangesTable;
         [UserDashboardCategoryTableName]: UserDashboardCategoryTable;
+    [UserFavoritesTableName]: UserFavoritesTable;
         [AppsTableName]: AppsTable;
         [AppVersionsTableName]: AppVersionsTable;
         [AnalyticsAppViewsTableName]: AnalyticsAppViews;

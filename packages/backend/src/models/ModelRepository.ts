@@ -49,6 +49,7 @@ import { SshKeyPairModel } from './SshKeyPairModel';
 import { TagsModel } from './TagsModel';
 import { UserAttributesModel } from './UserAttributesModel';
 import { UserDashboardCategoryModel } from './UserDashboardCategoryModel';
+import { UserFavoritesModel } from './UserFavoritesModel';
 import { UserModel } from './UserModel';
 import { UserWarehouseCredentialsModel } from './UserWarehouseCredentials/UserWarehouseCredentialsModel';
 import { ValidationModel } from './ValidationModel/ValidationModel';
@@ -98,6 +99,7 @@ export type ModelManifest = {
     sshKeyPairModel: SshKeyPairModel;
     userAttributesModel: UserAttributesModel;
     userDashboardCategoryModel: UserDashboardCategoryModel;
+    userFavoritesModel: UserFavoritesModel;
     userModel: UserModel;
     userWarehouseCredentialsModel: UserWarehouseCredentialsModel;
     warehouseAvailableTablesModel: WarehouseAvailableTablesModel;
@@ -412,6 +414,13 @@ export class ModelRepository
         return this.getModel(
             'pinnedListModel',
             () => new PinnedListModel({ database: this.database }),
+        );
+    }
+
+    public getUserFavoritesModel(): UserFavoritesModel {
+        return this.getModel(
+            'userFavoritesModel',
+            () => new UserFavoritesModel({ database: this.database }),
         );
     }
 
