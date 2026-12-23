@@ -329,6 +329,7 @@ export async function getEnterpriseAppArguments(): Promise<EnterpriseAppArgument
                         models.getOrganizationWarehouseCredentialsModel(),
                     projectOperationLogService:
                         repository.getProjectOperationLogService(),
+                    projectCompileLogModel: models.getProjectCompileLogModel(),
                     dashboardService: repository.getDashboardService(),
                 }),
             instanceConfigurationService: ({
@@ -402,6 +403,7 @@ export async function getEnterpriseAppArguments(): Promise<EnterpriseAppArgument
                     permissionsService: repository.getPermissionsService(),
                     projectOperationLogService:
                         repository.getProjectOperationLogService(),
+                    projectCompileLogModel: models.getProjectCompileLogModel(),
                     dashboardService: repository.getDashboardService(),
                 }),
             cacheService: ({ models, clients }) =>

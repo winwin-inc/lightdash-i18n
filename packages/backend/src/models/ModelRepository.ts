@@ -30,6 +30,7 @@ import { OrganizationModel } from './OrganizationModel';
 import { OrganizationWarehouseCredentialsModel } from './OrganizationWarehouseCredentialsModel';
 import { PasswordResetLinkModel } from './PasswordResetLinkModel';
 import { PinnedListModel } from './PinnedListModel';
+import { ProjectCompileLogModel } from './ProjectCompileLogModel';
 import { ProjectModel } from './ProjectModel/ProjectModel';
 import { ProjectOperationLogModel } from './ProjectOperationLogModel/ProjectOperationLogModel';
 import { ProjectParametersModel } from './ProjectParametersModel';
@@ -85,6 +86,7 @@ export type ModelManifest = {
     passwordResetLinkModel: PasswordResetLinkModel;
     personalAccessTokenModel: PersonalAccessTokenModel;
     pinnedListModel: PinnedListModel;
+    projectCompileLogModel: ProjectCompileLogModel;
     projectModel: ProjectModel;
     projectOperationLogModel: ProjectOperationLogModel;
     resourceViewItemModel: ResourceViewItemModel;
@@ -651,6 +653,13 @@ export class ModelRepository
         return this.getModel(
             'queryHistoryModel',
             () => new QueryHistoryModel({ database: this.database }),
+        );
+    }
+
+    public getProjectCompileLogModel(): ProjectCompileLogModel {
+        return this.getModel(
+            'projectCompileLogModel',
+            () => new ProjectCompileLogModel({ database: this.database }),
         );
     }
 

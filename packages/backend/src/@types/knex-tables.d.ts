@@ -77,6 +77,10 @@ import {
     PinnedSpaceTableName,
 } from '../database/entities/pinnedList';
 import {
+    ProjectCompileLogTable,
+    ProjectCompileLogTableName,
+} from '../database/entities/projectCompileLog';
+import {
     ProjectMembershipsTable,
     ProjectMembershipsTableName,
 } from '../database/entities/projectMemberships';
@@ -336,6 +340,7 @@ declare module 'knex/types/tables' {
         [WarehouseCredentialTableName]: WarehouseCredentialTable;
         [UserWarehouseCredentialsTableName]: UserWarehouseCredentialsTable;
         [ProjectUserWarehouseCredentialPreferenceTableName]: ProjectUserWarehouseCredentialPreferenceTable;
+        [ProjectCompileLogTableName]: ProjectCompileLogTable;
         [ProjectTableName]: ProjectTable;
         [SavedChartsTableName]: SavedChartTable;
         [SavedChartVersionsTableName]: SavedChartVersionsTable;
