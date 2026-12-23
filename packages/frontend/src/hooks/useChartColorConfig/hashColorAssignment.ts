@@ -174,6 +174,38 @@ const ciede2000 = (lab1: Lab, lab2: Lab): number => {
 };
 
 /**
+ * ΔE00 成对缓存：分配是 O(S²·候选) 的比较密集路径，同一对颜色（同一对
+ * Lab）在多候选扫描、跨图/多次重算里被反复重算，查表命中即可跳过
+ * ciede2000 本体。以 Lab 对象身份作 key（WeakMap）：getLab 对同一规范化
+ * 颜色恒返回同一对象引用，对象身份等价于颜色身份。注意缓存值实际是
+ * 常驻的：内层 Map 的 key 就是 labCache 里永不回收的 Lab，所以条目数
+ * 以「不同颜色数²」为上界（调色板 + 兜底格点 + 细搜候选，几百种），
+ * 量级在低 MB，可接受。ΔE00 对称
+ * （ΔE(a,b) === ΔE(b,a)），正反两个方向都写入，任一方向查询都命中，
+ * 返回值与直接计算逐位一致（纯查表包装，不改任何数学）。
+ */
+const pairDistanceCache = new WeakMap<Lab, Map<Lab, number>>();
+
+const setPairDistance = (lab1: Lab, lab2: Lab, distance: number): void => {
+    let pairs = pairDistanceCache.get(lab1);
+    if (!pairs) {
+        pairs = new Map();
+        pairDistanceCache.set(lab1, pairs);
+    }
+    pairs.set(lab2, distance);
+};
+
+/** ciede2000 的查表包装：所有调用方必须走这里，禁止绕过缓存直接重算。 */
+const ciede2000Cached = (lab1: Lab, lab2: Lab): number => {
+    const cached = pairDistanceCache.get(lab1)?.get(lab2);
+    if (cached !== undefined) return cached;
+    const distance = ciede2000(lab1, lab2);
+    setPairDistance(lab1, lab2, distance);
+    if (lab1 !== lab2) setPairDistance(lab2, lab1, distance);
+    return distance;
+};
+
+/**
  * 可解析色按 CIEDE2000 感知色差；无效色回落到规范化字符串
  * （相同为 0，否则视为足够远）。导出名、参数、返回类型与旧版一致。
  */
@@ -181,7 +213,7 @@ export const colorDifference = (color1: string, color2: string): number => {
     const lab1 = getLab(color1);
     const lab2 = getLab(color2);
     if (lab1 && lab2) {
-        return ciede2000(lab1, lab2);
+        return ciede2000Cached(lab1, lab2);
     }
     return normalizeColor(color1) === normalizeColor(color2)
         ? 0
@@ -298,7 +330,7 @@ class UsedColorTracker {
         let min = Number.POSITIVE_INFINITY;
         for (const usedLab of this.labs) {
             if (!usedLab) continue;
-            const d = ciede2000(lab, usedLab);
+            const d = ciede2000Cached(lab, usedLab);
             if (d < min) {
                 min = d;
                 if (min < abortBelow) return min;

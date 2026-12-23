@@ -1306,9 +1306,77 @@ describe('感知色差度量与近重复回归', () => {
                 palette.forEach((original) => {
                     expect(
                         colorDifference(variant!, original),
-                    ).toBeGreaterThanOrEqual(5);
-                });
+                ).toBeGreaterThanOrEqual(5);
             });
         });
     });
+});
+
+describe('ciede2000 成对缓存不变量（经公共 API）', () => {
+    test('colorDifference：重复调用数值逐位一致，且 ΔE(a,b) === ΔE(b,a)', () => {
+        const pairs: Array<[string, string]> = [
+            ['#ff0000', '#ff0004'], // 极近色
+            ['#ffff00', '#ecec13'], // 历史撞色对（近）
+            ['#5470c6', '#5470d2'], // 同色相近色
+            ['#ff0000', '#00ff00'], // 远色
+            ['#000000', '#ffffff'], // 最远端点
+            ['#5470c6', '#91cc75'], // 调色板相邻色
+        ];
+        pairs.forEach(([a, b]) => {
+            const cold = colorDifference(a, b);
+            expect(colorDifference(a, b)).toBe(cold); // 热路径查表
+            expect(colorDifference(b, a)).toBe(cold); // 对称
+            expect(colorDifference(a, b)).toBe(cold); // 再查仍一致
+        });
+    });
+
+    test('colorDifference：全矩阵冷算后交叉（含反向）重查仍逐位一致', () => {
+        const colors = ['#ea7ccc', '#fc8452', '#9a60b4', '#3ba272', '#5470c6'];
+        const cold = colors.map((a) =>
+            colors.map((b) => colorDifference(a, b)),
+        );
+        for (let i = 0; i < colors.length; i++) {
+            for (let j = 0; j < colors.length; j++) {
+                expect(colorDifference(colors[i]!, colors[j]!)).toBe(
+                    cold[i]![j]!,
+                );
+                expect(colorDifference(colors[j]!, colors[i]!)).toBe(
+                    cold[i]![j]!,
+                );
+            }
+        }
+    });
+
+    test('createChartColorAllocator：同实例重复 resolve 稳定，缓存冷/热两次分配逐 key 一致', () => {
+        const keys = Array.from({ length: 60 }, (_, i) => `缓存钉子系列-${i}`);
+        const cold = createChartColorAllocator({
+            colorPalette: PALETTE,
+            seedAssignments: {},
+        });
+        const baseline = keys.map((key) => cold.resolve(key) as string);
+
+        keys.forEach((key, i) => {
+            expect(cold.resolve(key)).toBe(baseline[i]); // 同实例重复取色
+        });
+
+        // 上一轮已把相关色对全部灌进缓存（热），新建分配器逐 key 复算，
+        // 结果必须与冷缓存时完全一致（缓存不得改变任何分配决策）。
+        const warm = createChartColorAllocator({
+            colorPalette: PALETTE,
+            seedAssignments: {},
+        });
+        keys.forEach((key, i) => {
+            expect(warm.resolve(key)).toBe(baseline[i]);
+        });
+    });
+
+    test('createChartColorAllocator：非空种子命中时返回种子色', () => {
+        const allocator = createChartColorAllocator({
+            colorPalette: PALETTE,
+            seedAssignments: { '种子系列A': '#5470c6' },
+        });
+        expect(allocator.resolve('种子系列A')).toBe('#5470c6');
+        expect(allocator.resolve('种子系列A')).toBe('#5470c6');
+    });
+});
 });
