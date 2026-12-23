@@ -163,7 +163,7 @@ pnpm -F backend rollback-last
 -   **聚焦测试**：只跑与改动直接相关的单文件/单用例测试（详见 `.agents/rules/testing-discipline.md` 与 `.agents/skills/focused-testing/SKILL.md`）；全量 test/lint/typecheck 由主控收尾统一执行，worker 不做批量验证
 -   frontend vitest 冷启动极慢（重插件 transform 40min+、默认堆会 OOM），必须按 focused-testing 技能中的方式探路；所有验证命令必须带 `timeout`
 -   环境性失败同类最多重试 2 次，之后必须上报，禁止蛮试
--   多 agent 派发/验收/生成物同步流程见 `.agents/rules/multi-agent.md`；给既有组件新增 context 依赖时必须同步检查其既有测试的 Provider mock
+-   给既有组件新增 context 依赖时必须同步检查其既有测试的 Provider mock
 -   提交信息：标题 `type(scope): 摘要` ≤ 50 字符（硬上限 72），细节、原因、影响写正文（每行 ≤ 72 字符）；详见 `.agents/rules/commits.md`
 -   **Tag / 发布（强制）**：任何 `git tag`、tag 推送与删除、推 `main` 分支，都**必须先得到用户明确许可**；tag push 会触发 `build-docker-with-i18n` 镜像构建，删 tag 不会撤销已触发的 run 或已推镜像；详见 `.agents/rules/release-tags.md` 与 `.agents/skills/release-tagging/SKILL.md`
 -   **k8s-config（强制）**：**禁止修改 `k8s-config` 里任何 `image:` 版本号**（发版/重启流程会自动写入，手改无效且会把环境指错）；只改 ConfigMap env / Secret / 路由，改完靠 `rollout restart` 生效；详见 `.agents/rules/k8s-config.md`
