@@ -1,7 +1,8 @@
 # 看板切换 Tab 卡顿排查（品牌分析 · 第二次切换才卡）
 
 > 状态：**根因已定位；P0-A（色差缓存）与 P0-B（切 Tab 不重渲染图表）已实施**，
-> 待 `pnpm install` 恢复依赖后补 targeted typecheck、线上录 trace 复验；P1 未做（2026-12-23）。
+> 已通过 typecheck / 测试 / 独立审查并随 v2.8.13 发布；P1 未做。
+> 第二轮（trace 2，另一看板）定位到「面板重挂」路径，见 §7（2026-12-23）。
 > 排查对象：<https://x.brandct.com/projects/2550d32d-…/dashboards/b9c2444d-…/view/tabs/b04fe799-…>
 > 现象：切到「品牌分析」Tab 会卡；第一次切到 Tab 2 正常，第二次切才卡；别的看板不卡。
 > 证据：`Trace-20261223T095037.json.gz`（Chrome DevTools Performance，24s，含 3 次切 Tab 点击，带 CPU 采样）。
@@ -132,3 +133,53 @@ useEchartsCartesianConfig ─ useMemo(stackedSeriesResult, :4378)
 | `packages/frontend/src/pages/Dashboard.tsx` | 658-682 | `handleAddTiles`（依赖 `activeTab`） |
 | `packages/frontend/src/hooks/dashboard/useDashboardChartReadyQuery.ts` | 368-407, 471-473 | tile 查询 key、`refetchOnMount:false` |
 | `packages/frontend/src/components/SimpleChart/index.tsx` | 256-282 | `onEvents` 内联对象（次要） |
+
+---
+
+## 7. 第二轮：另一看板「切回更卡」（trace 2，2026-12-23）
+
+看板：`dc234986…/view/tabs/0fd5b423…`，本地 dev 构建（React 开发模式 + DevTools Profiler 开着，绝对耗时比线上大 2–5 倍，看占比）。
+三次点击对应三个 React 任务：首次进 2.9s → 切到 Tab 3 1.6s → 切回 3.1s，**每次都是全量挂载**。
+
+### 7.1 关键事实：线上 `dashboard-tabs-in-memory` 是关的
+
+```
+x.brandct.com / x.pre.banmahui.cn / 本地代理
+  GET /api/v2/feature-flag/dashboard-tabs-in-memory → enabled: false
+```
+
+代码默认 `true`（`docker-compose.yml`），但 k8s-config 的 backend ConfigMap 里没有 `DASHBOARD_TABS_IN_MEMORY`
+（其它 v2 开关同样未配）。关着时 `DashboardTabs/index.tsx` 的 `visitedTabsRef` 只留当前 Tab，
+**每次切换 = 旧面板整体卸载 + 新面板整体重挂**（ECharts dispose → init → 首次 setOption，几十个 hook 重新 mount）。
+trace 2 里第二次切回 `e2.init` 300ms、`mountMemo` 534ms 即为证据。
+后果：P0-B「不重渲染已挂载面板」在线上**无面板可保留**，不起作用；P0-A 仍有效（取色 `ciede2000` 从 3.8s 降到 0）。
+
+> 打开该 flag 是让 P0-B 生效的前提，也是代码的设计意图（`4fe56900d`，2026-09）。
+> 用户决定**暂不改配置**；要开需先在测试环境验证内存与「面板常驻」下的状态保留。
+
+### 7.2 首次挂载成本去向（click3 窗口 3.1s，dev 构建）
+
+| 项 | 耗时 | 处置 |
+| --- | --- | --- |
+| React 渲染 + commit（全是 mount） | ~1.9s | 面板重挂的固有成本；开 flag 后切回不再发生 |
+| `e2.setOption`（新实例首次） | 800ms | 同上 |
+| `backfillDashboardFilterRulesTileTargets` | 388ms | **已修（§7.3）** |
+| `sleep`/`setTimeout`/`clearTimeout`（react-query `notifyManager` 调度） | ~1.0s | dev 构建放大，生产小得多；不动 |
+| DevTools Profiler（`startProfilerTimer`） | 1.9s inclusive | 录制开销，非应用 |
+| `calculateWidthText`（每张图 3–4 次 `createElement + clientWidth` 强制同步布局） | 141ms | 待办：按文本缓存 + 复用测量 span（6 个调用点） |
+
+### 7.3 已修：筛选规则 `tileTargets` 回填按 tile 计算（`4713e78fd`）
+
+每个 tile 对全部 tile 做一次 backfill（`allFields` flatMap + 每条规则线性 `find` + 为每条规则算**所有** tile 的默认目标），
+而 `getDashboardFilterRulesForTile` 只读本 tile 那一条 → O(规则 × 全部字段 × tile 数) 每 tile。
+新增 `getDashboardFilterRulesForTileWithBackfill`：字段按 `fieldId` 建一次索引（保留首个匹配以保持顺序），默认目标只为本 tile 解析；
+与旧路径 `toStrictEqual` 逐字段等价（含 disabled 类目、`needsExplicitTileOverride`、`undefined` map、重复 fieldId 跨 tile）。
+保留的一条等价分支：规则完全没有 `tileTargets` 时仍重建全量默认目标（旧实现会把它附在输出上）；只对从未配置过目标的规则触发，不劣于旧路径。
+
+### 7.4 下一轮候选（按收益）
+
+1. 开 `DASHBOARD_TABS_IN_MEMORY`（配置，先测试环境）：切回零成本。
+2. `calculateWidthText` 缓存 + 单一测量 span（~100–150ms/次挂载）。
+3. `SimpleChart` `onEvents`/`style` memo + `LightdashECharts` 引用比较 memo（去掉 echarts-for-react 每次更新的事件重绑与 option 深比较）。
+4. `VisualizationProvider` value 稳定化（普通 `useContext` → 任何 tile 重渲染都带着整图消费者重跑）。
+5. 大系列图走 canvas 渲染器 / merge 模式更新（压 `setOption` 本身）。
