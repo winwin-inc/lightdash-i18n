@@ -48,7 +48,7 @@
 | [本仓 CLI 使用流程](./cli/cli-standalone-usage.md) | 安装指定版本、`download` / `upload`、校验 |
 | [看板 YAML 与同步说明](./cli/dashboard-sync-current-cli-usage.md) | 本仓 YAML 扩展字段、权限、与官方 CLI 的差异 |
 | [as-code 往返覆盖矩阵](./cli/as-code-coverage.md) | 按 CHANGELOG 盘点看板/图表/筛选器哪些能力能往返、哪些不进 as-code |
-| [内容即代码开发闭环实施计划](./cli/content-as-code-dev-plan.md) | 图表/看板 as-code：CLI + 服务端校验 + MCP 写工具（**待开发**） |
+| [内容即代码开发闭环实施计划](./cli/content-as-code-dev-plan.md) | 图表/看板 as-code：CLI + 服务端校验 + MCP 写工具（**部分已实施**：P0 CLI `upload --validate`/`delete`/`diff`、P1 schema 导出已落地） |
 | [msy-x-cli 设计文档](./cli/msy-x-cli-design.md) | **对外 · 自包含**：命令面、鉴权、输出与退出码、豆包 CLI 连接器契约（0.1.0） |
 | [msy-x-cli 使用手册](./cli/msy-x-cli-usage.md) | **对外 · 自包含**：安装、OAuth / PAT 登录、站点切换、常用命令、排错（0.1.0） |
 | [msy-x-cli 开发计划](./cli/msy-x-cli-dev-plan.md) | **内部**：包结构、分阶段任务、测试、发版流程与 CDN 基线 |
@@ -96,6 +96,12 @@
 |------|------|
 | [上游 3.x 新功能评估](./v3/v3-upstream-evaluation.md) | 3.0 跳版性质（pre-aggregates 唯一破坏性变更）、2.57.0 → 3.208.0 新功能全景与 PR 对照、工具链差距、P0/P1/暂缓建议（**草案**） |
 | [用户分组现状与上游增量](./v3/v3-user-groups-status.md) | **已实施（默认关闭）**：三层能力盘点、`GROUPS_ENABLED` 启用链、上游 3.179 常开后增量对照与决策建议 |
+
+## v2/ — V2 上游对齐迁移
+
+| 文档 | 说明 |
+|------|------|
+| [上游 2.57 后端接口缺口盘点](./v2/v2-backend-api-gaps.md) | fork 相对上游 2.57.0 缺失的后端 Controller 分级：建议补齐 / 已等价实现 / 放弃，附迁移成本（**草案**） |
 
 ## features/ — 其他产品能力
 

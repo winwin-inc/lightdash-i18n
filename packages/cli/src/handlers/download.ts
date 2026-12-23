@@ -14,6 +14,7 @@ import {
     LightdashError,
     PromotionAction,
     PromotionChanges,
+    ValidationTarget,
     type SqlChartAsCode,
 } from '@lightdash/common';
 import { promises as fs } from 'fs';
@@ -24,6 +25,7 @@ import { getConfig } from '../config';
 import GlobalState from '../globalState';
 import * as styles from '../styles';
 import { checkLightdashVersion, lightdashApi } from './dbt/apiClient';
+import { validateContent } from './validate';
 import {
     downloadSpaces,
     isSpaceAsCodeFetchError,
@@ -41,6 +43,7 @@ export type DownloadHandlerOptions = {
     languageMap: boolean;
     skipSpaceCreate: boolean;
     includeCharts: boolean;
+    validate?: boolean;
 };
 
 const getDownloadFolder = (customPath?: string): string => {
@@ -936,6 +939,31 @@ export const uploadHandler = async (
         });
 
         logUploadChanges(changes);
+
+        if (options.validate) {
+            const validation = await validateContent(projectId, [
+                ValidationTarget.CHARTS,
+                ValidationTarget.DASHBOARDS,
+            ]);
+
+            if (validation.length === 0) {
+                console.info(`Validation finished without errors`);
+            } else {
+                console.error(
+                    styles.error(
+                        `Validation finished with ${validation.length} errors`,
+                    ),
+                );
+                validation.forEach((error) => {
+                    console.error(
+                        styles.error(
+                            `- ${error.name}: ${error.error}`,
+                        ),
+                    );
+                });
+                process.exitCode = 1;
+            }
+        }
     } catch (error) {
         console.error(
             styles.error(`\nError uploading: ${getErrorMessage(error)}`),

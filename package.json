@@ -159,6 +159,8 @@
         "bump-msyx": "node scripts/bump-msy-x-cli-version.mjs",
         "docs:umami-catalog": "tsx scripts/gen-umami-catalog.ts",
         "check:umami-catalog": "tsx scripts/gen-umami-catalog.ts --check",
+        "export-as-code-schema": "tsx scripts/export-as-code-schema.ts",
+        "check:as-code-schema": "tsx scripts/export-as-code-schema.ts --check",
         "msy-x-cli-build": "pnpm -F msy-x-cli build",
         "msy-x-cli-dev": "pnpm -F msy-x-cli dev",
         "msy-x-cli-typecheck": "pnpm -F msy-x-cli typecheck",

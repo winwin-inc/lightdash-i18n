@@ -1,6 +1,6 @@
 # 图表 / 看板「内容即代码」开发闭环实施计划（平台能力 + 独立资产仓）
 
-> 状态：**待开发**（本文档先于代码）。
+> 状态：**部分已实施**（2026-12-23：P0 CLI 三命令 `upload --validate` / `delete` / `diff` 与 P1 `export-as-code-schema` 已实现，见 `feat/cli-as-code-p0`；P2 资产仓、P3 MCP 写工具、P4 Vega-Lite 批量生成仍未开发）。
 > 分支：本仓库 `dev`（`git switch dev`）。
 > 目标用户：分析师（日常建图、建看板、改内容）+ 交付/治理方（审查变更）。
 > 涉及仓库：本仓 `lightdash-i18n`（fork）→ `packages/cli`、`packages/lightdash-mcp`、`packages/common`、`packages/backend`；**新增独立资产仓**（见 §5）。
