@@ -1661,10 +1661,12 @@ const DashboardProvider: React.FC<
                 });
                 // 没有可执行的任务：不再等待该 Tab 的类目解析
                 if (!tabCategoryPendingSignatureRef.current[targetTabUuid]) {
-                    setPendingTabCategoryResolutions((prev) => ({
-                        ...prev,
-                        [targetTabUuid]: false,
-                    }));
+                    // 仅在确实处于等待中才置 false，避免每次切 Tab 都产生新对象触发多余渲染
+                    setPendingTabCategoryResolutions((prev) =>
+                        prev[targetTabUuid]
+                            ? { ...prev, [targetTabUuid]: false }
+                            : prev,
+                    );
                 }
                 return;
             }

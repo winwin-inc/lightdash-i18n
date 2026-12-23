@@ -1,6 +1,5 @@
 import {
-    backfillDashboardFilterRulesTileTargets,
-    getDashboardFilterRulesForTile,
+    getDashboardFilterRulesForTileWithBackfill,
     type DashboardFilters,
 } from '@lightdash/common';
 import { useMemo } from 'react';
@@ -24,28 +23,21 @@ const useDashboardTabFiltersForTile = (
         const forQuery = (rule: (typeof tabFilters.dimensions)[number]) =>
             prepareDashboardFilterRuleForQuery(rule);
 
-        const dimensions = backfillDashboardFilterRulesTileTargets(
-            tabFilters.dimensions,
-            filterableFieldsByTileUuid,
-        );
-        const metrics = backfillDashboardFilterRulesTileTargets(
-            tabFilters.metrics,
-            filterableFieldsByTileUuid,
-        );
-        const tableCalculations = backfillDashboardFilterRulesTileTargets(
-            tabFilters.tableCalculations,
-            filterableFieldsByTileUuid,
-        );
-
         return {
-            dimensions: getDashboardFilterRulesForTile(
+            dimensions: getDashboardFilterRulesForTileWithBackfill(
                 tileUuid,
-                dimensions,
+                tabFilters.dimensions,
+                filterableFieldsByTileUuid,
             ).map(forQuery),
-            metrics: getDashboardFilterRulesForTile(tileUuid, metrics),
-            tableCalculations: getDashboardFilterRulesForTile(
+            metrics: getDashboardFilterRulesForTileWithBackfill(
                 tileUuid,
-                tableCalculations,
+                tabFilters.metrics,
+                filterableFieldsByTileUuid,
+            ),
+            tableCalculations: getDashboardFilterRulesForTileWithBackfill(
+                tileUuid,
+                tabFilters.tableCalculations,
+                filterableFieldsByTileUuid,
             ),
         };
     }, [tileUuid, tabFilters, filterableFieldsByTileUuid]);

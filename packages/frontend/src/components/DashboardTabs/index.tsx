@@ -15,7 +15,16 @@ import {
 } from '@mantine/core';
 import { IconPlus } from '@tabler/icons-react';
 import cloneDeep from 'lodash/cloneDeep';
-import { memo, useCallback, useMemo, useRef, useState, type FC } from 'react';
+import {
+    memo,
+    useCallback,
+    useMemo,
+    useRef,
+    useState,
+    type CSSProperties,
+    type FC,
+    type ReactNode,
+} from 'react';
 import { Responsive, WidthProvider, type Layout } from 'react-grid-layout';
 import { useLocation, useNavigate } from 'react-router';
 import { v4 as uuid4 } from 'uuid';
@@ -50,11 +59,44 @@ const EMPTY_LAYOUTS: { lg: Layout[]; md: Layout[]; sm: Layout[] } = {
     sm: [],
 };
 
+// 显隐样式拆到薄壳：薄壳自己订阅 activeTab，切换 Tab 时只有薄壳重渲染，
+// 面板本体 memo 命中后整个图表子树不重渲染
+const ACTIVE_TAB_PANEL_STYLE: CSSProperties = { position: 'relative' };
+
+const HIDDEN_TAB_PANEL_STYLE: CSSProperties = {
+    contentVisibility: 'hidden',
+    containIntrinsicSize: 'auto 1px auto 1px',
+    position: 'absolute',
+    width: '100%',
+    pointerEvents: 'none',
+};
+
+type TabPanelShellProps = {
+    tabUuid: string;
+    children: ReactNode;
+};
+
+export const TabPanelShell = memo<TabPanelShellProps>(
+    ({ tabUuid, children }) => {
+        const activeTabUuid = useDashboardContext((c) => c.activeTab?.uuid);
+        const isActive = activeTabUuid === tabUuid;
+        return (
+            <div
+                data-tab-uuid={tabUuid}
+                style={
+                    isActive ? ACTIVE_TAB_PANEL_STYLE : HIDDEN_TAB_PANEL_STYLE
+                }
+            >
+                {children}
+            </div>
+        );
+    },
+);
+
 type TabGridPanelProps = {
     tabUuid: string;
     tiles: DashboardTile[];
     layouts: { lg: Layout[]; md: Layout[]; sm: Layout[] };
-    isActive: boolean;
     isEditMode: boolean;
     locked: boolean;
     gridProps: ReturnType<typeof getResponsiveGridLayoutProps>;
@@ -72,7 +114,6 @@ const TabGridPanel = memo<TabGridPanelProps>(
         tabUuid,
         tiles,
         layouts,
-        isActive,
         isEditMode,
         locked,
         gridProps,
@@ -84,21 +125,7 @@ const TabGridPanel = memo<TabGridPanelProps>(
         onEditTile,
         onAddTiles,
     }) => (
-        <div
-            key={tabUuid}
-            data-tab-uuid={tabUuid}
-            style={
-                isActive
-                    ? { position: 'relative' }
-                    : {
-                          contentVisibility: 'hidden',
-                          containIntrinsicSize: 'auto 1px auto 1px',
-                          position: 'absolute',
-                          width: '100%',
-                          pointerEvents: 'none',
-                      }
-            }
-        >
+        <TabPanelShell tabUuid={tabUuid}>
             <ErrorBoundary>
                 <ResponsiveGridLayout
                     {...gridProps}
@@ -129,10 +156,9 @@ const TabGridPanel = memo<TabGridPanelProps>(
                     ))}
                 </ResponsiveGridLayout>
             </ErrorBoundary>
-        </div>
+        </TabPanelShell>
     ),
     (prevProps, nextProps) => {
-        if (prevProps.isActive !== nextProps.isActive) return false;
         if (prevProps.isEditMode !== nextProps.isEditMode) return false;
         if (prevProps.locked !== nextProps.locked) return false;
         if (prevProps.hiddenTileUuids !== nextProps.hiddenTileUuids)
@@ -142,8 +168,9 @@ const TabGridPanel = memo<TabGridPanelProps>(
             if (prevProps.tiles[i].uuid !== nextProps.tiles[i].uuid)
                 return false;
         }
-        if (nextProps.isActive && prevProps.layouts !== nextProps.layouts)
-            return false;
+        // layouts 变化必须对所有面板生效：隐藏面板不再因重新激活而重渲染，
+        // 否则会一直显示切换前的旧布局
+        if (prevProps.layouts !== nextProps.layouts) return false;
         return true;
     },
 );
@@ -719,10 +746,6 @@ const DashboardTabs: FC<DashboardTabsProps> = ({
                                                               layoutsByTab.get(
                                                                   tab.uuid,
                                                               ) ?? EMPTY_LAYOUTS
-                                                          }
-                                                          isActive={
-                                                              activeTab?.uuid ===
-                                                              tab.uuid
                                                           }
                                                           isEditMode={
                                                               isEditMode

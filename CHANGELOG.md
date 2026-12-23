@@ -7,6 +7,44 @@
 > -   自 **v2.0** 起产品主版本独立编号
 
 
+## v2.8.14 (2026-12-23)
+
+> 本版主题：**v2.8.13 的续修——另一看板切换 Tab 仍卡**。该看板每张图系列不多（取色不是瓶颈），
+> 但 tile 数多、每次切换都是面板整体重挂，首次挂载成本里的筛选规则回填成了大头。
+
+-   **性能：筛选规则 tileTargets 回填按 tile 计算（对外无变化）**
+    -   成因：每个图表 tile 都对全部 tile 做一次 `backfillDashboardFilterRulesTileTargets`——把所有
+        tile 的字段 flatMap 成大数组、每条规则线性 `find`、再为每条规则算出所有 tile 的默认
+        目标；随后 `getDashboardFilterRulesForTile` 只读本 tile 那一条。trace 测得每次切换 388ms
+    -   改法：新增 `getDashboardFilterRulesForTileWithBackfill`，字段按 `fieldId` 建一次索引
+        （保留首个匹配，与原 `find` 顺序一致），默认目标只为本 tile 解析；两个 per-tile hook
+        改为单次调用
+    -   与旧路径 `toStrictEqual` 逐字段等价（含 disabled 类目、`needsExplicitTileOverride`、
+        `undefined` map、重复 fieldId 跨 tile），新增等价性测试，`filters.test.ts` 39/39
+    -   记录：`dashboard-tabs-in-memory` 在线上为关闭（ConfigMap 未配），切换 = 面板卸载 + 重挂，
+        v2.8.13 的「切 Tab 不重渲染图表」在线上暂无面板可保留；是否开启待测试环境验证
+
+## v2.8.13 (2026-12-23)
+
+> 本版主题：**看板切换 Tab 卡顿**（品牌分析反馈）。v2.8.12 修掉了「任何重渲染都整图重建」
+> 这个放大器，本次用线上 Performance trace 定位到真正的大头：系列取色的色差计算。
+
+-   **性能：切换 Tab 不再卡顿（对外有变化）**
+    -   现象：第二次切到「品牌分析」整页冻住 4.4s；第一次切不卡，别的看板也不卡
+    -   成因：trace 里 3.8s 在系列取色 `pickAvoidingColor` → `ciede2000`——每条系列的
+        候选色都要和全部已用色算 CIEDE2000，复杂度 O(系列数²)，品牌 × 类目展开后
+        一张图几百条系列；而切 Tab 会让两个面板的全部图表 tile 重渲染
+        （`TabGridPanel` 把 `isActive` 当重渲染条件、`handleAddTiles` 依赖 `activeTab`），
+        整体重算被一并触发。只有同时开了「同步图表颜色」且系列极多的看板会命中，
+        所以别的看板不卡；第一次切过去取色成本随数据到达分批发生，第二次挤在同一任务
+    -   改法：色差按色对缓存（以 Lab 身份为 key，结果逐位一致）；显隐样式拆到
+        `TabPanelShell` 自己订阅 activeTab，切 Tab 不再重渲染图表子树；
+        `handleAddTiles` 引用稳定；Tab 类目初始化的跳过分支不再每次都产生新对象
+    -   Layout/Paint 全程仅 0.27s，重绘不是瓶颈，不改隐藏方式
+    -   排查记录与复验步骤：`docs/dashboard/dashboard-tab-switch-perf-investigation.md`
+-   **开发：agent 协作规则精简（不影响生产）**
+    -   移除 herd 多 agent 规则与 `commits.md`，提交流程改用工作台共享 skill `commit`
+
 ## v2.8.12 (2026-12-22)
 
 > 本版主题：**品牌五力图的三处看板问题——切筛选卡死、默认颜色偏移、多选类目不联动**，

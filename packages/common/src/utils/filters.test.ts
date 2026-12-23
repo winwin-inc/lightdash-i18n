@@ -1,7 +1,9 @@
+import { type DashboardFilterableField } from '../types/dashboard';
 import { DimensionType, FieldType, type Dimension } from '../types/field';
 import {
     FilterOperator,
     type AndFilterGroup,
+    type DashboardFieldTarget,
     type DashboardFilterRule,
     type FilterGroup,
     type FilterRule,
@@ -18,6 +20,7 @@ import {
     findDefaultTileFilterField,
     getDashboardFilterRulesForTile,
     getDashboardFilterRulesForTileAndReferences,
+    getDashboardFilterRulesForTileWithBackfill,
     getFilterRulesFromGroup,
     getVisibleFilterOperatorOptions,
     isFilterRuleInQuery,
@@ -946,5 +949,238 @@ describe('stripOverridesForLockedFiltersOnTab', () => {
         );
         expect(result.filters.dimensions).toEqual([]);
         expect(result.droppedCount).toBe(1);
+    });
+});
+
+describe('getDashboardFilterRulesForTileWithBackfill', () => {
+    const tileUuids = ['tile-1', 'tile-2', 'tile-3', 'tile-4', 'tile-5'];
+
+    const makeDimension = (
+        tableName: string,
+        name: string,
+        label: string,
+    ): Dimension => ({
+        fieldType: FieldType.DIMENSION,
+        type: DimensionType.STRING,
+        name,
+        isIntervalBase: false,
+        timeInterval: undefined,
+        label,
+        table: tableName,
+        tableLabel: `${tableName} table label`,
+        sql: 'mockSql',
+        hidden: false,
+    });
+
+    // `shared_table_shared` exists under tile-1 AND tile-2 at different
+    // positions with different labels, so `allFields.find` first-match order
+    // decides which field object feeds findDefaultTileFilterField (tile-3 has
+    // no field with that id but one sharing tile-1's label).
+    const availableTileFilters: Record<
+        string,
+        DashboardFilterableField[] | undefined
+    > = {
+        'tile-1': [
+            makeDimension('shared_table', 'shared', 'Shared Label'),
+            makeDimension('solo_table', 'solo', 'Solo Label'),
+        ],
+        'tile-2': [
+            makeDimension('shared_table', 'shared', 'Tile2 Shared Label'),
+            makeDimension('other_table', 'extra', 'Extra Label'),
+        ],
+        'tile-3': [
+            makeDimension('fallback_table', 'fallback', 'Shared Label'),
+            makeDimension('solo_table', 'solo', 'Solo Label'),
+        ],
+        'tile-4': [],
+        'tile-5': undefined,
+    };
+
+    const rules: DashboardFilterRule[] = [
+        // no tileTargets: gets default targets backfilled for every tile
+        {
+            id: 'rule-no-tile-targets',
+            label: undefined,
+            target: {
+                fieldId: 'shared_table_shared',
+                tableName: 'shared_table',
+            },
+            operator: FilterOperator.EQUALS,
+            values: ['a'],
+        },
+        // explicit `false` override for one tile only
+        {
+            id: 'rule-explicit-false',
+            label: undefined,
+            target: {
+                fieldId: 'shared_table_shared',
+                tableName: 'shared_table',
+            },
+            operator: FilterOperator.EQUALS,
+            values: ['b'],
+            tileTargets: { 'tile-2': false },
+        },
+        // explicit object target for one tile only
+        {
+            id: 'rule-explicit-target',
+            label: undefined,
+            target: { fieldId: 'solo_table_solo', tableName: 'solo_table' },
+            operator: FilterOperator.EQUALS,
+            values: ['c'],
+            tileTargets: {
+                'tile-1': {
+                    fieldId: 'solo_table_solo',
+                    tableName: 'solo_table',
+                    fieldLabel: 'Overridden Label',
+                } as DashboardFieldTarget,
+            },
+        },
+        // fieldId matching no available field: rule untouched by backfill
+        {
+            id: 'rule-unknown-field',
+            label: undefined,
+            target: { fieldId: 'does_not_exist', tableName: 'nowhere' },
+            operator: FilterOperator.EQUALS,
+            values: ['d'],
+        },
+        // plain disabled rule: dropped for every tile
+        {
+            id: 'rule-disabled-plain',
+            label: undefined,
+            target: {
+                fieldId: 'shared_table_shared',
+                tableName: 'shared_table',
+            },
+            operator: FilterOperator.EQUALS,
+            values: ['e'],
+            disabled: true,
+        },
+        // disabled category rule: kept with leftover values cleared
+        {
+            id: 'rule-disabled-category',
+            label: undefined,
+            target: { fieldId: 'solo_table_solo', tableName: 'solo_table' },
+            operator: FilterOperator.EQUALS,
+            values: ['stale'],
+            disabled: true,
+            categoryLevel: 2,
+        },
+    ];
+
+    const deepFreeze = <T>(value: T): T => {
+        if (value !== null && typeof value === 'object') {
+            Object.freeze(value);
+            Object.values(value).forEach(deepFreeze);
+        }
+        return value;
+    };
+
+    test('matches backfill + getDashboardFilterRulesForTile for every tile', () => {
+        tileUuids.forEach((tileUuid) => {
+            [false, true].forEach((needsExplicitTileOverride) => {
+                expect(
+                    getDashboardFilterRulesForTileWithBackfill(
+                        tileUuid,
+                        rules,
+                        availableTileFilters,
+                        needsExplicitTileOverride,
+                    ),
+                ).toStrictEqual(
+                    getDashboardFilterRulesForTile(
+                        tileUuid,
+                        backfillDashboardFilterRulesTileTargets(
+                            rules,
+                            availableTileFilters,
+                        ),
+                        needsExplicitTileOverride,
+                    ),
+                );
+            });
+        });
+    });
+
+    test('resolves fields in first-match order (Object.values flatMap order)', () => {
+        const tile3Rules = getDashboardFilterRulesForTileWithBackfill(
+            'tile-3',
+            rules,
+            availableTileFilters,
+        );
+        // tile-3 has no field with id `shared_table_shared`; its default
+        // target only exists because the FIRST match (tile-1's field, label
+        // 'Shared Label') falls back to label matching.
+        expect(
+            tile3Rules.find((rule) => rule.id === 'rule-no-tile-targets')
+                ?.target.fieldId,
+        ).toBe('fallback_table_fallback');
+
+        const tile1Rules = getDashboardFilterRulesForTileWithBackfill(
+            'tile-1',
+            rules,
+            availableTileFilters,
+        );
+        expect(
+            tile1Rules.find((rule) => rule.id === 'rule-no-tile-targets')
+                ?.target,
+        ).toEqual({
+            fieldId: 'shared_table_shared',
+            tableName: 'shared_table',
+            fieldLabel: 'Shared Label',
+            tableLabel: 'shared_table table label',
+        });
+    });
+
+    test('behaves like the old path when availableTileFilters is undefined', () => {
+        tileUuids.forEach((tileUuid) => {
+            [false, true].forEach((needsExplicitTileOverride) => {
+                expect(
+                    getDashboardFilterRulesForTileWithBackfill(
+                        tileUuid,
+                        rules,
+                        undefined,
+                        needsExplicitTileOverride,
+                    ),
+                ).toStrictEqual(
+                    getDashboardFilterRulesForTile(
+                        tileUuid,
+                        backfillDashboardFilterRulesTileTargets(
+                            rules,
+                            undefined,
+                        ),
+                        needsExplicitTileOverride,
+                    ),
+                );
+            });
+        });
+    });
+
+    test('does not mutate its inputs', () => {
+        const frozenRules = deepFreeze(rules);
+        const frozenAvailableTileFilters = deepFreeze(availableTileFilters);
+        const rulesSnapshot = JSON.stringify(frozenRules);
+        const filtersSnapshot = JSON.stringify(frozenAvailableTileFilters);
+
+        tileUuids.forEach((tileUuid) => {
+            [false, true].forEach((needsExplicitTileOverride) => {
+                getDashboardFilterRulesForTileWithBackfill(
+                    tileUuid,
+                    frozenRules,
+                    frozenAvailableTileFilters,
+                    needsExplicitTileOverride,
+                );
+                getDashboardFilterRulesForTile(
+                    tileUuid,
+                    backfillDashboardFilterRulesTileTargets(
+                        frozenRules,
+                        frozenAvailableTileFilters,
+                    ),
+                    needsExplicitTileOverride,
+                );
+            });
+        });
+
+        expect(JSON.stringify(frozenRules)).toBe(rulesSnapshot);
+        expect(JSON.stringify(frozenAvailableTileFilters)).toBe(
+            filtersSnapshot,
+        );
     });
 });
