@@ -655,13 +655,26 @@ const Dashboard: FC = () => {
         [setDashboardTiles, setHaveTilesChanged],
     );
 
+    // 用 ref 读最新的 tab 状态，保持 handleAddTiles 引用稳定：
+    // 否则每次切换 Tab 都会让所有 GridTile 的 memo 失效
+    const activeTabRef = useRef(activeTab);
+    const defaultTabRef = useRef(defaultTab);
+    const tabsEnabledRef = useRef(tabsEnabled);
+    useEffect(() => {
+        activeTabRef.current = activeTab;
+        defaultTabRef.current = defaultTab;
+        tabsEnabledRef.current = tabsEnabled;
+    }, [activeTab, defaultTab, tabsEnabled]);
+
     const handleAddTiles = useCallback(
         async (tiles: IDashboard['tiles'][number][]) => {
             let newTiles = tiles;
-            if (tabsEnabled) {
+            if (tabsEnabledRef.current) {
                 newTiles = tiles.map((tile: DashboardTile) => ({
                     ...tile,
-                    tabUuid: activeTab ? activeTab.uuid : defaultTab?.uuid,
+                    tabUuid: activeTabRef.current
+                        ? activeTabRef.current.uuid
+                        : defaultTabRef.current?.uuid,
                 }));
                 setHaveTabsChanged(true);
             }
@@ -671,14 +684,7 @@ const Dashboard: FC = () => {
 
             setHaveTilesChanged(true);
         },
-        [
-            activeTab,
-            defaultTab,
-            tabsEnabled,
-            setDashboardTiles,
-            setHaveTilesChanged,
-            setHaveTabsChanged,
-        ],
+        [setDashboardTiles, setHaveTilesChanged, setHaveTabsChanged],
     );
 
     const handleDeleteTile = useCallback(
