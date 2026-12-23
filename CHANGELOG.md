@@ -7,6 +7,23 @@
 > -   自 **v2.0** 起产品主版本独立编号
 
 
+## v2.8.14 (2026-12-23)
+
+> 本版主题：**v2.8.13 的续修——另一看板切换 Tab 仍卡**。该看板每张图系列不多（取色不是瓶颈），
+> 但 tile 数多、每次切换都是面板整体重挂，首次挂载成本里的筛选规则回填成了大头。
+
+-   **性能：筛选规则 tileTargets 回填按 tile 计算（对外无变化）**
+    -   成因：每个图表 tile 都对全部 tile 做一次 `backfillDashboardFilterRulesTileTargets`——把所有
+        tile 的字段 flatMap 成大数组、每条规则线性 `find`、再为每条规则算出所有 tile 的默认
+        目标；随后 `getDashboardFilterRulesForTile` 只读本 tile 那一条。trace 测得每次切换 388ms
+    -   改法：新增 `getDashboardFilterRulesForTileWithBackfill`，字段按 `fieldId` 建一次索引
+        （保留首个匹配，与原 `find` 顺序一致），默认目标只为本 tile 解析；两个 per-tile hook
+        改为单次调用
+    -   与旧路径 `toStrictEqual` 逐字段等价（含 disabled 类目、`needsExplicitTileOverride`、
+        `undefined` map、重复 fieldId 跨 tile），新增等价性测试，`filters.test.ts` 39/39
+    -   记录：`dashboard-tabs-in-memory` 在线上为关闭（ConfigMap 未配），切换 = 面板卸载 + 重挂，
+        v2.8.13 的「切 Tab 不重渲染图表」在线上暂无面板可保留；是否开启待测试环境验证
+
 ## v2.8.13 (2026-12-23)
 
 > 本版主题：**看板切换 Tab 卡顿**（品牌分析反馈）。v2.8.12 修掉了「任何重渲染都整图重建」
