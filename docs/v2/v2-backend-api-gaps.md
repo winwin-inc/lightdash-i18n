@@ -491,6 +491,8 @@ flowchart LR
 ### 4.3 明确不处理清单（避免反复讨论）
 
 > 下列能力**上游有、本仓不做**。交测勿当缺陷；上游升级时也**不需要**再评估。
+>
+> 本清单是 [`./upstream-not-adopted.md`](./upstream-not-adopted.md) 的一个子集（全量见该文档）。
 
 - Dbt Sources（多 dbt 源）、GeoJson Proxy、Funnel（事件漏斗）、Impersonation、Organization Design、Email Whitelabel、File（S3 持久下载）、Scheduler Constants、Prompt、Linear、User Avatar、Organization Settings
 - Invitation Links 的「免密码 activate」端点（本仓已有等价链路）

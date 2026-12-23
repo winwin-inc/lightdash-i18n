@@ -105,6 +105,8 @@ DashboardTileAsCode = { tileSlug; tabSlug?; properties: { chartSlug | chartName 
 
 **决策**：A 为基座（评审与批量靠它），B 做自动化入口，C 保留为降级通道。**三者共用同一份 schema 事实**（`packages/common/src/schemas/json/*.json`），避免口径漂移。
 
+> 本文「不做 / 裁剪」类结论已登记到 [`../v2/upstream-not-adopted.md`](../v2/upstream-not-adopted.md)（含原因与重启触发条件），后续同类议题直接查表跳过。
+
 ---
 
 ## 4. 架构与工作流分层
