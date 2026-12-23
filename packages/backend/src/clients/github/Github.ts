@@ -2,6 +2,9 @@ import {
     AlreadyExistsError,
     ForbiddenError,
     getErrorMessage,
+    GitFileEntry,
+    GitFileOrDirectory,
+    GitPullRequestState,
     LightdashError,
     NotFoundError,
     ParameterError,
@@ -410,6 +413,179 @@ export const getBranches = async ({
         return branches;
     } catch (e) {
         console.error(e);
+        throw new UnexpectedGitError(getErrorMessage(e));
+    }
+};
+
+/**
+ * Reads a path in the repository: returns the file content when the path is a
+ * file, or the directory entries when the path is a directory.
+ */
+export const getFileOrDirectory = async ({
+    owner,
+    repo,
+    branch,
+    path,
+    token,
+    hostDomain,
+}: {
+    owner: string;
+    repo: string;
+    branch: string;
+    path: string;
+    token: string;
+    hostDomain?: string;
+}): Promise<GitFileOrDirectory> => {
+    const { octokit, headers } = getOctokitRestForUser(token);
+    try {
+        const response = await octokit.rest.repos.getContent({
+            owner,
+            repo,
+            path: path || '',
+            ref: branch,
+            headers,
+        });
+
+        if (Array.isArray(response.data)) {
+            return {
+                type: 'directory',
+                entries: response.data.map((item) => ({
+                    name: item.name,
+                    path: item.path,
+                    type: item.type === 'dir' ? 'dir' : 'file',
+                    size: item.size ?? 0,
+                    sha: item.sha,
+                })),
+            };
+        }
+
+        if ('content' in response.data) {
+            return {
+                type: 'file',
+                content: Buffer.from(response.data.content, 'base64').toString(
+                    'utf-8',
+                ),
+                sha: response.data.sha,
+                path,
+            };
+        }
+
+        throw new NotFoundError(`Path ${path} not found in Github`);
+    } catch (error) {
+        if (
+            error instanceof Error &&
+            'status' in error &&
+            error.status === 404
+        ) {
+            throw new NotFoundError(`Path ${path} not found in Github`);
+        }
+        if (error instanceof NotFoundError) {
+            throw error;
+        }
+        throw new UnexpectedGitError(getErrorMessage(error));
+    }
+};
+
+export const deleteFile = async ({
+    owner,
+    repo,
+    path,
+    sha,
+    branch,
+    message,
+    token,
+    hostDomain,
+}: {
+    owner: string;
+    repo: string;
+    path: string;
+    sha: string;
+    branch: string;
+    message: string;
+    token: string;
+    hostDomain?: string;
+}): Promise<OctokitApiResponse> => {
+    const { octokit, headers } = getOctokitRestForUser(token);
+    try {
+        const response = await octokit.rest.repos.deleteFile({
+            owner,
+            repo,
+            path,
+            sha,
+            branch,
+            message,
+            headers,
+        });
+        return response;
+    } catch (error) {
+        if (
+            error instanceof Error &&
+            'status' in error &&
+            error.status === 404
+        ) {
+            throw new NotFoundError(`File ${path} not found in Github`);
+        }
+        throw new UnexpectedGitError(getErrorMessage(error));
+    }
+};
+
+/**
+ * Maps a GitHub pull request to the normalized state used by the service.
+ * A merged pull request is reported as `merged` regardless of `state`.
+ */
+const toPullRequestState = (
+    state: string,
+    mergedAt: string | null,
+): GitPullRequestState => {
+    if (mergedAt !== null) {
+        return 'merged';
+    }
+    return state === 'closed' ? 'closed' : 'open';
+};
+
+export const listPullRequests = async ({
+    owner,
+    repo,
+    token,
+    hostDomain,
+}: {
+    owner: string;
+    repo: string;
+    token: string;
+    hostDomain?: string;
+}): Promise<
+    Array<{
+        title: string;
+        url: string;
+        number: number;
+        state: 'open' | 'closed' | 'merged';
+        createdAt: string;
+        headBranch: string;
+        baseBranch: string;
+        author: string | null;
+    }>
+> => {
+    const { octokit, headers } = getOctokitRestForUser(token);
+    try {
+        const response = await octokit.rest.pulls.list({
+            owner,
+            repo,
+            state: 'all',
+            per_page: 100,
+            headers,
+        });
+
+        return response.data.map((pullRequest) => ({
+            title: pullRequest.title,
+            url: pullRequest.html_url,
+            number: pullRequest.number,
+            state: toPullRequestState(pullRequest.state, pullRequest.merged_at),
+            createdAt: pullRequest.created_at,
+            headBranch: pullRequest.head.ref,
+            baseBranch: pullRequest.base.ref,
+            author: pullRequest.user?.login ?? null,
+        }));
+    } catch (e) {
         throw new UnexpectedGitError(getErrorMessage(e));
     }
 };
