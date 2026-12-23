@@ -1,9 +1,10 @@
 # 上游 2.57.0 后端 API 缺口盘点（Controllers 层）
 
-> **状态：草案**（2026-12-23 盘点）
+> **状态：已定档**（2026-12-23 盘点 → 产品签核）
 >
-> 本文是"上游有、fork 没有"的后端 API/Controller 盘点与排期建议，**不是**实施记录。
-> 结论中的"建议补齐/暂缓/不做"均为草案决策，需评审后落排期。
+> 本文是"上游有、fork 没有"的后端 API/Controller 盘点。**§4.1 是权威结论**：
+> 18 项里：1 项已实施、3 项值得补（合并为 2 个交付）、1 项暂缓、12 项本仓不处理、1 项保持现状。
+> §2 的「价值/成本」是初判依据，§3 是逐项证据，**冲突时以 §4.1 为准**。
 
 ---
 
@@ -31,6 +32,9 @@
 ---
 
 ## 2. 分级汇总表
+
+> ⚠️ 本表「结论」列是**初判**（按上游价值 + 通用 BI 场景）。**最终结论见 §4.1 定档表**——
+> 有 11 项在定档时被判为「本仓不处理」，以 §4.1 为准。
 
 | # | 模块 | 上游缺口 | fork 现状 | 价值 | 成本 | 结论 |
 |---|------|---------|-----------|------|------|------|
@@ -438,35 +442,60 @@
 
 ---
 
-## 4. 建议排期顺序
+## 4. 最终定档（2026-12-23 产品签核）
 
-### P0（先做，收益确定）
+> 口径：按「**本 fork 自托管 BI 的真实需求**」逐项复核上游能力，**不以「上游有价值」为准**。
+> 本节是权威结论，与上文 §2 的「建议补齐」初步判断冲突时**以本节为准**。
+> 已实施项：Favorites（分支 `feat/favorites-api`，文档 `docs/features/favorites-api.md`）。
 
-1. **Favorites 后端（3.1）** — 前端已上线调用，属功能断点；1 迁移 + model + service + controller。
+### 4.1 结论总表
 
-### P1（本批做，含一定取舍）
+| # | 模块 | 最终结论 | 依据（本仓事实） |
+|---|---|---|---|
+| 1 | Favorites | ✅ **已实施** | 前端 Data App 星标已上线调用，后端缺失即 404；已补齐 |
+| 2 | Organization Settings | ❌ **不处理** | 本仓运行参数（`queryLimit` / `csvCellsLimit` 等）以 env + k8s ConfigMap 为单一事实源；再加一张组织表会出现「两处配置、谁生效说不清」，收益为零、运维成本为正 |
+| 3 | Warehouse Connect | ⏸ **暂缓（需求触发再开）** | 本仓已有组织级凭据（`OrganizationWarehouseCredentialsModel`）+ CLI `create` 时的凭据通道，能覆盖「凭据入库」诉求；上游那套「管理员发连接码 → CLI 投递」是另一种交付模式，暂无对应场景 |
+| 4 | Git Files | ⬜ **值得补（P2）** | 内容即代码的 git 写回闭环需要「浏览/删除仓库文件」；本仓 `GitIntegrationService` 已能建分支、改文件、提 PR，缺口明确且可控 |
+| 5 | Pull Requests | ⬜ **值得补（P2，与 #4 合并做）** | 本仓只能建 PR 不能列 PR，写回闭环缺「回看变更」环节；与 #4 同属 git 集成，一次做完 |
+| 6 | Compile Logs | ⬜ **值得补（P1）** | 本仓完全无 dbt 编译日志留存（`compile_log` 表不存在），dbt 编译/部署失败只能现场复现；只读排障接口，成本中等、收益直接 |
+| 7 | Dbt Sources | ❌ **不处理** | 本仓模型是「一个 Lightdash 项目 = 一个 dbt 项目」，多源建模无需求，改造成本最高且无收益 |
+| 8 | GeoJson Proxy | ❌ **不处理** | 前端无任何 geojson 使用（`packages/frontend/src` 零命中），后端先做等于空转 |
+| 9 | Funnel | ❌ **不处理** | 本仓的 funnel 是**图表类型**（`ChartType.FUNNEL`），与上游「事件漏斗查询」不是同一件事；上游那套依赖埋点事件流，本仓无此数据源 |
+| 10 | Impersonation | ❌ **不处理** | 需要扩展 session + 审计 + 权限，安全面显著大于收益；运维代查用管理员 PAT 即可 |
+| 11 | Organization Design | ❌ **不处理** | 本仓 model/service 都是 stub 且绑 Data Apps/EE，backlog 已定「本批不做」 |
+| 12 | Email Whitelabel | ❌ **不处理** | 依赖 Postmark 域名验证（海外 SaaS，国内不可用），本仓走自有 SMTP |
+| 13 | File（S3 持久化下载） | ❌ **不处理** | 本仓已有导出链路 + `S3_ENDPOINT` 配置（可指 OSS）+ CDN/OSS 方案（`docs/ops/cdn-oss-integration-plan.md`），上游那套是同一问题的另一种解法 |
+| 14 | Scheduler Constants | ❌ **不处理** | 本仓调度参数不做白名单校验（语义更宽松），不构成缺陷；补它只是 hygiene |
+| 15 | Prompt | ❌ **不处理** | 上游只有 1 个 onboarding 提示词，内容面过窄 |
+| 16 | Linear | ❌ **不处理** | 海外 SaaS 集成，国内无客户；本仓已有钉钉备份通道 |
+| 17 | User Avatar | ❌ **不处理** | 装饰性；新表存二进制 + 图片处理依赖，收益低于成本 |
+| 18 | Invite Links | ✅ **保持现状** | 本仓已等价实现（`routers/inviteLinksRouter.ts` + `registerOrActivateUser` 链路），仅差上游那个免密码 activate 端点，无业务诉求 |
 
-2. **Git write-back 收口（3.4 + 3.5 合并）** — 分支/文件写入/提 PR/列表；裁剪掉"文件浏览与删除"。
-3. **Organization Settings（3.2，分期）** — 第一期只做 `queryLimit` / `csvCellsLimit` / `corsAllowedDomains`；鉴权回落逻辑与前端面板可拆第二期。
-4. **Warehouse Connect（3.3）** — 与 `feat/cli-as-code-p0` 主线同批，避免二次返工。
-5. **Compile Logs（3.6）** — 与运维排障工具一起做。
+### 4.2 剩下的活（3 项，含 1 个已实施）
 
-### 暂缓（不排期，等需求触发）
+```mermaid
+flowchart LR
+    done[已实施：Favorites]
+    p1[P1：Compile Logs]
+    p2[P2：Git Files + PR 列表]
+    done --> p1 --> p2
+```
 
-- geoJson Proxy（3.8，等前端地图 geojson 需求；后端可零成本先行）
-- Funnel（3.9，等埋点分析需求）
-- Impersonation（3.10，等运维代查需求；依赖 #2 的 org 开关）
-- Organization Design（3.11，等 Data Apps 决策或品牌主题诉求）
-- Email Whitelabel（3.12，外部 SaaS 依赖）
-- File 持久化下载（3.13，改用部署架构方案）
-- Scheduler Constants（3.14，可搭车 hygiene 补丁）
-- Invite Links（3.18，已等价实现）
+| 顺序 | 项 | 分支 | 内容 | 验收 |
+|---|---|---|---|---|
+| 1 | Compile Logs | `feat/compile-logs` | `project_compile_log` 表 + model + `GET /projects/{uuid}/compile-logs` 与 `GET /projects/{uuid}/compile-logs/{jobUuid}` | 能查到最近一次 dbt 编译的日志与状态；空历史返回空列表而非报错 |
+| 2 | Git Files + PR 列表 | `feat/git-writeback` | 补仓库文件浏览/删除 + `GET /projects/{uuid}/pull-requests`；沿用本仓 `GitIntegrationService` 既有鉴权与 provider 抽象，不引入上游 EE 依赖 | 建分支→改文件→提 PR→列 PR 闭环跑通；文件删除有引用保护 |
 
-### 明确不做
+两项都**不涉及前端**，是纯后端只读/管理接口，风险低。
 
-- Prompt（3.15，内容面过窄）
-- Linear（3.16，海外 SaaS 无客户）
-- User Avatar（3.17，装饰性功能）
+### 4.3 明确不处理清单（避免反复讨论）
+
+> 下列能力**上游有、本仓不做**。交测勿当缺陷；上游升级时也**不需要**再评估。
+
+- Dbt Sources（多 dbt 源）、GeoJson Proxy、Funnel（事件漏斗）、Impersonation、Organization Design、Email Whitelabel、File（S3 持久下载）、Scheduler Constants、Prompt、Linear、User Avatar、Organization Settings
+- Invitation Links 的「免密码 activate」端点（本仓已有等价链路）
+
+如果将来出现对应业务诉求（如「要按组织区分 queryLimit」「要做地图下钻」「要管理员代查」），再单独立项，不并入本轮。
 
 ---
 
