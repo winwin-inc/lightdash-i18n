@@ -68,6 +68,7 @@
 | [非类目字段绑定父级类目并自动解析候选值](./dashboard/dashboard-filter-bound-values-cascade.md) | 集团/品牌/商品等维度跟随类目重解析 |
 | [筛选器无值时隐藏关联图表](./dashboard/dashboard-tile-visibility-empty-filter.md) | `hideTilesWhenEmpty` 开关、任何值候选探测、tile 隐藏派生与导出兼容（**已实施**） |
 | [筛选 / 首屏性能排查](./dashboard/dashboard-filter-performance-investigation.md) | 慢在数仓往返还是前端渲染，逐条结论 |
+| [切换 Tab 卡顿排查](./dashboard/dashboard-tab-switch-perf-investigation.md) | 线上 Performance trace 定位：4.4s 长任务里 3.8s 是系列取色 `pickAvoidingColor` 的 O(S²) CIEDE2000；切 Tab 重渲染 tile 是触发源；修法 P0-A 色差缓存 / P0-B 不重渲染 / P1 规模兜底（**已定位，未改代码**） |
 | [看板筛选「自定义 SQL 维度」可行性](./dashboard/dashboard-custom-sql-dimension-filters-feasibility.md) | 评估 + 已落地范围（自定义分箱仍不含） |
 | [看板复制深克隆图表资源](./dashboard/dashboard-duplicate-deep-copy-plan.md) | 复制后 tile/tab 引用重映射与资源隔离 |
 | [集团筛选「任何值」与趋势图 TOP15（dbt）](./dashboard/集团筛选任意值与趋势图TOP15-dbt方案.md) | 两表方案背后的 dbt 建模约定 |
