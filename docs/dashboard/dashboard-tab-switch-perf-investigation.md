@@ -1,6 +1,7 @@
 # 看板切换 Tab 卡顿排查（品牌分析 · 第二次切换才卡）
 
-> 状态：**已用线上 Performance trace 定位根因，未改代码**（2026-12-23）。
+> 状态：**根因已定位；P0-A（色差缓存）与 P0-B（切 Tab 不重渲染图表）已实施**，
+> 待 `pnpm install` 恢复依赖后补 targeted typecheck、线上录 trace 复验；P1 未做（2026-12-23）。
 > 排查对象：<https://x.brandct.com/projects/2550d32d-…/dashboards/b9c2444d-…/view/tabs/b04fe799-…>
 > 现象：切到「品牌分析」Tab 会卡；第一次切到 Tab 2 正常，第二次切才卡；别的看板不卡。
 > 证据：`Trace-20261223T095037.json.gz`（Chrome DevTools Performance，24s，含 3 次切 Tab 点击，带 CPU 采样）。
@@ -30,15 +31,16 @@
 
 `hashColorAssignment.ts` 已经把 hex → Lab 走了 `Map`（`labCache`，注释里写明「必须走 Map」），但真正贵的 **两色之间的 CIEDE2000 本身没有缓存**，而每次重算评估的都是同一批色对（同调色板、同格点、同顺序的已用色）。
 
-- 给每种颜色分配整数 id（`Map<string, number>`），色差缓存按 `idA * N + idB` 存 `Map<number, number>` / 二维数组；`ciede2000` 是纯函数，结果确定，不改任何取色结果。
+- **已实施**：`pairDistanceCache = WeakMap<Lab, Map<Lab, number>>`，以 Lab 对象身份为 key（`getLab` 对同一颜色恒返回同一对象，已审查确认无旁路构造），`ciede2000Cached` 包装器对称写入两个方向；`colorDifference` 与 `UsedColorTracker.minDistance` 全部改走缓存，`ciede2000` 数学本体未动。缓存值常驻，条目上界为「不同颜色数²」，低 MB。
 - 预期：第二次及以后的重算几乎全部命中缓存，3.8s → 几十到几百毫秒；第一次加载（数据到达时）仍要付一次全价，但那本来就是分批发生的。
-- 风险：只有内存（色对数量 = 不同颜色数的平方，上限几千对）。
+- 测试：`hashColorAssignment.test.ts` 新增 4 例（经公共 API 钉住重复调用逐位一致、对称、冷/热分配结果一致、种子命中），全文件 68/68 通过。
 
 ### P0-B · 切 Tab 不再重渲染任何图表（去掉触发源）
 
-1. `TabGridPanel` 的显隐样式拆到一个薄壳组件自己订阅 `activeTab`，比较器不再看 `isActive`；**同时**把比较器里 `isActive && layouts` 这条改为所有面板在 layouts 变化时都重渲染（否则隐藏面板显示时会用旧布局）。
-2. `handleAddTiles` 去掉 `activeTab` 依赖（ref 读取），`GridTile` 的 memo 才能挡住。
-3. `runTabCategoryInit` 跳过分支仅当 pending 为 true 时才 set（所有消费方都是 `=== true`，已 grep 确认 9 处）。
+1. **已实施**：新增 `TabPanelShell`（memo，自订阅 `c.activeTab?.uuid`）持有显隐样式（两个样式对象提升为模块常量，隐藏样式值逐项不变）；`TabGridPanel` 去掉 `isActive`，比较器把 `isActive && layouts` 改为所有面板在 layouts 变化时都重渲染。
+2. **已实施**：`handleAddTiles` 改经 `useEffect` 同步的 ref 读取 `activeTab/defaultTab/tabsEnabled`，deps 只剩稳定 setter。
+3. **已实施**：`runTabCategoryInit` 跳过分支仅当 pending 为 true 时才 set（所有消费方都是 `=== true`，已 grep 确认 9 处）。
+- 测试：新增 `TabPanelShell.test.tsx` 3 例（样式随 activeTab 翻转、children 引用不变时不重渲染、引用变化时重渲染），通过；独立审查结论 APPROVE。
 
 做完后切 Tab 时 React 侧不再碰任何图表 hook，`stackedSeriesResult` 不会重算；单 Tab 看板不走 `TabGridPanel`，完全不受影响。
 
