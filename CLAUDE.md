@@ -164,7 +164,7 @@ pnpm -F backend rollback-last
 -   frontend vitest 冷启动极慢（重插件 transform 40min+、默认堆会 OOM），必须按 focused-testing 技能中的方式探路；所有验证命令必须带 `timeout`
 -   环境性失败同类最多重试 2 次，之后必须上报，禁止蛮试
 -   给既有组件新增 context 依赖时必须同步检查其既有测试的 Provider mock
--   提交信息：标题 `type(scope): 摘要` ≤ 50 字符（硬上限 72），细节、原因、影响写正文（每行 ≤ 72 字符）；详见 `.agents/rules/commits.md`
+-   提交信息：标题 `type(scope): 摘要` ≤ 50 字符（硬上限 72），细节、原因、影响写正文（每行 ≤ 72 字符）；流程按工作台共享 skill `commit`
 -   **Tag / 发布（强制）**：任何 `git tag`、tag 推送与删除、推 `main` 分支，都**必须先得到用户明确许可**；tag push 会触发 `build-docker-with-i18n` 镜像构建，删 tag 不会撤销已触发的 run 或已推镜像；详见 `.agents/rules/release-tags.md` 与 `.agents/skills/release-tagging/SKILL.md`
 -   **k8s-config（强制）**：**禁止修改 `k8s-config` 里任何 `image:` 版本号**（发版/重启流程会自动写入，手改无效且会把环境指错）；只改 ConfigMap env / Secret / 路由，改完靠 `rollout restart` 生效；详见 `.agents/rules/k8s-config.md`
 
