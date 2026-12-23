@@ -1,6 +1,5 @@
 import {
-    backfillDashboardFilterRulesTileTargets,
-    getDashboardFilterRulesForTile,
+    getDashboardFilterRulesForTileWithBackfill,
     type DashboardFilters,
 } from '@lightdash/common';
 import { useMemo } from 'react';
@@ -26,37 +25,30 @@ const useDashboardFiltersForTile = (tileUuid: string): DashboardFilters => {
         const forQuery = (rule: (typeof dashboardFilters.dimensions)[number]) =>
             prepareDashboardFilterRuleForQuery(rule);
 
-        const dimensions = backfillDashboardFilterRulesTileTargets(
-            [
-                ...dashboardFilters.dimensions,
-                ...(dashboardTemporaryFilters?.dimensions ?? []),
-            ],
-            filterableFieldsByTileUuid,
-        );
-        const metrics = backfillDashboardFilterRulesTileTargets(
-            [
-                ...dashboardFilters.metrics,
-                ...(dashboardTemporaryFilters?.metrics ?? []),
-            ],
-            filterableFieldsByTileUuid,
-        );
-        const tableCalculations = backfillDashboardFilterRulesTileTargets(
-            [
-                ...dashboardFilters.tableCalculations,
-                ...(dashboardTemporaryFilters?.tableCalculations ?? []),
-            ],
-            filterableFieldsByTileUuid,
-        );
-
         return {
-            dimensions: getDashboardFilterRulesForTile(
+            dimensions: getDashboardFilterRulesForTileWithBackfill(
                 tileUuid,
-                dimensions,
+                [
+                    ...dashboardFilters.dimensions,
+                    ...(dashboardTemporaryFilters?.dimensions ?? []),
+                ],
+                filterableFieldsByTileUuid,
             ).map(forQuery),
-            metrics: getDashboardFilterRulesForTile(tileUuid, metrics),
-            tableCalculations: getDashboardFilterRulesForTile(
+            metrics: getDashboardFilterRulesForTileWithBackfill(
                 tileUuid,
-                tableCalculations,
+                [
+                    ...dashboardFilters.metrics,
+                    ...(dashboardTemporaryFilters?.metrics ?? []),
+                ],
+                filterableFieldsByTileUuid,
+            ),
+            tableCalculations: getDashboardFilterRulesForTileWithBackfill(
+                tileUuid,
+                [
+                    ...dashboardFilters.tableCalculations,
+                    ...(dashboardTemporaryFilters?.tableCalculations ?? []),
+                ],
+                filterableFieldsByTileUuid,
             ),
         };
     }, [

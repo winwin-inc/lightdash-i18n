@@ -458,6 +458,25 @@ export const isTileFilterFieldAvailable = (
 export const isTileFilterable = (tile: DashboardTile) =>
     ![DashboardTileTypes.MARKDOWN, DashboardTileTypes.LOOM].includes(tile.type);
 
+const getTileTargetFromFilterableField = (
+    filterableField: DashboardFilterableField,
+): DashboardFieldTarget => {
+    const fieldLabel =
+        'label' in filterableField && filterableField.label
+            ? filterableField.label
+            : filterableField.name;
+
+    return {
+        fieldId: getItemId(filterableField),
+        tableName: filterableField.table,
+        fieldLabel,
+        ...('tableLabel' in filterableField &&
+        filterableField.tableLabel !== undefined
+            ? { tableLabel: filterableField.tableLabel }
+            : {}),
+    };
+};
+
 const getDefaultTileTargets = (
     field: DashboardFilterableField | Metric | Field | CustomSqlDimension,
     availableTileFilters: Record<
@@ -477,22 +496,9 @@ const getDefaultTileTargets = (
 
         if (!filterableField) return acc;
 
-        const fieldLabel =
-            'label' in filterableField && filterableField.label
-                ? filterableField.label
-                : filterableField.name;
-
         return {
             ...acc,
-            [tileUuid]: {
-                fieldId: getItemId(filterableField),
-                tableName: filterableField.table,
-                fieldLabel,
-                ...('tableLabel' in filterableField &&
-                filterableField.tableLabel !== undefined
-                    ? { tableLabel: filterableField.tableLabel }
-                    : {}),
-            },
+            [tileUuid]: getTileTargetFromFilterableField(filterableField),
         };
     }, {});
 
@@ -935,6 +941,117 @@ export const getDashboardFilterRulesForTile = (
             });
         })
         .filter((f): f is DashboardFilterRule => f !== null);
+
+/**
+ * Per-tile fast path equivalent to
+ * `getDashboardFilterRulesForTile(tileUuid, backfillDashboardFilterRulesTileTargets(rules, availableTileFilters), needsExplicitTileOverride)`.
+ * Tile hooks used to run the full backfill once per rule group per tile, but
+ * it is O(rules × allFields × tiles) and computes default tile targets for
+ * every tile while only the requested tile's targets survive the second
+ * lookup. This computes the same per-tile output while resolving fields once
+ * and backfilling default targets only for tiles a rule is actually missing.
+ */
+export const getDashboardFilterRulesForTileWithBackfill = (
+    tileUuid: string,
+    rules: DashboardFilterRule[],
+    availableTileFilters:
+        | Record<string, DashboardFilterableField[] | undefined>
+        | undefined,
+    needsExplicitTileOverride: boolean = false,
+): DashboardFilterRule[] => {
+    if (!availableTileFilters) {
+        return getDashboardFilterRulesForTile(
+            tileUuid,
+            rules,
+            needsExplicitTileOverride,
+        );
+    }
+
+    // Index fields by id once, keeping the FIRST occurrence of every id so
+    // lookups match the original `allFields.find(...)` iteration order
+    // (Object.values(availableTileFilters).flatMap order).
+    const fieldsById = new Map<string, DashboardFilterableField>();
+    Object.values(availableTileFilters).forEach((fields) => {
+        fields?.forEach((field) => {
+            const fieldId = getItemId(field);
+            if (!fieldsById.has(fieldId)) {
+                fieldsById.set(fieldId, field);
+            }
+        });
+    });
+
+    return rules.reduce<DashboardFilterRule[]>((acc, rule) => {
+        if (rule.disabled && !isDisabledCategoryDashboardFilterRule(rule)) {
+            return acc;
+        }
+
+        const field = fieldsById.get(rule.target.fieldId);
+        let backfilledRule = rule;
+        if (field) {
+            if (!rule.tileTargets) {
+                // applyDefaultTileTargets attaches the default targets of
+                // every tile when tileTargets is missing entirely, so the
+                // full map is rebuilt to keep the output identical.
+                backfilledRule = {
+                    ...rule,
+                    tileTargets: getDefaultTileTargets(
+                        field,
+                        availableTileFilters,
+                    ),
+                };
+            } else {
+                // Only backfill tiles the rule has no explicit target or
+                // disable for; covered tiles keep their existing entry.
+                const tileTargets = { ...rule.tileTargets };
+                let didBackfill = false;
+                Object.entries(availableTileFilters).forEach(
+                    ([tile, availableFilters]) => {
+                        if (
+                            !availableFilters ||
+                            tileTargets[tile] !== undefined
+                        ) {
+                            return;
+                        }
+                        const filterableField = findDefaultTileFilterField(
+                            availableFilters,
+                            field,
+                        );
+                        if (!filterableField) {
+                            return;
+                        }
+                        tileTargets[tile] =
+                            getTileTargetFromFilterableField(filterableField);
+                        didBackfill = true;
+                    },
+                );
+                if (didBackfill) {
+                    backfilledRule = { ...rule, tileTargets };
+                }
+            }
+        }
+
+        const tileConfig = backfilledRule.tileTargets?.[tileUuid];
+        if (tileConfig === false) {
+            return acc;
+        }
+        if (tileConfig === undefined) {
+            if (needsExplicitTileOverride) {
+                return acc;
+            }
+            acc.push(
+                normalizeDisabledCategoryDashboardFilterRule(backfilledRule),
+            );
+            return acc;
+        }
+        acc.push(
+            normalizeDisabledCategoryDashboardFilterRule({
+                ...backfilledRule,
+                target: tileConfig,
+            }),
+        );
+        return acc;
+    }, []);
+};
 
 export const getTabUuidsForFilterRules = (
     dashboardTiles: DashboardTile[] | undefined,
