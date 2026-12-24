@@ -20,6 +20,8 @@ import { refreshHandler } from './handlers/dbt/refresh';
 import { dbtRunHandler } from './handlers/dbt/run';
 import { deployHandler } from './handlers/deploy';
 import { diagnosticsHandler } from './handlers/diagnostics';
+import { deleteHandler } from './handlers/delete';
+import { diffHandler } from './handlers/diff';
 import { downloadHandler, uploadHandler } from './handlers/download';
 import { exportChartImageHandler } from './handlers/exportChartImage';
 import { generateHandler } from './handlers/generate';
@@ -643,7 +645,70 @@ program
         'Include charts updates when uploading dashboards',
         false,
     )
+    .option(
+        '--validate',
+        'Run a server-side validation on charts and dashboards after uploading and exit with a non-zero code if there are errors',
+        false,
+    )
     .action(uploadHandler);
+
+program
+    .command('delete')
+    .description(
+        'Deletes charts and dashboards from a project. Refuses to delete charts that are referenced by dashboards unless --force is passed',
+    )
+    .option('--verbose', undefined, false)
+    .option(
+        '-c, --charts <charts...>',
+        'specify chart slugs to delete',
+        [],
+    )
+    .option(
+        '-d, --dashboards <dashboards...>',
+        'specify dashboard slugs to delete',
+        [],
+    )
+    .option(
+        '--force',
+        'Force delete even if the chart is referenced by a dashboard',
+        false,
+    )
+    .option(
+        '--project <project uuid>',
+        'specify a project UUID to delete from',
+        parseProjectArgument,
+        undefined,
+    )
+    .action(deleteHandler);
+
+program
+    .command('diff')
+    .description(
+        'Compares local chart and dashboard YAML files with the content of the platform. Exits with a non-zero code when there are differences',
+    )
+    .option('--verbose', undefined, false)
+    .option(
+        '-c, --charts <charts...>',
+        'specify chart slugs to diff',
+        [],
+    )
+    .option(
+        '-d, --dashboards <dashboards...>',
+        'specify dashboard slugs to diff',
+        [],
+    )
+    .option(
+        '-p, --path <path>',
+        'specify a custom path to the charts and dashboards directory',
+        undefined,
+    )
+    .option(
+        '--project <project uuid>',
+        'specify a project UUID to diff against',
+        parseProjectArgument,
+        undefined,
+    )
+    .action(diffHandler);
 
 program
     .command('run-chart')

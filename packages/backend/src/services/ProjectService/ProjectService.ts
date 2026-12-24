@@ -27,6 +27,8 @@ import {
     CalculateTotalFromQuery,
     ChartSourceType,
     ChartSummary,
+    type CompilationLogStatus,
+    CompilationSource,
     CompiledDimension,
     ContentType,
     convertCustomMetricToDbt,
@@ -155,6 +157,8 @@ import {
     Project,
     PROJECT_OPERATION_LOG_ACTIONS,
     ProjectCatalog,
+    ProjectCompileLogReport,
+    ProjectDefaults,
     ProjectGroupAccess,
     ProjectMemberProfile,
     ProjectMemberRole,
@@ -245,6 +249,7 @@ import { GroupsModel } from '../../models/GroupsModel';
 import { JobModel } from '../../models/JobModel/JobModel';
 import { OnboardingModel } from '../../models/OnboardingModel/OnboardingModel';
 import { OrganizationWarehouseCredentialsModel } from '../../models/OrganizationWarehouseCredentialsModel';
+import { ProjectCompileLogModel } from '../../models/ProjectCompileLogModel';
 import { ProjectModel } from '../../models/ProjectModel/ProjectModel';
 import { ProjectParametersModel } from '../../models/ProjectParametersModel';
 import { SavedChartModel } from '../../models/SavedChartModel';
@@ -332,6 +337,7 @@ export type ProjectServiceArguments = {
     projectParametersModel: ProjectParametersModel;
     organizationWarehouseCredentialsModel: OrganizationWarehouseCredentialsModel;
     projectOperationLogService: ProjectOperationLogService;
+    projectCompileLogModel: ProjectCompileLogModel;
     dashboardService: DashboardService;
 };
 
@@ -396,6 +402,8 @@ export class ProjectService extends BaseService {
 
     projectOperationLogService: ProjectOperationLogService;
 
+    projectCompileLogModel: ProjectCompileLogModel;
+
     dashboardService: DashboardService;
 
     constructor({
@@ -428,6 +436,7 @@ export class ProjectService extends BaseService {
         projectParametersModel,
         organizationWarehouseCredentialsModel,
         projectOperationLogService,
+        projectCompileLogModel,
         dashboardService,
     }: ProjectServiceArguments) {
         super();
@@ -462,6 +471,7 @@ export class ProjectService extends BaseService {
         this.organizationWarehouseCredentialsModel =
             organizationWarehouseCredentialsModel;
         this.projectOperationLogService = projectOperationLogService;
+        this.projectCompileLogModel = projectCompileLogModel;
         this.dashboardService = dashboardService;
     }
 
@@ -1532,6 +1542,25 @@ export class ProjectService extends BaseService {
                     projectUuid,
                 },
             });
+            // The project only exists after it has been created, so a failed
+            // compilation of a brand new project cannot be logged (the
+            // compile log has a foreign key to the project).
+            await this.recordCompileLog({
+                projectUuid,
+                organizationUuid: user.organizationUuid!,
+                jobUuid,
+                userUuid: user.userUuid,
+                compilationSource: 'create_project',
+                status: 'success',
+                requestMethod: method,
+                dbtConnectionType: createProject.dbtConnection.type,
+                warehouseType: createProject.warehouseConnection?.type ?? null,
+                report: {
+                    errorMessage: null,
+                    modelsCount: explores.length,
+                    modelsWithErrorsCount: explores.filter(isExploreError).length,
+                },
+            });
             this.analytics.track({
                 event: 'project.created',
                 userId: user.userUuid,
@@ -1706,6 +1735,7 @@ export class ProjectService extends BaseService {
                 jobUuid: job.jobUuid,
                 isPreview: savedProject.type === ProjectType.PREVIEW,
                 userUuid: user.userUuid,
+                compilationSource: 'project_connection_form',
             });
         } else {
             // Nothing to test and compile, just update the job status
@@ -1721,11 +1751,19 @@ export class ProjectService extends BaseService {
         };
     }
 
+    /**
+     * Tests the project adapter and compiles the project (used when the
+     * project settings / warehouse connection form is saved).
+     *
+     * `compilationSource` describes which flow triggered the compilation and
+     * is stored in the project compile logs.
+     */
     async testAndCompileProject(
         user: SessionUser,
         projectUuid: string,
         method: RequestMethod,
         jobUuid: string,
+        compilationSource: CompilationSource,
     ) {
         if (!isUserWithOrg(user)) {
             throw new ForbiddenError('User is not part of an organization');
@@ -1762,6 +1800,11 @@ export class ProjectService extends BaseService {
             ],
         };
 
+        // Model counts are captured while compiling and stored in the compile
+        // log report (null when compilation never reached the explore
+        // compiler).
+        let modelsCount: number | null = null;
+        let modelsWithErrorsCount: number | null = null;
         try {
             await this.jobModel.update(job.jobUuid, {
                 jobStatus: JobStatusType.RUNNING,
@@ -1793,6 +1836,11 @@ export class ProjectService extends BaseService {
                                 await adapter.getLightdashProjectConfig(
                                     trackingParams,
                                 );
+
+                            modelsCount = explores.length;
+                            modelsWithErrorsCount = explores.filter(
+                                isExploreError,
+                            ).length;
 
                             await this.replaceYamlTags(
                                 user,
@@ -1835,6 +1883,22 @@ export class ProjectService extends BaseService {
                     projectUuid,
                 },
             });
+            await this.recordCompileLog({
+                projectUuid,
+                organizationUuid: updatedProject.organizationUuid,
+                jobUuid: job.jobUuid,
+                userUuid: user.userUuid,
+                compilationSource,
+                status: 'success',
+                requestMethod: method,
+                dbtConnectionType: updatedProject.dbtConnection.type,
+                warehouseType: updatedProject.warehouseConnection?.type ?? null,
+                report: {
+                    errorMessage: null,
+                    modelsCount,
+                    modelsWithErrorsCount,
+                },
+            });
             const projectWithWarehouse = {
                 ...updatedProject,
                 warehouseConnection: updatedProject.warehouseConnection,
@@ -1853,6 +1917,23 @@ export class ProjectService extends BaseService {
             await this.jobModel.setPendingJobsToSkipped(job.jobUuid);
             await this.jobModel.update(job.jobUuid, {
                 jobStatus: JobStatusType.ERROR,
+            });
+            await this.recordCompileLog({
+                projectUuid,
+                organizationUuid: updatedProject.organizationUuid,
+                jobUuid: job.jobUuid,
+                userUuid: user.userUuid,
+                compilationSource,
+                status: 'error',
+                requestMethod: method,
+                dbtConnectionType: updatedProject.dbtConnection.type,
+                warehouseType: updatedProject.warehouseConnection?.type ?? null,
+                report: {
+                    errorMessage:
+                        error instanceof Error ? error.message : String(error),
+                    modelsCount,
+                    modelsWithErrorsCount,
+                },
             });
             throw error;
         }
@@ -4386,11 +4467,18 @@ export class ProjectService extends BaseService {
         return job;
     }
 
+    /**
+     * Schedules a project compilation.
+     *
+     * `compilationSource` describes which flow triggered the compilation and
+     * is stored in the project compile logs.
+     */
     async scheduleCompileProject(
         user: SessionUser,
         projectUuid: string,
         requestMethod: RequestMethod,
-        skipPermissionCheck: boolean = false,
+        skipPermissionCheck: boolean,
+        compilationSource: CompilationSource,
     ): Promise<{ jobUuid: string }> {
         const { organizationUuid, type } = await this.projectModel.getSummary(
             projectUuid,
@@ -4435,20 +4523,66 @@ export class ProjectService extends BaseService {
             jobUuid: job.jobUuid,
             isPreview: type === ProjectType.PREVIEW,
             userUuid: user.userUuid,
+            compilationSource,
         });
 
         return { jobUuid: job.jobUuid };
     }
 
+    /**
+     * Records the outcome of a dbt compilation in the project compile logs.
+     *
+     * Failures are swallowed on purpose: a logging issue must never break a
+     * compilation.
+     */
+    private async recordCompileLog(args: {
+        projectUuid: string;
+        organizationUuid: string;
+        jobUuid: string | null;
+        userUuid: string | null;
+        compilationSource: CompilationSource;
+        status: CompilationLogStatus;
+        requestMethod: RequestMethod | null;
+        dbtConnectionType: string | null;
+        warehouseType: string | null;
+        report: ProjectCompileLogReport | null;
+    }): Promise<void> {
+        try {
+            await this.projectCompileLogModel.insert({
+                organizationUuid: args.organizationUuid,
+                projectUuid: args.projectUuid,
+                jobUuid: args.jobUuid,
+                userUuid: args.userUuid,
+                compilationSource: args.compilationSource,
+                status: args.status,
+                dbtConnectionType: args.dbtConnectionType,
+                requestMethod: args.requestMethod,
+                warehouseType: args.warehouseType,
+                report: args.report,
+            });
+        } catch (error) {
+            this.logger.error(
+                `Failed to record compile log for project ${args.projectUuid}`,
+                error,
+            );
+        }
+    }
+
+    /**
+     * Runs a project compilation synchronously.
+     *
+     * `compilationSource` describes which flow triggered the compilation and
+     * is stored in the project compile logs.
+     */
     async compileProject(
         user: SessionUser,
         projectUuid: string,
         requestMethod: RequestMethod,
         jobUuid: string,
+        compilationSource: CompilationSource,
     ) {
-        const { organizationUuid } = await this.projectModel.getSummary(
-            projectUuid,
-        );
+        const project = await this.projectModel.get(projectUuid);
+        const { organizationUuid } = project;
         if (
             user.ability.cannot(
                 'create',
@@ -4478,6 +4612,11 @@ export class ProjectService extends BaseService {
             throw new AlreadyProcessingError('Project is already compiling');
         };
         const onLockAcquired = async () => {
+            // Model counts are captured while compiling and stored in the
+            // compile log report (null when compilation never reached the
+            // explore compiler).
+            let modelsCount: number | null = null;
+            let modelsWithErrorsCount: number | null = null;
             try {
                 await this.jobModel.update(job.jobUuid, {
                     jobStatus: JobStatusType.RUNNING,
@@ -4492,6 +4631,10 @@ export class ProjectService extends BaseService {
                                 projectUuid,
                                 requestMethod,
                             );
+
+                        modelsCount = explores.length;
+                        modelsWithErrorsCount = explores.filter(isExploreError)
+                            .length;
 
                         await this.replaceYamlTags(
                             user,
@@ -4529,9 +4672,42 @@ export class ProjectService extends BaseService {
                         indexCatalogJobUuid,
                     },
                 });
+                await this.recordCompileLog({
+                    projectUuid,
+                    organizationUuid,
+                    jobUuid: job.jobUuid,
+                    userUuid: user.userUuid,
+                    compilationSource,
+                    status: 'success',
+                    requestMethod,
+                    dbtConnectionType: project.dbtConnection.type,
+                    warehouseType: project.warehouseConnection?.type ?? null,
+                    report: {
+                        errorMessage: null,
+                        modelsCount,
+                        modelsWithErrorsCount,
+                    },
+                });
             } catch (e) {
                 await this.jobModel.update(job.jobUuid, {
                     jobStatus: JobStatusType.ERROR,
+                });
+                await this.recordCompileLog({
+                    projectUuid,
+                    organizationUuid,
+                    jobUuid: job.jobUuid,
+                    userUuid: user.userUuid,
+                    compilationSource,
+                    status: 'error',
+                    requestMethod,
+                    dbtConnectionType: project.dbtConnection.type,
+                    warehouseType: project.warehouseConnection?.type ?? null,
+                    report: {
+                        errorMessage:
+                            e instanceof Error ? e.message : String(e),
+                        modelsCount,
+                        modelsWithErrorsCount,
+                    },
                 });
             }
         };
@@ -6201,6 +6377,7 @@ export class ProjectService extends BaseService {
             previewProject.project.projectUuid,
             context,
             true, // Skip permission check
+            'create_project',
         );
         return {
             projectUuid: previewProject.project.projectUuid,
@@ -8025,6 +8202,72 @@ export class ProjectService extends BaseService {
             projectUuid,
             parameters ?? {},
         );
+    }
+
+    /**
+     * Reads the project wide default settings.
+     *
+     * Requires project visibility (`view` on `Project`).
+     *
+     * NOTE: this round only stores and exposes the defaults — the query
+     * pipeline does not read them yet, so they do not change any query
+     * behaviour. See `docs/features/project-defaults-api.md`.
+     */
+    async getProjectDefaults(
+        projectUuid: string,
+        account: Account,
+    ): Promise<ProjectDefaults | null> {
+        const { organizationUuid } = await this.projectModel.getSummary(
+            projectUuid,
+        );
+
+        if (
+            account.user.ability.cannot(
+                'view',
+                subject('Project', {
+                    projectUuid,
+                    organizationUuid,
+                }),
+            )
+        ) {
+            throw new ForbiddenError();
+        }
+
+        return this.projectModel.findProjectDefaults(projectUuid);
+    }
+
+    /**
+     * Replaces the project wide default settings.
+     *
+     * Requires the `update` ability on `Project` (project admins/editors with
+     * the manage-project capability).
+     */
+    async replaceProjectDefaults({
+        user,
+        projectUuid,
+        defaults,
+    }: {
+        user: SessionUser;
+        projectUuid: string;
+        defaults: ProjectDefaults;
+    }): Promise<void> {
+        const { organizationUuid } = await this.projectModel.getSummary(
+            projectUuid,
+        );
+
+        if (
+            user.ability.cannot(
+                'update',
+                subject('Project', {
+                    projectUuid,
+                    organizationUuid,
+                }),
+            )
+        ) {
+            throw new ForbiddenError();
+        }
+
+        await this.projectModel.updateProjectDefaults(projectUuid, defaults);
     }
 
     async replaceYamlTags(

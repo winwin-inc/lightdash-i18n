@@ -1350,7 +1350,13 @@ export class ProjectController extends BaseController {
         );
         const results = await this.services
             .getProjectService()
-            .scheduleCompileProject(req.user!, projectUuid, context);
+            .scheduleCompileProject(
+                req.user!,
+                projectUuid,
+                context,
+                false,
+                'refresh_dbt',
+            );
         return {
             status: 'ok',
             results,

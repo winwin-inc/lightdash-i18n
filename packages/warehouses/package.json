@@ -1,6 +1,6 @@
 {
     "name": "@lightdash/warehouses",
-    "version": "2.8.14",
+    "version": "2.8.15",
     "license": "MIT",
     "main": "dist/index.js",
     "types": "dist/index.d.ts",

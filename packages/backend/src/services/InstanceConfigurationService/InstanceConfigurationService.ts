@@ -195,6 +195,7 @@ export class InstanceConfigurationService extends BaseService {
                 projectUuid,
                 RequestMethod.BACKEND,
                 true, // Skip permission check
+                'initial_setup',
             );
 
             // Optional steps are performed at the end

@@ -1,6 +1,6 @@
 # 表格列宽可拖拽调整方案（编辑模式可调 / 查看模式固定）
 
-> 状态：**方案定稿，待开发**（本文档先于代码）。
+> 状态：**已实施**（2026-12-23 确认：列宽拖拽已上线，见 CHANGELOG v2.5.2~2.5.4）。
 > 触发问题：列数较多时部分列的表头（列名）折行，观感差；希望按实际字段内容左右拉伸列宽。
 > 已确认的产品决策：**列宽在「编辑模式」调整并随图表保存，查看模式（看板 / view mode / embed / minimal）宽度固定、不可拖。**
 > 参考实现：上游 Lightdash 官方 [`PR #20359 feat: add column width customization to tables`](https://github.com/lightdash/lightdash/pull/20359)（已随 `0.2615.0` 发布，官方文档 <https://docs.lightdash.com/visualizations/table> 的 "Resize columns" 一节）。上游明确写了 *"Intentionally removes this column resize feature from dashboards or view mode"*，与本仓库产品决策一致。

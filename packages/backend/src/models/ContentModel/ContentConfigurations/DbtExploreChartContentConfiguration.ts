@@ -160,6 +160,9 @@ export const dbtExploreChartContentConfiguration: ContentConfiguration<SelectSav
                             [`%${filters.search.toLowerCase()}%`],
                         );
                     }
+                
+                    // Exclude content in soft-deleted spaces
+                    void builder.whereNull(`${SpaceTableName}.deleted_at`);
                 }),
         shouldRowBeConverted: (value): value is SelectSavedChart => {
             const contentTypeMatch = value.content_type === ContentType.CHART;

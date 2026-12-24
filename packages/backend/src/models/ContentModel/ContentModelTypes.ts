@@ -55,6 +55,29 @@ export type ContentArgs = {
     sortDirection?: 'asc' | 'desc';
 };
 
+/**
+ * A content row of the recycle bin (soft-deleted content).
+ *
+ * The columns are produced by the `findDeletedContents` UNION ALL queries and
+ * must stay aligned across the chart / SQL chart / dashboard / space selects.
+ */
+export type DeletedContentRow = {
+    // Data apps are not part of the recycle bin in this fork
+    content_type: ContentType.CHART | ContentType.DASHBOARD | ContentType.SPACE;
+    uuid: string;
+    name: string;
+    description: string | null;
+    space_uuid: string;
+    space_name: string;
+    project_uuid: string;
+    organization_uuid: string;
+    chart_kind: string | null;
+    deleted_at: Date;
+    deleted_by_user_uuid: string | null;
+    deleted_by_user_first_name: string | null;
+    deleted_by_user_last_name: string | null;
+};
+
 export type SummaryContentRow<
     T extends Record<string, unknown> = Record<string, unknown>,
 > = {

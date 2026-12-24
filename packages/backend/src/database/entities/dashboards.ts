@@ -30,6 +30,11 @@ export type DbDashboard = {
     views_count: number;
     first_viewed_at: Date | null;
     owner_user_uuid: string | null;
+    // Soft delete (recycle bin). Nullable: a null `deleted_at` means the
+    // dashboard is not deleted. Columns are added by the
+    // 20260205192030_add_soft_delete_to_dashboards migration.
+    deleted_at: Date | null;
+    deleted_by_user_uuid: string | null;
 };
 
 type DbDashboardVersion = {
@@ -84,6 +89,8 @@ export type DashboardTable = Knex.CompositeTableType<
             | 'space_id'
             | 'slug'
             | 'owner_user_uuid'
+            | 'deleted_at'
+            | 'deleted_by_user_uuid'
         >
     >
 >;
