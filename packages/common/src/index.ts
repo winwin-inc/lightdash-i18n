@@ -1866,3 +1866,6 @@ export const SPACE_TREE_2: TreeCreateSpace[] = [
         ],
     },
 ];
+export * from './types/softDelete';
+export * from './types/fieldValueSearch';
+export * from './types/projectDefaults';
