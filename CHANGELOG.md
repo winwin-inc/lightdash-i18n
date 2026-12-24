@@ -7,6 +7,20 @@
 > -   自 **v2.0** 起产品主版本独立编号
 
 
+## v2.8.15-test.1 (2026-12-24)
+
+> 待上线 / 验证 tag（预发验证用，分支 `feat/upstream-257-gaps`）。含两条数据库迁移，部署后需执行 `pnpm -F backend migrate`。
+
+-   **feat(api)：补齐上游 2.57 的 8 个 v2 端点**
+    -   内容回收站：`POST /content/{uuid}/delete`、`POST /content/bulk-action/{uuid}/delete`、`GET /content/deleted`、`POST /content/{uuid}/restore`、`DELETE /content/{uuid}/permanent`
+    -   查询历史：`GET /projects/{uuid}/query/history`（读既有 query_history 表）
+    -   筛选器候选值：`POST /projects/{uuid}/query/field-values`
+    -   项目默认值：`GET/PUT /projects/{uuid}/defaults`（本轮只落库与暴露，查询链路尚未读取）
+-   **feat(backend)：favorites 收藏接口、compile-logs 编译日志、git 写回（仓库文件浏览/删除 + PR 列表）**
+-   **feat(cli)：内容即代码 P0/P1** —— `lightdash delete` / `lightdash diff` / `lightdash upload --validate`、`export-as-code-schema`
+-   **docs**：v1/v2 接口缺口定档 + 上游能力「不处理」清单
+-   **fix**：常规内容列表排除软删空间下的子内容；AsyncQueryService 测试编译回归修复
+
 ## v2.8.14 (2026-12-23)
 
 > 本版主题：**v2.8.13 的续修——另一看板切换 Tab 仍卡**。该看板每张图系列不多（取色不是瓶颈），
