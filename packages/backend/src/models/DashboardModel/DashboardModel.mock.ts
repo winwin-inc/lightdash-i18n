@@ -135,6 +135,8 @@ export const spaceEntry: SpaceTable['base'] = {
     search_vector: '',
     parent_space_uuid: null,
     path: 'space-name',
+    deleted_at: null,
+    deleted_by_user_uuid: null,
 };
 export const savedChartEntry: SavedChartTable['base'] = {
     saved_query_id: 0,
@@ -152,6 +154,8 @@ export const savedChartEntry: SavedChartTable['base'] = {
     search_vector: '',
     views_count: 0,
     first_viewed_at: null,
+    deleted_at: null,
+    deleted_by_user_uuid: null,
 };
 
 export const dashboardEntry: DashboardTable['base'] = {
@@ -167,6 +171,8 @@ export const dashboardEntry: DashboardTable['base'] = {
     views_count: 0,
     first_viewed_at: null,
     owner_user_uuid: null,
+    deleted_at: null,
+    deleted_by_user_uuid: null,
 };
 
 export const dashboardVersionEntry: DashboardVersionTable['base'] = {

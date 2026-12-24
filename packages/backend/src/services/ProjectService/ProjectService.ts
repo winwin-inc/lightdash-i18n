@@ -158,6 +158,7 @@ import {
     PROJECT_OPERATION_LOG_ACTIONS,
     ProjectCatalog,
     ProjectCompileLogReport,
+    ProjectDefaults,
     ProjectGroupAccess,
     ProjectMemberProfile,
     ProjectMemberRole,
@@ -8201,6 +8202,72 @@ export class ProjectService extends BaseService {
             projectUuid,
             parameters ?? {},
         );
+    }
+
+    /**
+     * Reads the project wide default settings.
+     *
+     * Requires project visibility (`view` on `Project`).
+     *
+     * NOTE: this round only stores and exposes the defaults — the query
+     * pipeline does not read them yet, so they do not change any query
+     * behaviour. See `docs/features/project-defaults-api.md`.
+     */
+    async getProjectDefaults(
+        projectUuid: string,
+        account: Account,
+    ): Promise<ProjectDefaults | null> {
+        const { organizationUuid } = await this.projectModel.getSummary(
+            projectUuid,
+        );
+
+        if (
+            account.user.ability.cannot(
+                'view',
+                subject('Project', {
+                    projectUuid,
+                    organizationUuid,
+                }),
+            )
+        ) {
+            throw new ForbiddenError();
+        }
+
+        return this.projectModel.findProjectDefaults(projectUuid);
+    }
+
+    /**
+     * Replaces the project wide default settings.
+     *
+     * Requires the `update` ability on `Project` (project admins/editors with
+     * the manage-project capability).
+     */
+    async replaceProjectDefaults({
+        user,
+        projectUuid,
+        defaults,
+    }: {
+        user: SessionUser;
+        projectUuid: string;
+        defaults: ProjectDefaults;
+    }): Promise<void> {
+        const { organizationUuid } = await this.projectModel.getSummary(
+            projectUuid,
+        );
+
+        if (
+            user.ability.cannot(
+                'update',
+                subject('Project', {
+                    projectUuid,
+                    organizationUuid,
+                }),
+            )
+        ) {
+            throw new ForbiddenError();
+        }
+
+        await this.projectModel.updateProjectDefaults(projectUuid, defaults);
     }
 
     async replaceYamlTags(

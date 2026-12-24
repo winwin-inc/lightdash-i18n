@@ -4,13 +4,18 @@ import {
     ApiContentBulkActionBody,
     assertUnreachable,
     ChartSourceType,
-    ContentActionMove,
+    ContentActionDelete,
     ContentType,
+    DeletedContentFilters,
+    DeletedContentItem,
+    DeletedContentSummary,
+    ContentActionMove,
     ForbiddenError,
     isUserWithOrg,
     KnexPaginateArgs,
     KnexPaginatedData,
     NotExistsError,
+    ParameterError,
     SessionUser,
     SummaryContent,
     type ViewerContentScope,
@@ -42,6 +47,22 @@ type ContentServiceArguments = {
     dashboardService: DashboardService;
     savedChartService: SavedChartService;
     savedSqlService: SavedSqlService;
+};
+
+/**
+ * Fork addition: result of the bulk soft-delete endpoint. Upstream 2.57 has
+ * `ContentBulkDeleteResults` in @lightdash/common, but the common package is
+ * frozen in this fork round, so the shape is declared here.
+ */
+export type ContentBulkSoftDeleteSkippedItem = {
+    uuid: string;
+    contentType: ContentType;
+    reason: string;
+};
+
+export type ContentBulkSoftDeleteResults = {
+    deletedCount: number;
+    skipped: ContentBulkSoftDeleteSkippedItem[];
 };
 
 export class ContentService extends BaseService {
@@ -477,5 +498,237 @@ export class ContentService extends BaseService {
             default:
                 return assertUnreachable(item, 'Unknown content type');
         }
+    }
+
+    /**
+     * Recycle-bin access gate: the caller must be able to view the project
+     * and have view access to the space that holds the content (same space
+     * visibility口径 as `find`: `spaceModel.getUserSpacesAccess` +
+     * `hasViewAccessToSpace`).
+     */
+    private async assertRecycleBinAccess(
+        user: SessionUser,
+        projectUuid: string,
+        spaceUuid: string,
+    ): Promise<void> {
+        if (user.organizationUuid === undefined) {
+            throw new NotExistsError('Organization not found');
+        }
+
+        const { organizationUuid } = await this.projectModel.getSummary(
+            projectUuid,
+        );
+        if (
+            user.ability.cannot(
+                'view',
+                subject('Project', { organizationUuid, projectUuid }),
+            )
+        ) {
+            throw new ForbiddenError();
+        }
+
+        const space = await this.spaceModel.getSpaceSummary(spaceUuid);
+        const spacesAccess = await this.spaceModel.getUserSpacesAccess(
+            user.userUuid,
+            [spaceUuid],
+        );
+        if (
+            !hasViewAccessToSpace(user, space, spacesAccess[spaceUuid] ?? [])
+        ) {
+            throw new ForbiddenError();
+        }
+    }
+
+    /**
+     * Narrow a content action item into a recycle-bin item. Data apps are
+     * rejected (not supported by the recycle bin in this fork).
+     */
+    private static toRecycleBinItem(
+        item: ApiContentActionBody<ContentActionDelete>['item'],
+    ): DeletedContentItem {
+        switch (item.contentType) {
+            case ContentType.CHART:
+                return { uuid: item.uuid, contentType: ContentType.CHART };
+            case ContentType.DASHBOARD:
+                return { uuid: item.uuid, contentType: ContentType.DASHBOARD };
+            case ContentType.SPACE:
+                return { uuid: item.uuid, contentType: ContentType.SPACE };
+            case ContentType.DATA_APP:
+                throw new ParameterError(
+                    'Data apps are not supported by the recycle bin in this build',
+                );
+            default:
+                return assertUnreachable(item, 'Unknown content type');
+        }
+    }
+
+    /**
+     * Soft-delete a single content item (chart, dashboard or space).
+     *
+     * Cascading policy (fork adaptation): deleting a space only soft-deletes
+     * the space row itself; its charts and dashboards are left untouched and
+     * can still be deleted/restored individually. This is more conservative
+     * than the upstream 2.57 cascading counters, which this fork does not
+     * have.
+     */
+    async delete(
+        user: SessionUser,
+        projectUuid: string,
+        item: ApiContentActionBody<ContentActionDelete>['item'],
+    ): Promise<void> {
+        const recycleBinItem = ContentService.toRecycleBinItem(item);
+
+        const spaceUuid =
+            await this.contentModel.getContentSpaceUuid(recycleBinItem);
+        await this.assertRecycleBinAccess(user, projectUuid, spaceUuid);
+
+        await this.contentModel.softDeleteContent(
+            recycleBinItem,
+            user.userUuid,
+        );
+
+        this.analytics.track({
+            event: 'content.soft_delete',
+            userId: user.userUuid,
+            properties: {
+                projectId: projectUuid,
+                contentId: item.uuid,
+                contentType: item.contentType,
+            },
+        });
+    }
+
+    /**
+     * Soft-delete multiple content items. Items the caller has no access to
+     * (or that do not exist) are skipped and reported in the response.
+     */
+    async bulkDelete(
+        user: SessionUser,
+        projectUuid: string,
+        content: ApiContentBulkActionBody<ContentActionDelete>['content'],
+    ): Promise<ContentBulkSoftDeleteResults> {
+        const skipped: ContentBulkSoftDeleteResults['skipped'] = [];
+        let deletedCount = 0;
+
+        for (const item of content) {
+            try {
+                // eslint-disable-next-line no-await-in-loop
+                await this.delete(user, projectUuid, item);
+                deletedCount += 1;
+            } catch (error: unknown) {
+                skipped.push({
+                    uuid: item.uuid,
+                    contentType: item.contentType,
+                    reason:
+                        error instanceof Error
+                            ? error.message
+                            : 'Unknown error',
+                });
+            }
+        }
+
+        this.analytics.track({
+            event: 'content.bulk_soft_delete',
+            userId: user.userUuid,
+            properties: {
+                projectId: projectUuid,
+                contentCount: content.length,
+                deletedCount,
+                skippedCount: skipped.length,
+            },
+        });
+
+        return { deletedCount, skipped };
+    }
+
+    /**
+     * List the recycle bin of the requested projects. Only projects the
+     * caller can view (same口径 as `find`) are queried; the recycle bin of
+     * other projects is silently filtered out.
+     */
+    async findDeleted(
+        user: SessionUser,
+        filters: DeletedContentFilters,
+        paginateArgs: KnexPaginateArgs,
+    ): Promise<KnexPaginatedData<DeletedContentSummary[]>> {
+        const { organizationUuid } = user;
+        if (organizationUuid === undefined) {
+            throw new NotExistsError('Organization not found');
+        }
+        const projectUuids = (
+            await this.projectModel.getAllByOrganizationUuid(organizationUuid)
+        )
+            .filter((project) =>
+                user.ability.can(
+                    'view',
+                    subject('Project', {
+                        organizationUuid,
+                        projectUuid: project.projectUuid,
+                    }),
+                ),
+            )
+            .map((p) => p.projectUuid);
+
+        return this.contentModel.findDeletedContents(
+            {
+                ...filters,
+                projectUuids: intersection(
+                    filters.projectUuids,
+                    projectUuids,
+                ),
+            },
+            paginateArgs,
+        );
+    }
+
+    /**
+     * Restore a soft-deleted item: clears `deleted_at` and
+     * `deleted_by_user_uuid`. Restoring a space does not restore any child
+     * content (children were never soft-deleted - see the cascading policy
+     * on `delete`).
+     */
+    async restoreContent(
+        user: SessionUser,
+        projectUuid: string,
+        item: DeletedContentItem,
+    ): Promise<void> {
+        const spaceUuid = await this.contentModel.getContentSpaceUuid(item);
+        await this.assertRecycleBinAccess(user, projectUuid, spaceUuid);
+        await this.contentModel.restoreContent(item);
+
+        this.analytics.track({
+            event: 'content.restore',
+            userId: user.userUuid,
+            properties: {
+                projectId: projectUuid,
+                contentId: item.uuid,
+                contentType: item.contentType,
+            },
+        });
+    }
+
+    /**
+     * Permanently delete a soft-deleted item: physically remove the row.
+     * The model only removes rows that carry a `deleted_at`, so live content
+     * cannot be hard-deleted through this endpoint.
+     */
+    async permanentlyDeleteContent(
+        user: SessionUser,
+        projectUuid: string,
+        item: DeletedContentItem,
+    ): Promise<void> {
+        const spaceUuid = await this.contentModel.getContentSpaceUuid(item);
+        await this.assertRecycleBinAccess(user, projectUuid, spaceUuid);
+        await this.contentModel.permanentlyDeleteContent(item);
+
+        this.analytics.track({
+            event: 'content.permanent_delete',
+            userId: user.userUuid,
+            properties: {
+                projectId: projectUuid,
+                contentId: item.uuid,
+                contentType: item.contentType,
+            },
+        });
     }
 }

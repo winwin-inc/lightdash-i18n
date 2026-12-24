@@ -26,6 +26,7 @@ import {
     ParameterError,
     PreviewContentMapping,
     Project,
+    ProjectDefaults,
     ProjectGroupAccess,
     ProjectMemberProfile,
     ProjectMemberRole,
@@ -858,6 +859,47 @@ export class ProjectModel {
                         : null,
             })
             .where('project_uuid', projectUuid);
+    }
+
+    /**
+     * Reads the project wide default settings.
+     *
+     * Returns `null` when the project does not exist or when no defaults
+     * have been stored yet.
+     *
+     * NOTE: the query pipeline does not read these values yet, they are only
+     * persisted and exposed through the v2 defaults API.
+     * See `docs/features/project-defaults-api.md`.
+     */
+    async findProjectDefaults(
+        projectUuid: string,
+    ): Promise<ProjectDefaults | null> {
+        const row = await this.database(ProjectTableName)
+            .where('project_uuid', projectUuid)
+            .select('project_defaults')
+            .first();
+
+        return row?.project_defaults ?? null;
+    }
+
+    /**
+     * Replaces the project wide default settings.
+     *
+     * The jsonb column is written with the plain object — knex serialises it
+     * to json for the column, so it must never be stringified manually.
+     */
+    async updateProjectDefaults(
+        projectUuid: string,
+        projectDefaults: ProjectDefaults,
+    ): Promise<void> {
+        const affectedRows = await this.database(ProjectTableName)
+            .where('project_uuid', projectUuid)
+            .update({ project_defaults: projectDefaults });
+        if (affectedRows === 0) {
+            throw new NotFoundError(
+                `Cannot find project with id: ${projectUuid}`,
+            );
+        }
     }
 
     async getResultsCacheSettings(

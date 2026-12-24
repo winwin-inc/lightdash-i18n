@@ -21,6 +21,11 @@ export type DbSavedSql = {
     views_count: number;
     first_viewed_at: Date | null;
     last_viewed_at: Date | null;
+    // Soft delete (recycle bin). Nullable: a null `deleted_at` means the
+    // SQL chart is not deleted. Columns are added by the
+    // 20260206064344_add_soft_delete_to_saved_sql migration.
+    deleted_at: Date | null;
+    deleted_by_user_uuid: string | null;
 };
 
 type InsertSqlBase = Pick<
@@ -54,6 +59,8 @@ type UpdateSql = Partial<
         | 'views_count'
         | 'first_viewed_at'
         | 'last_viewed_at'
+        | 'deleted_at'
+        | 'deleted_by_user_uuid'
     >
 >;
 

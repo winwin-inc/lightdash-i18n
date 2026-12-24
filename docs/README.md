@@ -111,6 +111,9 @@
 |------|------|
 | [受限角色内容可见性（client-use）](./features/client-use-viewer-content-scope.md) | viewer / interactive_viewer 的可见范围与排障对照（**已实施**） |
 | [收藏（favorites）接口](./features/favorites-api.md) | 上游 2.57 收藏能力补齐：`user_favorites` 表 + GET/PATCH 接口 + fork 版空间权限口径（**已实施**） |
+| [内容回收站（软删除/恢复）](./features/content-recycle-bin-api.md) | v2 content 的删除/批量删除/回收站列表/恢复/永久删除 5 个接口，软删除语义与权限口径（**已实施**） |
+| [查询历史与筛选器候选值](./features/query-history-field-values-api.md) | `GET /query/history`（读既有 query_history 表）与 `POST /query/field-values`（筛选器候选值搜索）（**已实施**） |
+| [项目默认值](./features/project-defaults-api.md) | `GET/PUT /projects/{uuid}/defaults`，本轮只落库与暴露、尚未在查询链路生效（**已实施**） |
 | [Git 写回补齐：仓库文件浏览/删除 + PR 列表](./features/git-writeback-api.md) | `/git-integration` 下的仓库文件读写与 PR 列表接口、鉴权口径、删除的分支保护取舍与上游裁剪项（**已实施**） |
 | [操作日志 + 使用分析导出 i18n](./features/operation-audit-log-plan.md) | migration、列表展示、清除接口（**待开发**） |
 | [维度按自定义值顺序排序（业态排序）](./features/custom-sort-order-plan.md) | `SortField.valueOrder` + CASE 排名 SQL + 排序面板多值编辑器（**草案/待确认**） |

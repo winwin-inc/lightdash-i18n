@@ -2,6 +2,7 @@ import {
     Account,
     ForbiddenError,
     NotFoundError,
+    QueryExecutionContext,
     QueryHistory,
     QueryHistoryStatus,
 } from '@lightdash/common';
@@ -224,6 +225,103 @@ export class QueryHistoryModel {
             resultsExpiresAt: result.results_expires_at,
             columns: result.columns,
             originalColumns: result.original_columns,
+        };
+    }
+
+    /**
+     * Lists the query history of a project, newest first, with pagination
+     * metadata. The actor is stored in two columns (registered users in
+     * `created_by_user_uuid`, anonymous/api-key accounts in
+     * `created_by_account`), so callers pass at most one of the two actor
+     * filters; passing `null` means "do not filter on that column".
+     */
+    async listByProjectUuid({
+        projectUuid,
+        createdByUserUuid,
+        createdByAccountUuid,
+        statuses,
+        contexts,
+        search,
+        createdAfter,
+        createdBefore,
+        page,
+        pageSize,
+    }: {
+        projectUuid: string;
+        createdByUserUuid: string | null;
+        createdByAccountUuid: string | null;
+        statuses: QueryHistoryStatus[] | null;
+        contexts: QueryExecutionContext[] | null;
+        search: string | null;
+        createdAfter: Date | null;
+        createdBefore: Date | null;
+        page: number;
+        pageSize: number;
+    }): Promise<{
+        data: QueryHistory[];
+        pagination: {
+            page: number;
+            pageSize: number;
+            totalPageCount: number;
+            totalResults: number;
+        };
+    }> {
+        const query = this.database(QueryHistoryTableName).where(
+            'project_uuid',
+            projectUuid,
+        );
+
+        if (createdByUserUuid !== null) {
+            void query.andWhere('created_by_user_uuid', createdByUserUuid);
+        }
+        if (createdByAccountUuid !== null) {
+            void query.andWhere('created_by_account', createdByAccountUuid);
+        }
+        if (statuses !== null && statuses.length > 0) {
+            void query.whereIn('status', statuses);
+        }
+        if (contexts !== null && contexts.length > 0) {
+            void query.whereIn('context', contexts);
+        }
+        if (createdAfter !== null) {
+            void query.andWhere('created_at', '>=', createdAfter);
+        }
+        if (createdBefore !== null) {
+            void query.andWhere('created_at', '<=', createdBefore);
+        }
+        if (search !== null) {
+            // Free-text match on the compiled SQL or the explore the query ran
+            // against (`metric_query` is a JSONB column).
+            void query.andWhere((builder) => {
+                void builder
+                    .whereILike('compiled_sql', `%${search}%`)
+                    .orWhereRaw(`metric_query->>'exploreName' ILIKE ?`, [
+                        `%${search}%`,
+                    ]);
+            });
+        }
+
+        const countQuery = query.clone().clear('select').clear('order');
+        const countRows = (await countQuery.count('* as count')) as {
+            count: string | number;
+        }[];
+        const totalResults = Number(countRows[0]?.count ?? 0);
+
+        const rows = await query
+            .clone()
+            .orderBy('created_at', 'desc')
+            .orderBy('query_uuid', 'desc')
+            .offset((page - 1) * pageSize)
+            .limit(pageSize);
+
+        return {
+            data: rows.map(convertDbQueryHistoryToQueryHistory),
+            pagination: {
+                page,
+                pageSize,
+                totalPageCount: Math.ceil(totalResults / pageSize),
+                totalResults,
+            },
         };
     }
 
