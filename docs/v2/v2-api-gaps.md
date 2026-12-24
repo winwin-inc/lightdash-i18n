@@ -14,14 +14,18 @@
 
 | 分类 | 条数 | 处置 |
 |---|---|---|
-| A. 本仓无等价、价值明确 | **8** | **值得补**（见 §2） |
+| A. 本仓无等价、价值明确 | **8** | ✅ **已实施**（2026-12-24，见 §2） |
 | B. 有等价实现（v1 / 路径命名差异） | **17** | **不补**，已能覆盖（见 §3） |
 | C. 低价值 / 管理向 / 新域 | **13** | **暂缓**（见 §4） |
 | D. EE 已定不做 | **5** | **不处理**（见 §5，已入不处理清单） |
 
 ---
 
-## 2. 值得补（8 条）
+## 2. 已实施（8 条，2026-12-24）
+
+> 实现落在 `feat/2026-12-23` 分支：回收站 5 端点见 [`../features/content-recycle-bin-api.md`](../features/content-recycle-bin-api.md)，
+> 查询历史/候选值见 [`../features/query-history-field-values-api.md`](../features/query-history-field-values-api.md)，
+> 项目默认值见 [`../features/project-defaults-api.md`](../features/project-defaults-api.md)。
 
 ### 2.1 内容删除 / 回收站 / 恢复（5 条）
 
