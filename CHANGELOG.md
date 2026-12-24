@@ -7,9 +7,15 @@
 > -   自 **v2.0** 起产品主版本独立编号
 
 
+## v2.8.15-test.2 (2026-12-24)
+
+> 待上线 / 验证 tag（预发验证用，分支 `feat/upstream-257-gaps`）。
+> 与 `v2.8.15-test.1` 内容完全相同，仅因 test.1 的镜像构建卡住未产出，重新打 tag 触发构建。
+> 含两条数据库迁移，容器启动时由 `docker/prod-entrypoint.sh` 自动执行 `migrate-production`，无需手工迁移。
+
 ## v2.8.15-test.1 (2026-12-24)
 
-> 待上线 / 验证 tag（预发验证用，分支 `feat/upstream-257-gaps`）。含两条数据库迁移，部署后需执行 `pnpm -F backend migrate`。
+> 待上线 / 验证 tag（预发验证用，分支 `feat/upstream-257-gaps`）。含两条数据库迁移，容器启动时自动执行。
 
 -   **feat(api)：补齐上游 2.57 的 8 个 v2 端点**
     -   内容回收站：`POST /content/{uuid}/delete`、`POST /content/bulk-action/{uuid}/delete`、`GET /content/deleted`、`POST /content/{uuid}/restore`、`DELETE /content/{uuid}/permanent`
