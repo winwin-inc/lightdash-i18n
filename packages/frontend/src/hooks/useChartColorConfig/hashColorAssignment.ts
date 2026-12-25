@@ -689,30 +689,63 @@ export const assignKnownHashColors = (
 };
 
 /**
- * 让一份「系列名 → 颜色」表内颜色两两不重复（看板级共享表作为唯一取色来源时，
- * 不同共现组的已知系列可能拿到同一颜色；同一张图里若出现这两个名字就会冲突）。
- * 按 UTF-16 排序处理，先到先得；重复的颜色改由 pickAvoidingColor 分配。
+ * 按「共现分组」把一组新出现的可见系列名合并进全局色表。
+ *
+ * 为什么不做全局唯一去重：看板上的已保存系列名可能上千个（如品牌分析），
+ * 候选色数量有限，强行全局唯一会耗尽候选、把大量名字压成同一个兜底色。
+ * 颜色只需保证「同一张图里同时出现的名字互不相同」（共现分组内唯一），
+ * 不同图之间可以复用颜色。
+ *
+ * - 已有颜色保持不变（跨图 / 跨 Tab 同名同色）
+ * - 新名字：避开它所有共现邻居（保存在已知分组 + 运行时注册的分组）的颜色
+ * - 组内已存在的冲突（旧表里同色）：按 UTF-16 顺序保留前者，后者重分配
+ *
+ * @returns 新表；没有任何变化时返回原对象引用（避免注册→渲染循环）
  */
-export const dedupeColorAssignments = (
-    assignments: Record<string, string>,
-    colorPalette: string[],
-): Record<string, string> => {
-    const used = new UsedColorTracker();
-    const deduped: Record<string, string> = {};
+export const assignColorSyncGroup = ({
+    groupKeys,
+    assignments,
+    chartGroups,
+    colorPalette,
+}: {
+    groupKeys: string[];
+    assignments: Record<string, string>;
+    /** 所有已登记的分组（含本组） */
+    chartGroups: string[][];
+    colorPalette: string[];
+}): Record<string, string> => {
+    const normalizedGroup = normalizeColorSyncKeys(groupKeys);
+    if (normalizedGroup.length === 0) {
+        return assignments;
+    }
+    const normalizedGroups = chartGroups.map((group) =>
+        normalizeColorSyncKeys(group),
+    );
+    const next: Record<string, string> = { ...assignments };
+    let changed = false;
 
-    Object.keys(assignments)
-        .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
-        .forEach((key) => {
-            const color = assignments[key];
-            if (!color) return;
-            const next = used.has(color)
-                ? pickAvoidingColor(key, colorPalette, used)
-                : color;
-            deduped[key] = next;
-            used.push(next);
+    normalizedGroup.forEach((key) => {
+        const neighborColors = new UsedColorTracker();
+        normalizedGroups.forEach((group) => {
+            if (!group.includes(key)) return;
+            group.forEach((neighbor) => {
+                if (neighbor === key) return;
+                const color = next[neighbor];
+                if (color) neighborColors.push(color);
+            });
         });
+        const current = next[key];
+        if (current && !neighborColors.has(current)) {
+            return;
+        }
+        const color = pickAvoidingColor(key, colorPalette, neighborColors);
+        if (current !== color) {
+            next[key] = color;
+            changed = true;
+        }
+    });
 
-    return deduped;
+    return changed ? next : assignments;
 };
 
 /**
@@ -828,10 +861,11 @@ export const appendUnknownHashColors = (
  * 本图取色（ECharts / Vega 两通道共用口径）：以看板合并表（known + 运行时追加）
  * 为唯一取色来源，本图只做「避让」兜底。
  *
- * 看板合并表由 dedupeColorAssignments 保证全表颜色唯一，同名跨图/跨 Tab 同色；
- * 因此 preferred 继承优先于本图调色板纯净度：表里的颜色（包括超出调色板容量
- * 时分配的生成色）原样继承，只有表里还没有的名字才走本图分配（先到先得，
- * 在本图内避让；注册发生在 layout effect，注册后重渲染即改为继承）。
+ * 看板合并表按共现分组着色（同一个名字跨图 / 跨 Tab 同色，组内颜色互斥；
+ * 不要求全看板唯一——大看板可能有上千个系列名，候选色数量有限）。preferred
+ * 继承优先于本图调色板纯净度：表里的颜色（包括超出调色板容量时分配的生成色）
+ * 原样继承，只有表里还没有的名字才走本图分配（先到先得，在本图内避让；
+ * 注册发生在 layout effect，注册后重渲染即改为继承）。
  *
  * 分配顺序（key 归一化后按 UTF-16 排序，与输入顺序无关，确定性）：
  * 1. preferred 基准色：key 在看板合并表里有值且本图未占用 → 直接继承。

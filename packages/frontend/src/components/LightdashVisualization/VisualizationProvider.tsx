@@ -267,9 +267,8 @@ const VisualizationProvider: FC<
 
     const registerVisibleColorKeys = useRegisterDashboardVisibleColorKeys();
 
-    // 把本图可见名注册进看板级追加表；ECharts 与 Vega 通道共用同一份表。
-    // 追加表只增不改已有 key；同一批次的分配在 appendDashboardUnknownHashColors
-    // 内按 UTF-16 排序后进行，与注册顺序无关。
+    // 把本图可见名注册进看板级色表（ECharts 与 Vega 通道共用）。
+    // Provider 按共现分组给新名字分配颜色：新名字避开本图邻居色，已有名字不改色。
     useLayoutEffect(() => {
         if (!useHashBased) return;
         registerVisibleColorKeys(visibleColorKeys);
@@ -278,13 +277,13 @@ const VisualizationProvider: FC<
     /**
      * 本图色表（ECharts 通道）= 以看板合并表为唯一取色来源（assignVisibleChartColors）：
      * 看板合并表（known + 运行时追加，见 DashboardChartColorSyncProvider 的
-     * hashAssignments，且经 dedupeColorAssignments 保证全表颜色唯一）里的颜色
-     * 原样继承（含超出调色板容量时分配的生成色），同名跨图/跨 Tab 同色。
+     * hashAssignments，按共现分组保证同图内颜色互斥）里的颜色原样继承（含超出
+     * 调色板容量时分配的生成色），同名跨图/跨 Tab 同色。
      *
      * 本图分配只给「尚未注册进看板合并表」的名字兜底（只在本图内避让；
-     * 注册发生在 layout effect，注册后重渲染即改为继承）。看板合并表是唯一
-     * 来源，因此看板总系列名超过调色板容量时统一用生成色（不再为单图色板
-     * 保真而重排看板色）；切色板时看板合并表整体重置，不会残留旧色板色。
+     * 注册发生在 layout effect，注册后重渲染即改为继承）。同一张图内的系列数
+     * 超过色板容量时用生成色补足；不同图之间可复用颜色（不要求全看板唯一）。
+     * 切色板时看板合并表整体重置，不会残留旧色板色。
      *
      * 注意：Vega 通道（colorSync.hashAssignments）与本通道共用同一份看板合并表。
      */

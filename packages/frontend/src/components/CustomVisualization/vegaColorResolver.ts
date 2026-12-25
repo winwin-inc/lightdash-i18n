@@ -128,12 +128,12 @@ const buildPreferredAssignments = ({
  * 生成「本图取色器」：与标准图（ECharts 通道，见 VisualizationProvider 的
  * chartHashAssignments / chartColorAllocator）同一套规则。
  *
- * 看板合并表（preferredAssignments = known + 运行时追加，已经 dedupeColorAssignments
- * 去重）是唯一取色来源：表内颜色（含超出调色板容量时分配的生成色）原样继承
+ * 看板合并表（preferredAssignments = known + 运行时追加，按共现分组着色）是
+ * 唯一取色来源：表内颜色（含超出调色板容量时分配的生成色）原样继承
  * （acceptPreferredOutOfPalette）→ 同名跨图/跨 Tab 同色。本图分配只给表里还
  * 没有的名字兜底，并保留「本图已占用时放弃继承」的图内唯一性守卫：自定义图
- * 会把不同来源的名字放进一张图（如按类目排名的条形图），合并表已全局唯一，
- * 通常不会触发，但仍兜底防撞。
+ * 会把不同来源的名字放进一张图（如按类目排名的条形图），若组内出现同色冲突，
+ * 注册时由 assignColorSyncGroup 处理，这里仍兜底防撞。
  *
  * 规则（assignVisibleChartColors）：
  * 1. 基准色（看板合并表 / 展示值兜底色）本图未占用的 → 直接继承
