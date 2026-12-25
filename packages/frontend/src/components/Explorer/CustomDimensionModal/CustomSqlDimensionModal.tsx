@@ -1,6 +1,5 @@
 import {
     capitalize,
-    convertFieldRefToFieldId,
     CustomDimensionType,
     DimensionType,
     getAllReferences,
@@ -38,6 +37,7 @@ import {
 import { SqlEditor } from '../../../features/tableCalculation/components/SqlForm';
 import useToaster from '../../../hooks/toaster/useToaster';
 import { useCustomDimensionsAceEditorCompleter } from '../../../hooks/useExplorerAceEditorCompleter';
+import { isResolvableCustomDimensionReference } from '../../../utils/customDimensionReferences';
 import MantineIcon from '../../common/MantineIcon';
 
 type FormValues = {
@@ -125,16 +125,14 @@ export const CustomSqlDimensionModal: FC<{
                     ),
                 );
             }
-            // Validate all references in SQL
-            const fieldIds = getAllReferences(values.sql).map((ref) => {
-                try {
-                    return convertFieldRefToFieldId(ref);
-                } catch (error) {
-                    return null;
-                }
-            });
+            // Validate all references in SQL: `${TABLE}`, `${field}` and
+            // `${table.field}` are resolvable by the backend, anything else
+            // is not.
+            const hasInvalidReference = getAllReferences(values.sql).some(
+                (ref) => !isResolvableCustomDimensionReference(ref),
+            );
 
-            if (fieldIds.some((id) => id === null)) {
+            if (hasInvalidReference) {
                 throw new Error(
                     t(
                         'components_explorer_custom_sql_dimension_modal.tips.invalid_field_reference',

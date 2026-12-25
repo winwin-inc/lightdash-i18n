@@ -1,5 +1,4 @@
 import {
-    convertFieldRefToFieldId,
     getAllReferences,
     getItemId,
     getTotalFilterRules,
@@ -13,6 +12,7 @@ import {
 import { createSelector } from '@reduxjs/toolkit';
 import type { ExplorerStoreState } from '.';
 import { ExplorerSection } from '../../../providers/Explorer/types';
+import { getCustomDimensionReferenceFieldId } from '../../../utils/customDimensionReferences';
 
 // Base selectors
 const selectExplorerState = (state: ExplorerStoreState) => state.explorer;
@@ -288,9 +288,17 @@ export const selectMissingCustomDimensions = createSelector(
 
             const isCustomSqlDimensionMissing =
                 isCustomSqlDimension(customDimension) &&
-                getAllReferences(customDimension.sql)
-                    .map((ref) => convertFieldRefToFieldId(ref))
-                    .some((refFieldId) => !fieldIds.includes(refFieldId));
+                getAllReferences(customDimension.sql).some((ref) => {
+                    // `${TABLE}` (null) is the dimension's own table and is
+                    // always valid.
+                    const refFieldId = getCustomDimensionReferenceFieldId(
+                        ref,
+                        customDimension.table,
+                    );
+                    return (
+                        refFieldId !== null && !fieldIds.includes(refFieldId)
+                    );
+                });
 
             return isCustomBinDimensionMissing || isCustomSqlDimensionMissing;
         });
