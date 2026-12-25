@@ -227,12 +227,13 @@ const CustomVisualization: FC<Props> = (props) => {
      * 1. 第一遍只拿「本图可见系列名 + 字段」（domain 由数据 / 显式 domain 决定，
      *    与颜色无关），所以不依赖色板 / 色表——色板切换、其它图注册系列名都不会重跑；
      * 2. 第二遍按「本图色表」取色（与标准图同一套 assignVisibleChartColors 规则）。
-     *    看板色表只在同图共现的名字之间避让，而自定义图常把多张图的名字放进一张图，
-     *    直接查表会出现多个系列同色（纯哈希撞色且不会被重分）；本图分配保证两两不同，
-     *    同时尽量继承看板基准色以保持跨图同名同色。
+     *    看板合并表（known + 运行时追加，见 DashboardChartColorSyncProvider）是唯一
+     *    取色来源，表内颜色（含生成色）原样继承 → 同名跨图/跨 Tab 同色；本图分配
+     *    只给表里还没有的名字兜底并保证图内两两不同。运行时注册追加名字后合并表
+     *    变化 → 重算颜色；注册器按内容签名去重，不会形成循环。
      *
      * 依赖的引用稳定性：sizedSpec / series 来自 specPipeline memo；palette /
-     * knownHashAssignments 来自 DashboardChartColorSyncProvider 的 useMemo；
+     * hashAssignments 来自 DashboardChartColorSyncProvider 的 useMemo；
      * formattedValueMap 仅在 resultsData 变化时重建。
      */
     const colorSyncKeysResult = useMemo(() => {
@@ -263,7 +264,7 @@ const CustomVisualization: FC<Props> = (props) => {
             resolveColor: createVegaChartColorResolver({
                 colorPalette: colorSync.palette,
                 visibleKeyFields: colorSyncKeysResult.visibleKeyFields,
-                knownHashAssignments: colorSync.knownHashAssignments,
+                preferredAssignments: colorSync.hashAssignments,
                 formattedValueMap,
             }),
             derivedRowsByChain,
@@ -272,7 +273,7 @@ const CustomVisualization: FC<Props> = (props) => {
         specPipeline,
         colorSync.enabled,
         colorSync.palette,
-        colorSync.knownHashAssignments,
+        colorSync.hashAssignments,
         customChartConfig,
         formattedValueMap,
         derivedRowsByChain,

@@ -62,34 +62,36 @@ shouldSyncColors = resolvedEnabled && isTileInSyncList     // 去掉 !isCustomCh
 
 ### 2. 取色来源（与标准图完全一致）
 
-最终颜色由 **2.2 的本图色表**决定；取色与避让函数都复用
+最终颜色由**看板合并表**（`hashAssignments` = known + 运行时追加）决定，各图只做本图内避让兜底；
+取色与避让函数都复用
 `packages/frontend/src/hooks/useChartColorConfig/hashColorAssignment.ts`
 （`assignVisibleChartColors` / `createChartColorAllocator`），与标准图 ECharts 通道同一套规则。
 
 - 键归一统一用 `toColorSyncKey`（`colorSyncKeys.ts`），与笛卡尔/饼图同一命名空间（原始值字符串）。
-- 看板基准色 `knownHashAssignments`（known 哈希分配）作为继承来源；运行时追加表只用于注册、不作为取色来源。
+- 看板合并表是唯一取色来源：known 表经 `dedupeColorAssignments` 保证全表颜色唯一，运行时追加只给
+  未知名分配（避开全部已知 + 已追加色），合并表随注册更新；表内颜色（含生成色）原样继承。
 - 说明：当前同步色表**不采用手配色**作为颜色来源（见 `useDashboardColorSyncMap.ts` 注释「manualColors：仅用于发现系列名，不再作为配色来源」），自定义图表沿用同一语义。
 
-### 2.2 本图色表：按本图容量分配（与标准图 ECharts 通道同一套规则）
+### 2.2 本图色表：看板合并表为唯一来源，本图分配兜底（与标准图 ECharts 通道同一套规则）
 
-只查看板合并表有一个缺口：看板色表（`assignKnownHashColors`）只在**同一张图里共现**的系列名
-之间避让，而自定义图经常把来自多张图的名字放进一张图（如按类目排名的条形图），
-这些名字在看板表里可能是纯哈希撞色的；运行时追加表只给「未知名」分配、已知名不重分，
-哈希兜底又没有避让，于是本图出现多个系列同色。
+看板合并表（`knownHashAssignments` + 运行时追加的 `appendedAssignments`）已全局两两不重复：
+已知表由 `dedupeColorAssignments` 去重（不同共现组的已知系列原本可能同色），
+追加以「避开全部已知 + 已追加色」分配。因此各图直接以合并表取色即可保证同名跨图/跨 Tab 同色。
 
 因此 Vega 通道改为两遍同步（`CustomVisualization/index.tsx`）：
 
 1. 第一遍只拿本图可见系列名 `visibleKeys` + 所在字段 `visibleKeyFields`（domain 由数据 / 显式 domain 决定，与颜色无关，
    取色器是占位常量，产出的 spec 丢弃；该遍不依赖色板 / 色表，色板切换不会重跑）；
-2. 第二遍用 `createVegaChartColorResolver`：先按「raw 键 → 同字段展示值键」把看板基准色整理成本图基准色表
+2. 第二遍用 `createVegaChartColorResolver`：先按「raw 键 → 同字段展示值键」把看板合并表整理成本图基准色表
    （raw 优先；raw ≠ 展示值的日期 / 带格式数值靠展示值对上饼图），再
-   `assignVisibleChartColors({ visibleKeys, colorPalette, preferredAssignments })` 生成**本图色表**——
-   基准色仍在当前调色板且本图未占用的直接继承（跨图同名同色），
-   其余按哈希基准色线性探测调色板，**本图内两两不同**；本图系列数超过调色板色数才用生成色补足。
+   `assignVisibleChartColors({ visibleKeys, colorPalette, preferredAssignments, acceptPreferredOutOfPalette: true })`
+   生成**本图色表**——合并表内颜色（含超出调色板容量时分配的生成色）原样继承 → **同名跨图/跨 Tab 同色**；
+   只有表里还没有的名字才按哈希基准色线性探测调色板，**本图内两两不同**；
+   本图系列数超过调色板色数才用生成色补足。
    不在可见集合里的名字由 `createChartColorAllocator` 现场分配（仍只在本图内避让）。
 
-本图不撞色优先于跨图一致：标准图里撞色的两个名字（来自不同图、未共现）在同一张自定义图里会被拆成两个颜色，
-以排序在前的名字保留看板基准色。
+本图内的唯一性守卫保留：合并表全局唯一后同图同名不会冲突；若表内仍出现重复（如手工构造的
+preferred），排序在后的名字放弃继承改走本图分配。
 已知限制：`visibleKeyFields` 每个键只记录首次出现的字段，同一 raw 值出现在两个颜色字段且展示值不同时，
 展示值兜底只按首个字段匹配（极罕见）。
 
@@ -338,7 +340,7 @@ export const createVegaColorResolver = ({
 ```
 
 `createVegaColorResolver`（看板合并表）取色顺序：**known raw → known 展示值 → 运行时追加 raw → 运行时追加展示值 → 哈希兜底**。
-现在只在第一遍同步里用来产出 `visibleKeys`，不再决定最终颜色。
+当前同步链路已不再使用它（第一遍用占位常量取色器），保留该函数及其单测。
 
 ### 新增：`createVegaChartColorResolver`（本图色表取色器，纯函数，可单测）
 
@@ -346,14 +348,14 @@ export const createVegaColorResolver = ({
 export const createVegaChartColorResolver = ({
     colorPalette,
     visibleKeyFields,
-    knownHashAssignments,
+    preferredAssignments,
     formattedValueMap,
 }: {
     colorPalette: string[];
     /** 本图可见系列键 + 所在字段（applyDashboardColorSync 第一遍的 visibleKeyFields） */
     visibleKeyFields: Array<{ key: string; field: string }>;
-    /** 看板基准色（knownHashAssignments），仅作参考继承 */
-    knownHashAssignments: Record<string, string>;
+    /** 看板合并表（known + 运行时追加），唯一取色来源 */
+    preferredAssignments: Record<string, string>;
     formattedValueMap?: Map<string, string>;
 }): (value: string, field: string) => string;
 ```
@@ -361,7 +363,7 @@ export const createVegaChartColorResolver = ({
 取色顺序：**本图色表（raw 命中）→ 本图现场分配（仅本图内避让）→ 展示值兜底 → 哈希兜底**。
 第二遍同步（决定最终颜色）只用它；见 2.2。
 
-原因：标准图的颜色键不统一——笛卡尔图用 pivot 的原始值，饼图用分组名（展示值）；而自定义图表的 `series` 里只有 raw 值。展示值兜底让「同一维度值」在标准图与自定义图之间落到同一个颜色（例如日期维度）。同时优先用 known（看板已保存配置里出现过的维度值）色，避免被运行时追加的「避开全看板已占色」规则带偏。
+原因：标准图的颜色键不统一——笛卡尔图用 pivot 的原始值，饼图用分组名（展示值）；而自定义图表的 `series` 里只有 raw 值。展示值兜底让「同一维度值」在标准图与自定义图之间落到同一个颜色（例如日期维度）。`preferredAssignments` 传入看板合并表（known + 运行时追加），两者已全局去重、不再区分优先级；合并表内颜色（含生成色）由 `assignVisibleChartColors` 的 `acceptPreferredOutOfPalette` 原样继承，保证同名跨图/跨 Tab 同色。
 
 约束：
 
@@ -448,9 +450,8 @@ export const createVegaChartColorResolver = ({
    - `sort` 无法解析时（如只写 `{op, order}` 没有字段）→ 跳过注入，不改用户 spec。
 8. 开启同步时 `scale.scheme` 会被移除（改为显式 `range`），属于用户 spec 的改写。
 9. 颜色变化会触发 `react-vega` 重建 view（spec 变化属于昂贵变更），大数据量图表上会短暂卡顿；`react-vega` 用 `fast-deep-equal` 比较 spec，内容不变不会重建。
-10. 自定义图表的颜色键与标准图不是同一命名空间：标准图进 `knownColorKeys`（共现避让规则），自定义图表运行时注册（避开全看板已占色）。同名系列多数能对上（笛卡尔 pivot 值与自定义图 raw 值一致）；当 raw 与展示值不一致时，靠展示值兜底匹配到标准图的颜色（仅限该展示值已在 known 里）。
-    最终颜色由**本图色表**决定（见 2.2）：看板基准色能继承就继承，但本图内系列两两不同优先于跨图一致。
-    最终颜色由**本图色表**决定（见 2.2）：看板基准色能继承就继承，但本图内系列两两不同优先于跨图一致——标准图里撞色的两个名字（来自不同图、未共现）在同一张自定义图里会被拆成两个颜色，以其中一个保留看板基准色。
+10. 自定义图表的颜色键与标准图不是同一命名空间：标准图从已保存配置进 `knownColorKeys`（共现避让规则），两通道的运行时系列名（含自定义图表）都注册进看板合并表（避开全看板已占色）。同名系列多数能对上（笛卡尔 pivot 值与自定义图 raw 值一致）；当 raw 与展示值不一致时，靠展示值兜底匹配到看板合并表里的颜色（仅限该展示值已在合并表里）。
+    最终颜色由**看板合并表**决定（见 2.2）：表内颜色（含生成色）原样继承 → 同名跨图/跨 Tab 同色；本图分配只给表里尚未注册的名字兜底。看板总系列名超过调色板容量时，超出部分统一用生成色（同名一致性优先于单图色板保真）。
 11. 数值 `1` 与字符串 `'1'` 在颜色键上会折叠为同一个 key（与标准图行为一致），但 Vega 侧视为两个值 → 可能两值同色。
 12. 注入覆盖顶层、`layer`、`hconcat`/`vconcat`/`concat`、`facet.spec`/`repeat.spec`，且这些结构可任意嵌套组合（walk 是递归的）。
 13. 数据里存在 null 分类时，null 会进 domain 并配一个中性灰 `#cccccc`（Vega-Lite 默认也会给 null 上色，但用的是色表第一个颜色；本实现固定用中性灰以保证跨图稳定）；null 不占用看板色表槽位。
