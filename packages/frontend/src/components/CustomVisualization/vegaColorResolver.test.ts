@@ -101,7 +101,7 @@ describe('createVegaChartColorResolver', () => {
 
     it('gives every visible key a distinct color even when the dashboard table collides', () => {
         // 看板色表只对同图共现的名字避让：这三个名字来自不同的图，纯哈希撞成同一个色
-        const knownHashAssignments = {
+        const preferredAssignments = {
             A: '#111111',
             B: '#111111',
             C: '#111111',
@@ -113,7 +113,7 @@ describe('createVegaChartColorResolver', () => {
                 ['B', 'f'],
                 ['C', 'f'],
             ]),
-            knownHashAssignments,
+            preferredAssignments,
         });
         const colors = ['A', 'B', 'C'].map((key) => resolver(key, 'f'));
         expect(new Set(colors).size).toBe(3);
@@ -129,19 +129,19 @@ describe('createVegaChartColorResolver', () => {
                 ['A', 'f'],
                 ['B', 'f'],
             ]),
-            knownHashAssignments: { A: '#222222', B: '#333333' },
+            preferredAssignments: { A: '#222222', B: '#333333' },
         });
         expect(resolver('A', 'f')).toEqual('#222222');
         expect(resolver('B', 'f')).toEqual('#333333');
     });
 
-    it('ignores known colors outside the current palette (palette was switched)', () => {
+    it('inherits generated colors outside the current palette (dashboard merged table is the source of truth)', () => {
         const resolver = createVegaChartColorResolver({
             colorPalette: palette,
             visibleKeyFields: keys([['A', 'f']]),
-            knownHashAssignments: { A: '#abcdef' },
+            preferredAssignments: { A: '#abcdef' },
         });
-        expect(palette).toContain(resolver('A', 'f'));
+        expect(resolver('A', 'f')).toEqual('#abcdef');
     });
 
     it('keeps the formatted-value fallback to the known table (pie charts key by display name)', () => {
@@ -149,7 +149,7 @@ describe('createVegaChartColorResolver', () => {
             colorPalette: palette,
             visibleKeyFields: keys([['2024-01-01', 'category']]),
             // 刻意不用 '2024-01-01' 的哈希槽位色（palette[1] = #222222），确保走的是展示值继承
-            knownHashAssignments: { '2024年1月': '#333333' },
+            preferredAssignments: { '2024年1月': '#333333' },
             formattedValueMap: buildFormattedValueMap(rows as any),
         });
         expect(resolver('2024-01-01', 'category')).toEqual('#333333');
@@ -159,7 +159,7 @@ describe('createVegaChartColorResolver', () => {
         const resolver = createVegaChartColorResolver({
             colorPalette: palette,
             visibleKeyFields: keys([['A', 'other']]),
-            knownHashAssignments: { A: '#111111', 'A（原始）': '#333333' },
+            preferredAssignments: { A: '#111111', 'A（原始）': '#333333' },
             formattedValueMap: buildFormattedValueMap(rows as any),
         });
         expect(resolver('A', 'other')).toEqual('#111111');
@@ -173,7 +173,7 @@ describe('createVegaChartColorResolver', () => {
                 ['2024-01-01', 'category'],
                 ['A', 'f'],
             ]),
-            knownHashAssignments: {
+            preferredAssignments: {
                 A: '#333333',
                 '2024年1月': '#333333',
             },
@@ -185,18 +185,37 @@ describe('createVegaChartColorResolver', () => {
         expect([date, a]).toContain('#333333');
     });
 
+    it('skips the formatted fallback when the formatted key is itself a visible series', () => {
+        // 同一张图里同时出现 raw（2024-01-01）与 formatted（2024年1月）两个系列：
+        // 若 raw 也继承 formatted 的表色，图内唯一性守卫会拆开两者，raw 在别的图里
+        // 又会变回表色 → 同名跨图不同色。这里必须只让 formatted 键拿表色。
+        const resolver = createVegaChartColorResolver({
+            colorPalette: palette,
+            visibleKeyFields: keys([
+                ['2024-01-01', 'category'],
+                ['2024年1月', 'f'],
+            ]),
+            preferredAssignments: { '2024年1月': '#333333' },
+            formattedValueMap: buildFormattedValueMap(rows as any),
+        });
+        const raw = resolver('2024-01-01', 'category');
+        const formatted = resolver('2024年1月', 'f');
+        expect(formatted).toEqual('#333333');
+        expect(raw).not.toEqual('#333333');
+    });
+
     it('does not use the formatted value of a different field', () => {
         // 'A（原始）' 只是 other 字段的展示值；category 字段下没有 A 的展示值映射
         const withFormattedKnown = createVegaChartColorResolver({
             colorPalette: palette,
             visibleKeyFields: keys([['A', 'category']]),
-            knownHashAssignments: { 'A（原始）': '#333333' },
+            preferredAssignments: { 'A（原始）': '#333333' },
             formattedValueMap: buildFormattedValueMap(rows as any),
         });
         const withoutKnown = createVegaChartColorResolver({
             colorPalette: palette,
             visibleKeyFields: keys([['A', 'category']]),
-            knownHashAssignments: {},
+            preferredAssignments: {},
             formattedValueMap: buildFormattedValueMap(rows as any),
         });
         expect(withFormattedKnown('A', 'category')).toEqual(
@@ -208,7 +227,7 @@ describe('createVegaChartColorResolver', () => {
         const resolver = createVegaChartColorResolver({
             colorPalette: palette,
             visibleKeyFields: keys([['A', 'f']]),
-            knownHashAssignments: { A: '#111111' },
+            preferredAssignments: { A: '#111111' },
         });
         const color = resolver('unseen', 'f');
         expect(color).not.toEqual('#111111');

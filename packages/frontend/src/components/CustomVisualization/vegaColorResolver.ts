@@ -1,5 +1,8 @@
 import { type ResultRow } from '@lightdash/common';
-import { lookupSyncedColor } from '../../hooks/useChartColorConfig/colorSyncKeys';
+import {
+    lookupSyncedColor,
+    toColorSyncKey,
+} from '../../hooks/useChartColorConfig/colorSyncKeys';
 import {
     assignVisibleChartColors,
     createChartColorAllocator,
@@ -86,29 +89,36 @@ export const createVegaColorResolver = ({
 export type VegaVisibleKeyField = { key: string; field: string };
 
 /**
- * 本图的「基准色表」：看板基准色 + 展示值兜底。
+ * 本图的「基准色表」：看板合并表 + 展示值兜底。
  *
- * - raw 键直接在看板基准表里 → 原样继承（raw 优先，与 createVegaColorResolver 一致）；
- * - raw 不在、但**同一字段**的展示值在看板基准表里（标准图 / 饼图用展示值当颜色键，
+ * - raw 键直接在看板合并表里 → 原样继承（raw 优先，与 createVegaColorResolver 一致）；
+ * - raw 不在、但**同一字段**的展示值在看板合并表里（标准图 / 饼图用展示值当颜色键，
  * raw ≠ formatted 的日期、带格式数值）→ 把展示值的看板色作为该 raw 键的基准色。
  *   只认同字段，避免误命中别的字段里恰好同名的展示值。
+ * - 若展示值本身就是本图的另一个可见系列（如同时出现 raw 和 formatted 两个键），
+ *   不做该兜底：两个键共用一色会被本图唯一性守卫拆开，raw 键在别的图里又会变回
+ *   表色，造成同名跨图不同色。
  */
 const buildPreferredAssignments = ({
     visibleKeyFields,
-    knownHashAssignments,
+    preferredAssignments,
     formattedValueMap,
 }: {
     visibleKeyFields: VegaVisibleKeyField[];
-    knownHashAssignments: Record<string, string>;
+    preferredAssignments: Record<string, string>;
     formattedValueMap?: Map<string, string>;
 }): Record<string, string> => {
-    const preferred: Record<string, string> = { ...knownHashAssignments };
+    const preferred: Record<string, string> = { ...preferredAssignments };
+    const visibleKeySet = new Set(
+        visibleKeyFields.map(({ key }) => toColorSyncKey(key)),
+    );
     visibleKeyFields.forEach(({ key, field }) => {
         if (lookupSyncedColor(key, preferred)) return;
         if (!field) return;
         const formatted = formattedValueMap?.get(`${field}\u0000${key}`);
         if (!formatted) return;
-        const byFormatted = lookupSyncedColor(formatted, knownHashAssignments);
+        if (visibleKeySet.has(toColorSyncKey(formatted))) return;
+        const byFormatted = lookupSyncedColor(formatted, preferredAssignments);
         if (byFormatted) preferred[key] = byFormatted;
     });
     return preferred;
@@ -118,16 +128,16 @@ const buildPreferredAssignments = ({
  * 生成「本图取色器」：与标准图（ECharts 通道，见 VisualizationProvider 的
  * chartHashAssignments / chartColorAllocator）同一套规则。
  *
- * 为什么看板合并表（createVegaColorResolver）不够：
- * - 看板色表（knownHashAssignments）只在「同一张图里共现」的系列名之间避让，
- *   而自定义图经常把来自多张图的名字放进一张图（如按类目排名的条形图），
- *   这些名字在看板色表里可能是纯哈希撞色的 → 本图出现多个系列同色；
- * - 运行时追加表只给「未知名」分配，已知名不重分，撞色会一直保留；
- * - 哈希兜底（getHashColor）没有避让，色板小的时候必撞。
+ * 看板合并表（preferredAssignments = known + 运行时追加，已经 dedupeColorAssignments
+ * 去重）是唯一取色来源：表内颜色（含超出调色板容量时分配的生成色）原样继承
+ * （acceptPreferredOutOfPalette）→ 同名跨图/跨 Tab 同色。本图分配只给表里还
+ * 没有的名字兜底，并保留「本图已占用时放弃继承」的图内唯一性守卫：自定义图
+ * 会把不同来源的名字放进一张图（如按类目排名的条形图），合并表已全局唯一，
+ * 通常不会触发，但仍兜底防撞。
  *
  * 规则（assignVisibleChartColors）：
- * 1. 基准色（看板基准色 / 展示值兜底色）仍在当前调色板内且本图未占用的 → 直接继承
- *    （跨图同名同色；本图已被占用时放弃继承，本图不撞色优先）；
+ * 1. 基准色（看板合并表 / 展示值兜底色）本图未占用的 → 直接继承
+ *    （含生成色；本图已被占用时放弃继承，图内不撞色优先）；
  * 2. 其余按哈希基准色起线性探测调色板，本图内两两不同；
  * 3. 本图系列数超过调色板色数才用生成色补足。
  *
@@ -136,14 +146,14 @@ const buildPreferredAssignments = ({
 export const createVegaChartColorResolver = ({
     colorPalette,
     visibleKeyFields,
-    knownHashAssignments,
+    preferredAssignments,
     formattedValueMap,
 }: {
     colorPalette: string[];
     /** 本图可见系列键 + 字段（applyDashboardColorSync 第一遍的 visibleKeyFields） */
     visibleKeyFields: VegaVisibleKeyField[];
-    /** 看板基准色（knownHashAssignments），仅作参考继承 */
-    knownHashAssignments: Record<string, string>;
+    /** 看板合并表（known + 运行时追加），唯一取色来源 */
+    preferredAssignments: Record<string, string>;
     formattedValueMap?: Map<string, string>;
 }): ((value: string, field: string) => string) => {
     const chartAssignments = assignVisibleChartColors({
@@ -151,9 +161,10 @@ export const createVegaChartColorResolver = ({
         colorPalette,
         preferredAssignments: buildPreferredAssignments({
             visibleKeyFields,
-            knownHashAssignments,
+            preferredAssignments,
             formattedValueMap,
         }),
+        acceptPreferredOutOfPalette: true,
     });
     const allocator = createChartColorAllocator({
         colorPalette,
@@ -167,7 +178,7 @@ export const createVegaChartColorResolver = ({
         // 空键（allocator 不处理）→ 与旧解析器一致：展示值兜底 → 哈希兜底
         const formatted = formattedValueMap?.get(`${field}\u0000${value}`);
         const byFormatted = formatted
-            ? lookupSyncedColor(formatted, knownHashAssignments)
+            ? lookupSyncedColor(formatted, preferredAssignments)
             : undefined;
         return byFormatted ?? getHashColor(value, colorPalette);
     };

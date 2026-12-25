@@ -11,6 +11,7 @@ import { useOrganization } from '../../hooks/organization/useOrganization';
 import {
     appendDashboardUnknownHashColors,
     assignKnownHashColors,
+    dedupeColorAssignments,
 } from '../../hooks/useChartColorConfig/hashColorAssignment';
 import { useDashboardColorSyncMap } from '../../hooks/useChartColorConfig/useDashboardColorSyncMap';
 import { reconcileColorPalette } from '../../pages/palettePresets';
@@ -59,13 +60,18 @@ const DashboardChartColorSyncProvider: FC<
             syncChartTileUuids: resolvedTileUuids,
         });
 
+    // 去重让共享表全局两两不重复：不同共现组的已知系列可能拿到同一颜色，
+    // 同一张图若同时出现这些名字就会同色冲突（合并表是唯一取色来源后必须保证）。
     const knownHashAssignments = useMemo(
         () =>
-            assignKnownHashColors(
-                knownColorKeys,
+            dedupeColorAssignments(
+                assignKnownHashColors(
+                    knownColorKeys,
+                    resolvedPalette,
+                    {},
+                    chartColorKeyGroups,
+                ),
                 resolvedPalette,
-                {},
-                chartColorKeyGroups,
             ),
         [knownColorKeys, resolvedPalette, chartColorKeyGroups],
     );

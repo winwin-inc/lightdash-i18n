@@ -8,6 +8,7 @@ import {
     assignVisibleChartColors,
     colorDifference,
     createChartColorAllocator,
+    dedupeColorAssignments,
     effectiveTarget,
     expandPalette,
     getHashColor,
@@ -201,6 +202,67 @@ describe('assignKnownHashColors', () => {
             }),
         );
         expect(hueDistance).toBeLessThan(20);
+    });
+});
+
+describe('dedupeColorAssignments', () => {
+    test('(a) 已经两两不重复的表保持不变（返回新对象）', () => {
+        const assignments = {
+            A: '#5470c6',
+            B: '#91cc75',
+            C: '#fac858',
+        };
+        const result = dedupeColorAssignments(assignments, PALETTE);
+
+        expect(result).toEqual(assignments);
+        expect(result).not.toBe(assignments);
+    });
+
+    test('(b) 重复颜色改由 pickAvoidingColor 分配，排序在前的名字保留原色', () => {
+        const assignments = {
+            B: '#5470c6',
+            A: '#5470c6',
+            C: '#abcdef', // 调色板外色，不与新分配冲突，验证原样保留
+        };
+        const result = dedupeColorAssignments(assignments, PALETTE);
+
+        // UTF-16 排序后 A 先到先得，保留 #5470c6；B 拿到别的颜色
+        expect(result.A).toBe('#5470c6');
+        expect(result.B).not.toBe(result.A);
+        expect(result.C).toBe('#abcdef');
+        expect(new Set(Object.values(result)).size).toBe(3);
+        // 不修改入参
+        expect(assignments).toEqual({
+            B: '#5470c6',
+            A: '#5470c6',
+            C: '#abcdef',
+        });
+    });
+
+    test('(c) 与输入对象 key 插入顺序无关（确定性）', () => {
+        const entries: Array<[string, string]> = [
+            ['D', '#5470c6'],
+            ['B', '#5470c6'],
+            ['A', '#91cc75'],
+            ['C', '#91cc75'],
+        ];
+        const forward = Object.fromEntries(entries);
+        const reversed = Object.fromEntries([...entries].reverse());
+
+        expect(dedupeColorAssignments(forward, PALETTE)).toEqual(
+            dedupeColorAssignments(reversed, PALETTE),
+        );
+    });
+
+    test('(d) 空表 / 空调色板安全', () => {
+        expect(dedupeColorAssignments({}, PALETTE)).toEqual({});
+
+        const noPalette = dedupeColorAssignments(
+            { A: '#123456', B: '#123456' },
+            [],
+        );
+        expect(noPalette.A).toBe('#123456');
+        expect(noPalette.B).toBeTruthy();
     });
 });
 
@@ -506,6 +568,130 @@ describe('看板级跨图同色回归', () => {
     });
 });
 
+/**
+ * 看板合并表作为唯一取色来源的端到端回归：同名跨图/跨 Tab 同色优先于单图色板保真。
+ *
+ * 取色链路：看板已知表（经 dedupeColorAssignments 全局去重）→ 各图可见名经
+ * appendDashboardUnknownHashColors 注册进合并表 → 各图以合并表为 preferred 调
+ * assignVisibleChartColors（acceptPreferredOutOfPalette: true）。
+ */
+describe('看板合并表为唯一取色来源（端到端回归）', () => {
+    const chartColors = (
+        visibleKeys: string[],
+        merged: Record<string, string>,
+    ) =>
+        assignVisibleChartColors({
+            visibleKeys,
+            colorPalette: PALETTE,
+            preferredAssignments: merged,
+            acceptPreferredOutOfPalette: true,
+        });
+
+    test('(a) known 为空：先注册图 A、再注册图 B，共享名同色且各图内部两两不同', () => {
+        const chartAKeys = Array.from(
+            { length: 9 },
+            (_, i) => `图A系列-${i}`,
+        );
+        const shared = chartAKeys.slice(0, 5);
+        const chartBKeys = [
+            ...shared,
+            ...Array.from({ length: 4 }, (_, i) => `图B系列-${i}`),
+        ];
+
+        let appended = appendDashboardUnknownHashColors(
+            chartAKeys,
+            PALETTE,
+            {},
+            {},
+        );
+        appended = appendDashboardUnknownHashColors(
+            chartBKeys,
+            PALETTE,
+            {},
+            appended,
+        );
+        const merged = appended;
+        expect(new Set(Object.values(merged)).size).toBe(
+            Object.keys(merged).length,
+        );
+
+        const colorsA = chartColors(chartAKeys, merged);
+        const colorsB = chartColors(chartBKeys, merged);
+
+        shared.forEach((key) => {
+            expect(colorsA[key]).toBe(colorsB[key]);
+            expect(colorsA[key]).toBe(merged[key]);
+        });
+        expect(new Set(chartAKeys.map((key) => colorsA[key])).size).toBe(
+            chartAKeys.length,
+        );
+        expect(new Set(chartBKeys.map((key) => colorsB[key])).size).toBe(
+            chartBKeys.length,
+        );
+        // 合并表超过 9 色容量 → 其中必有生成色，且生成色同样跨图一致
+        expect(
+            Object.values(merged).some((color) => !PALETTE.includes(color)),
+        ).toBe(true);
+    });
+
+    test('(b) known 来自两张图且有撞色：先去重，图 B 同时含两张已存图的名字，仍同名同色且图内不重复', () => {
+        const savedChart1 = ['已存A-0', '已存A-1'];
+        const savedChart2 = ['已存B-0', '已存B-1'];
+        const rawKnown = assignKnownHashColors(
+            [...savedChart1, ...savedChart2],
+            TINY_PALETTE,
+            {},
+            [savedChart1, savedChart2],
+        );
+        // 前置确认：两张图互不共现，同一批 2 色板下撞色
+        expect(new Set(Object.values(rawKnown)).size).toBeLessThan(4);
+
+        const known = dedupeColorAssignments(rawKnown, TINY_PALETTE);
+        expect(new Set(Object.values(known)).size).toBe(4);
+
+        const chartAKeys = [...savedChart1, '运行共享', '运行A独有'];
+        const chartBKeys = [
+            '已存A-0',
+            ...savedChart2,
+            '运行共享',
+            '运行B独有',
+        ];
+
+        let appended = appendDashboardUnknownHashColors(
+            chartAKeys,
+            TINY_PALETTE,
+            known,
+            {},
+        );
+        appended = appendDashboardUnknownHashColors(
+            chartBKeys,
+            TINY_PALETTE,
+            known,
+            appended,
+        );
+        const merged = { ...known, ...appended };
+        expect(new Set(Object.values(merged)).size).toBe(
+            Object.keys(merged).length,
+        );
+
+        const colorsA = chartColors(chartAKeys, merged);
+        const colorsB = chartColors(chartBKeys, merged);
+
+        // 共享名跨图同色（含来自两张已存图的 known 名与运行期注册名）
+        ['已存A-0', '运行共享'].forEach((key) => {
+            expect(colorsA[key]).toBe(colorsB[key]);
+            expect(colorsA[key]).toBe(merged[key]);
+        });
+
+        expect(new Set(chartAKeys.map((key) => colorsA[key])).size).toBe(
+            chartAKeys.length,
+        );
+        expect(new Set(chartBKeys.map((key) => colorsB[key])).size).toBe(
+            chartBKeys.length,
+        );
+    });
+});
+
 describe('resolveSyncedHashColor', () => {
     test('known series stay stable when a filter-only name appears', () => {
         const known = assignKnownHashColors(['臭宝', '其他品牌'], PALETTE);
@@ -706,14 +892,13 @@ describe('调色板优先：忠于原色，超出才生成', () => {
 });
 
 /**
- * 按本图容量分配（2026-11-18 口径，ECharts 通道）：调色板保真 + 本图内不重复。
+ * 本图分配（2026-11-18 口径的兜底段）：默认只看本图，本图内两两不同。
  *
  * 修复背景：颜色分配曾按「整块看板的不重复系列名总数」去重（几十个商品名），
  * 20 色调色板很快被别图的名字占满，本图即使只有 9 条线也退化成生成色
  * （实测 40 名 → 20 个色在调色板外，如 #ed3f00/#efba2d）。
- * assignVisibleChartColors 只看本图：本图可见系列数 ≤ 调色板去重颜色数时，
- * 每条线都必须拿到调色板里的颜色且两两不同；只有本图自己超过容量时，
- * 才用生成色补足。
+ * 看板合并表成为唯一取色来源后（调用方传 acceptPreferredOutOfPalette: true），
+ * 表内颜色（含生成色）原样继承；本函数只给尚未注册进表的名字做本图内兜底。
  */
 describe('按本图容量分配（assignVisibleChartColors）', () => {
     const RETRO =
@@ -971,6 +1156,30 @@ describe('按本图容量分配（assignVisibleChartColors）', () => {
         // FALLBACK_COLOR 常量（hashColorAssignment.ts 内部 '#868e96'）
         expect(assignments['臭宝']).toBe('#868e96');
         expect(assignments['其他品牌']).toBe('#868e96');
+    });
+
+    test('(h) acceptPreferredOutOfPalette: true 继承调色板外的生成色；默认 false 忽略', () => {
+        const generated = '#123456';
+        const visibleKeys = ['生成色系列'];
+        expect(retroNormalized).not.toContain(generated);
+
+        const accepted = assignVisibleChartColors({
+            visibleKeys,
+            colorPalette: RETRO,
+            preferredAssignments: { [visibleKeys[0]]: generated },
+            acceptPreferredOutOfPalette: true,
+        });
+        expect(accepted[visibleKeys[0]]).toBe(generated);
+
+        const ignored = assignVisibleChartColors({
+            visibleKeys,
+            colorPalette: RETRO,
+            preferredAssignments: { [visibleKeys[0]]: generated },
+        });
+        expect(ignored[visibleKeys[0]]).not.toBe(generated);
+        expect(retroNormalized).toContain(
+            ignored[visibleKeys[0]].toLowerCase(),
+        );
     });
 });
 

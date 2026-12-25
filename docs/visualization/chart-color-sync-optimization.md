@@ -31,16 +31,23 @@ useQueries 预取 saved_query → 收集系列名（extractColorSyncKeysFromChar
 assignKnownHashColors：按共现分组（同一张图内的名字互斥）分配基准色
         │
         ▼
-按本图容量重分配（assignVisibleChartColors，ECharts 通道）
-        │  ① preferred 继承：基准色仍在当前色板且本图未占用 → 直接用（跨图同名同色）
-        │  ② 哈希基准色：palette[hash(key) % len]，两趟避让（见下）
+dedupeColorAssignments：让 known 表颜色全局唯一（不同共现组可能撞色）
+        │
+        ▼
+该图可见名注册（appendDashboardUnknownHashColors）：未知名避开全部已知 + 已追加色
+        │   → 得到看板合并表 known + appended（唯一取色来源）
+        ▼
+assignVisibleChartColors（ECharts / Vega 两通道共用，acceptPreferredOutOfPalette: true）
+        │  ① preferred 继承：合并表内的色（含生成色）原样继承 → 跨图/跨 Tab 同名同色
+        │  ② 兜底：表里还没有的名字按哈希基准色线性探测调色板，本图内两两不同（见下）
         │  ③ 超出容量：生成色（expandPalette / 色相候选 / 网格 max-min 兜底）
         ▼
 createChartColorAllocator：色表未覆盖的运行期系列名现场分配（仍只在本图内避让）
 ```
 
-自定义图表（Vega-Lite）注入的是**看板合并色表**（`colorSync.hashAssignments`），
-不享受「本图容量重分配」，但度量与兜底规则与标准图共用。
+自定义图表（Vega-Lite）注入的也是**看板合并表**（`colorSync.hashAssignments`，经
+`createVegaChartColorResolver` 的 `preferredAssignments`），与标准图共用同一取色来源与兜底规则；
+本图分配只给尚未注册的名字兜底。
 
 ### 两趟色板避让（`pickAvoidingColor` 主题色段）
 
@@ -108,10 +115,11 @@ createChartColorAllocator：色表未覆盖的运行期系列名现场分配（�
 
 1. **容量 14 是「一色系一色」的物理上限**。系列数 > 14 时超出部分用生成色：与色板任意色
    ΔE00 ≥ 12，但「线不是色板里的色」。实测 14/20/30 系列图内最小 ΔE00 分别 18.6 / 15.7 / 12.5。
-2. **跨图同名同色在超容量时会退化**：某图系列数 > 色板容量时以「本图可读性优先」重分配，
-   可能与其它图同名不同色。实测 14 系列 × 3 Tab 完全一致；25 系列图有 2 个名字与别图不一致。
+2. **看板总系列名超出色板容量时不再保证单图色板保真**：看板合并表是唯一取色来源，总系列名
+   超过色板容量后，超出部分统一用生成色；同名跨图/跨 Tab 同色优先于「每条线都是色板原色」。
+   实测 14 系列 × 3 Tab 完全一致；25 系列图的部分名字会拿到生成色，但各图同色。
 3. **单色系预设仍是最弱环**：现代/复古/商务的下限 17.9 / 14.2 / 9.6，系列多了靠生成色兜。
-4. **自定义图（Vega-Lite）** 走看板合并表，不享受本图容量重分配（同名同色靠确定性哈希保证）。
+4. **自定义图（Vega-Lite）** 与标准图共用看板合并表取色；本图分配只给未注册名兜底。
 5. **未勾选同步的图不跟随看板调色板**：各图用各自的 `chartPalette`（设计如此）。
 6. **看板级避让会拥挤**：运行期新增的名字按「整块看板已用色」避让，图很多时色差被挤到阶梯低位
    （≥5）。要根治需持久化追加表（涉及 `DashboardConfig` 类型与迁移）。
@@ -132,7 +140,7 @@ createChartColorAllocator：色表未覆盖的运行期系列名现场分配（�
 | 用途 | 位置 |
 |---|---|
 | 本图取色 + 容量口径 | `VisualizationProvider.tsx` 的 `chartHashAssignments` / `collectVisibleColorKeys` |
-| 看板级基准色、运行期追加 | `providers/DashboardChartColorSync/DashboardChartColorSyncProvider.tsx` |
+| 看板级基准色（经 `dedupeColorAssignments` 去重）、运行期追加 | `providers/DashboardChartColorSync/DashboardChartColorSyncProvider.tsx` |
 | 避让算法与阈值 | `hooks/useChartColorConfig/hashColorAssignment.ts`（`pickAvoidingColor` / `expandPalette` / `hueCandidateAt` / `gridFallback`） |
 | 色板与旧值对账 | `pages/palettePresets.ts`（`colors` / `legacyColors` / `matchesColorPalette` / `reconcileColorPalette`） |
 | DEV 诊断 | 浏览器控制台 `window.__msyColorSync`（`paletteSize` / `visibleKeys` / `renderedSeriesCount` / `skippedFilteredOutCount` / `misses`） |

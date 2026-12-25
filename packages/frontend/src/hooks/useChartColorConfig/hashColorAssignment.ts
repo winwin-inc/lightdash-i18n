@@ -689,6 +689,33 @@ export const assignKnownHashColors = (
 };
 
 /**
+ * 让一份「系列名 → 颜色」表内颜色两两不重复（看板级共享表作为唯一取色来源时，
+ * 不同共现组的已知系列可能拿到同一颜色；同一张图里若出现这两个名字就会冲突）。
+ * 按 UTF-16 排序处理，先到先得；重复的颜色改由 pickAvoidingColor 分配。
+ */
+export const dedupeColorAssignments = (
+    assignments: Record<string, string>,
+    colorPalette: string[],
+): Record<string, string> => {
+    const used = new UsedColorTracker();
+    const deduped: Record<string, string> = {};
+
+    Object.keys(assignments)
+        .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+        .forEach((key) => {
+            const color = assignments[key];
+            if (!color) return;
+            const next = used.has(color)
+                ? pickAvoidingColor(key, colorPalette, used)
+                : color;
+            deduped[key] = next;
+            used.push(next);
+        });
+
+    return deduped;
+};
+
+/**
  * 看板级追加未知名：只给还没有颜色的名字分配。
  * 占色范围是全部已知色 + 已经追加过的未知名，不看当前图还剩哪些系列。
  * 同一批次待分配名按 UTF-16 码元排序后再逐个避让：不同图/不同注册顺序下，
@@ -798,39 +825,43 @@ export const appendUnknownHashColors = (
 };
 
 /**
- * 按本图容量分配颜色（ECharts 通道口径）。
+ * 本图取色（ECharts / Vega 两通道共用口径）：以看板合并表（known + 运行时追加）
+ * 为唯一取色来源，本图只做「避让」兜底。
  *
- * 看板级合并表（appendDashboardUnknownHashColors）按「整板不重复系列名」
- * 避让，几十个商品名很快占满调色板，单图即使只有 9 条线也会退化成
- * 生成色（实测 40 名 → 20 个颜色落在调色板外）。本函数只看本图：
- * 本图可见系列数 ≤ 调色板去重颜色数时，每条系列都拿到调色板里的原始
- * 颜色且两两不同；只有本图自身超过容量时，才用生成色补足。
+ * 看板合并表由 dedupeColorAssignments 保证全表颜色唯一，同名跨图/跨 Tab 同色；
+ * 因此 preferred 继承优先于本图调色板纯净度：表里的颜色（包括超出调色板容量
+ * 时分配的生成色）原样继承，只有表里还没有的名字才走本图分配（先到先得，
+ * 在本图内避让；注册发生在 layout effect，注册后重渲染即改为继承）。
  *
  * 分配顺序（key 归一化后按 UTF-16 排序，与输入顺序无关，确定性）：
- * 1. preferred 基准色：key 在看板基准表里有值、该色属于**当前**调色板
- *    （归一化比较）且本图未占用 → 直接继承（保持已保存/跨图稳定）。
- *    过期调色板的色一律忽略——用户切换调色板后必须立刻全部变成
- *    新调色板的色，绝不硬用旧值。
+ * 1. preferred 基准色：key 在看板合并表里有值且本图未占用 → 直接继承。
+ *    默认只接受属于**当前**调色板（归一化比较）的色，过期调色板的色一律忽略
+ *    ——用户切换调色板后必须立刻全部变成新调色板的色，绝不硬用旧值；
+ *    看板合并表在切色板时会整体重置，因此调用方可传
+ *    acceptPreferredOutOfPalette 直接继承生成色/调色板外色。
  * 2. 哈希基准色：base = palette[hash(key) % len]，未被本图占用则用；
  *    否则从 base 起线性探测调色板取第一个本图未用的色。
  * 3. 生成色：本图调色板色耗尽（本图系列数 > 调色板去重色数）后沿用
  *    既有生成逻辑（expandPalette / hueCandidateAt / 网格兜底），
  *    仍保证本图内两两不重复。
  *
- * 跨图同名同色由哈希基准色的确定性与 preferred 继承保证；与本图可读性
- * 冲突时以本图优先（对方图若有空闲基准色会通过各自的 preferred 继承回去）。
+ * 跨图同名同色由看板合并表（而非本图哈希）保证；本图分配只是「尚未注册进
+ * 表的系列名」的兜底。
  */
 export const assignVisibleChartColors = ({
     visibleKeys,
     colorPalette,
     preferredAssignments,
+    acceptPreferredOutOfPalette = false,
 }: {
     /** 本图可见系列名 */
     visibleKeys: string[];
     /** 当前选中的调色板 */
     colorPalette: string[];
-    /** 看板级基准色（knownHashAssignments），仅作参考继承 */
+    /** 看板合并表（known + 运行时追加），唯一取色来源 */
     preferredAssignments: Record<string, string>;
+    /** 为 true 时连调色板外的生成色也原样继承（看板合并表切色板时会整体重置） */
+    acceptPreferredOutOfPalette?: boolean;
 }): Record<string, string> => {
     const sortedKeys = normalizeColorSyncKeys(visibleKeys);
     const assignments: Record<string, string> = {};
@@ -846,11 +877,14 @@ export const assignVisibleChartColors = ({
     const paletteColors = new Set(colorPalette.map(normalizeColor));
     const used = new UsedColorTracker();
 
-    // 第 1 轮：继承「仍在当前调色板内且本图未占用」的基准色
+    // 第 1 轮：继承「属于当前调色板（或允许调色板外色）且本图未占用」的基准色
     const pendingKeys = sortedKeys.filter((key) => {
         const preferred = lookupSyncedColor(key, preferredAssignments);
         if (!preferred) return true;
-        if (!paletteColors.has(normalizeColor(preferred))) {
+        if (
+            !acceptPreferredOutOfPalette &&
+            !paletteColors.has(normalizeColor(preferred))
+        ) {
             return true; // 过期调色板色：忽略
         }
         if (used.has(preferred)) {
