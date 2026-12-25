@@ -57,6 +57,8 @@ export const space: SpaceTable['base'] = {
     search_vector: '',
     parent_space_uuid: null,
     path: 'space-name',
+    deleted_at: null,
+    deleted_by_user_uuid: null,
 };
 
 export const publicSpace: Space = {

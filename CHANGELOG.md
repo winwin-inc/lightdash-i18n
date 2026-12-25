@@ -6,6 +6,89 @@
 > -   生产环境上线更新次要版本号（如 v0.2092, v0.2093）
 > -   自 **v2.0** 起产品主版本独立编号
 
+## v2.9.0 (2026-12-25)
+
+> 本版主题：**修复自定义维度使用 `${TABLE}` 引用的图表打开图表编辑器整页崩溃**。
+> 基于 v2.8.17，无数据库迁移。
+
+-   **fix(frontend)：图表编辑器不再因自定义维度 `${TABLE}` 引用崩溃**
+    -   现象：看板「RYGEKS 价格指数总览」中「异动清单 · 一级类目」「类目指数月度快照（全国·最新发布月）· 1 级类目」
+        两张图在看板里渲染正常，但打开图表编辑器整页崩溃，报
+        `contains an invalid reference: TABLE. References must be fully qualified`
+    -   成因：自定义维度 SQL 里的 `${TABLE}` 是服务端支持的当前表别名（`compileDimensionReference` 专门处理），
+        前端 `selectMissingCustomDimensions` 却把它当作 `table.field` 引用解析并抛错，左侧字段树随之进入
+        ErrorBoundary（上游 PR #17224 引入，上游同样存在）
+    -   改法：新增 `customDimensionReferences` 工具与后端语义对齐——`${TABLE}` 视为始终有效的当前表别名，
+        不带表名的 `${field}` 按维度所属表解析；字段树与自定义维度弹窗共用，弹窗不再把合法的
+        `${TABLE}` / `${field}` 判为无效引用
+    -   影响：已保存的 `${TABLE}` 写法无需改动即可正常打开与编辑
+    -   测试：新增 14 个单测（修复前可复现崩溃）
+
+## v2.8.17 (2026-12-25)
+
+> 本版主题：**颜色同步改按共现分组着色，修复大看板（上千已知系列名）下运行时类目全部塌缩同色**。
+> 基于 v2.8.16，无数据库迁移。
+
+-   **fix(frontend)：颜色同步不再做全看板全局唯一去重**
+    -   现象：图表默认 9 色板下，已保存系列名达 1126 个（品牌分析等）后，全局去重/避让耗尽候选色，
+        运行时注册的类目名（能量饮料等）被压成同一个兜底色，标准图与自定义图同名不同色
+    -   改法：known 表继续按共现分组着色；运行时可见系列集合改用 `assignColorSyncGroup` 注册——
+        新名字只避开其共现邻居色，组内已有撞色时重分配；已有名字颜色保持不变
+    -   取舍：同一图内共现的名字互斥、同名跨图/跨 Tab 同色；不要求全看板唯一（不同图可复用颜色）
+    -   测试：新增「上千已知名 + 9 色板下运行时小组不塌缩」回归用例
+
+## v2.8.16 (2026-12-25)
+
+> 本版主题：**看板颜色同步恢复跨图 / 跨 Tab 同名同色**。
+> 基于 v2.8.15，无数据库迁移。
+
+-   **fix(frontend)：看板颜色同步改用看板合并表作为唯一取色来源**
+    -   现象：开启「同步图表颜色」后，同一类目在自定义图与标准图（三级 / 四级类目趋势、图例）中颜色不同；
+        v2.8.15 只修了图内撞色，跨图/跨 Tab 同名仍可能不同色
+    -   成因：v2.8.12/13 起两通道按本图容量分配，preferred 只用已保存配置提取的 known 表（常缺运行期
+        透视系列名），各图分别避让导致同名落色不同
+    -   改法：known + 运行时追加的看板合并表作为唯一取色来源；新增 `dedupeColorAssignments` 保证 known
+        表全表颜色唯一；`assignVisibleChartColors` 支持 `acceptPreferredOutOfPalette`，表内颜色（含
+        生成色）原样继承；标准图与自定义图共用同一份合并表，本图分配只给尚未注册的名字兜底
+    -   配色顺序：优先使用当前看板色板原色，看板总系列名超出色板容量后超出部分使用生成色；切色板时整表
+        重置
+    -   文档：`docs/visualization/vega-lite-dashboard-color-sync.md`、
+        `docs/visualization/chart-color-sync-optimization.md`
+
+## v2.8.15 (2026-12-24)
+
+> 本版主题：**补齐上游 2.57 的 v2 接口与内容即代码 CLI，并修复自定义图表颜色同步撞色**。
+> 预发验证 tag：`v2.8.15-test.1` / `v2.8.15-test.2`（内容见下方条目）。
+> 含两条数据库迁移，容器启动时由 `docker/prod-entrypoint.sh` 自动执行 `migrate-production`，无需手工迁移。
+
+-   **feat(api)：补齐上游 2.57 的 8 个 v2 端点** —— 内容回收站 5 个、查询历史、筛选器候选值、项目默认值
+-   **feat(backend)**：favorites 收藏接口、compile-logs 编译日志、git 写回（仓库文件浏览/删除 + PR 列表）
+-   **feat(cli)：内容即代码 P0/P1** —— `lightdash delete` / `lightdash diff` / `lightdash upload --validate`、`export-as-code-schema`
+-   **fix(frontend)：自定义图表颜色同步按本图分配** —— 开启「同步图表颜色」后 Vega-Lite 自定义图多个系列同色
+    （按类目排名的条形图里 5 根柱子一个颜色）：Vega 通道改为与标准图同一套 `assignVisibleChartColors` 规则，
+    看板基准色能继承就继承、其余本图内两两不同；raw≠展示值时按同字段展示值继承饼图颜色。
+    详见 `docs/visualization/vega-lite-dashboard-color-sync.md` §2.2
+-   **fix**：常规内容列表排除软删空间下的子内容；AsyncQueryService 测试编译回归修复
+
+## v2.8.15-test.2 (2026-12-24)
+
+> 待上线 / 验证 tag（预发验证用，分支 `feat/upstream-257-gaps`）。
+> 与 `v2.8.15-test.1` 内容完全相同，仅因 test.1 的镜像构建卡住未产出，重新打 tag 触发构建。
+> 含两条数据库迁移，容器启动时由 `docker/prod-entrypoint.sh` 自动执行 `migrate-production`，无需手工迁移。
+
+## v2.8.15-test.1 (2026-12-24)
+
+> 待上线 / 验证 tag（预发验证用，分支 `feat/upstream-257-gaps`）。含两条数据库迁移，容器启动时自动执行。
+
+-   **feat(api)：补齐上游 2.57 的 8 个 v2 端点**
+    -   内容回收站：`POST /content/{uuid}/delete`、`POST /content/bulk-action/{uuid}/delete`、`GET /content/deleted`、`POST /content/{uuid}/restore`、`DELETE /content/{uuid}/permanent`
+    -   查询历史：`GET /projects/{uuid}/query/history`（读既有 query_history 表）
+    -   筛选器候选值：`POST /projects/{uuid}/query/field-values`
+    -   项目默认值：`GET/PUT /projects/{uuid}/defaults`（本轮只落库与暴露，查询链路尚未读取）
+-   **feat(backend)：favorites 收藏接口、compile-logs 编译日志、git 写回（仓库文件浏览/删除 + PR 列表）**
+-   **feat(cli)：内容即代码 P0/P1** —— `lightdash delete` / `lightdash diff` / `lightdash upload --validate`、`export-as-code-schema`
+-   **docs**：v1/v2 接口缺口定档 + 上游能力「不处理」清单
+-   **fix**：常规内容列表排除软删空间下的子内容；AsyncQueryService 测试编译回归修复
 
 ## v2.8.14 (2026-12-23)
 

@@ -2,6 +2,7 @@ import {
     AnyType,
     DbtProjectType,
     GroupType,
+    ProjectDefaults,
     ProjectType,
     TableSelectionType,
 } from '@lightdash/common';
@@ -33,6 +34,12 @@ export type DbProject = {
     results_cache_ttl_seconds: number | null;
     query_timezone: string | null;
     use_project_timezone_in_filters: boolean;
+    /**
+     * Project wide default settings.
+     * NOTE: stored and exposed only — the query pipeline does not read them
+     * yet. See `docs/features/project-defaults-api.md`.
+     */
+    project_defaults: ProjectDefaults | null;
 };
 
 type CreateDbProject = Pick<
@@ -67,6 +74,7 @@ type UpdateDbProject = Partial<
         | 'results_cache_ttl_seconds'
         | 'query_timezone'
         | 'use_project_timezone_in_filters'
+        | 'project_defaults'
     >
 >;
 

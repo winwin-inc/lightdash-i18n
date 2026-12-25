@@ -3,18 +3,22 @@ import {
     ApiErrorPayload,
     ApiExecuteAsyncDashboardChartQueryResults,
     ApiExecuteAsyncDashboardSqlChartQueryResults,
+    ApiExecuteAsyncFieldValueSearchResults,
     ApiExecuteAsyncSqlQueryResults,
     ApiGetAsyncQueryResults,
     ApiSuccess,
     ApiSuccessEmpty,
     applyMetricQueryLimitOffset,
     DownloadAsyncQueryResultsRequestParams,
+    ExecuteAsyncFieldValueSearchRequestParams,
     ExecuteAsyncSqlQueryRequestParams,
     ForbiddenError,
     getErrorMessage,
     isExecuteAsyncDashboardSqlChartByUuidParams,
     isExecuteAsyncSqlChartByUuidParams,
+    ParameterError,
     QueryExecutionContext,
+    QueryHistoryStatus,
     type ApiDownloadAsyncQueryResults,
     type ApiDownloadAsyncQueryResultsAsCsv,
     type ApiDownloadAsyncQueryResultsAsXlsx,
@@ -49,6 +53,7 @@ import express from 'express';
 import { pipeline } from 'stream/promises';
 import { getContextFromHeader } from '../../analytics/LightdashAnalytics';
 import Logger from '../../logging/logger';
+import type { QueryHistoryListResult } from '../../services/AsyncQueryService/types';
 import { allowApiKeyAuthentication, isAuthenticated } from '../authentication';
 import { BaseController } from '../baseController';
 
@@ -57,10 +62,147 @@ export type ApiGetAsyncQueryResultsResponse = {
     results: ApiGetAsyncQueryResults;
 };
 
+const DEFAULT_QUERY_HISTORY_PAGE_SIZE = 25;
+const MAX_QUERY_HISTORY_PAGE_SIZE = 100;
+
+/**
+ * The date filters of the query history list are received as ISO strings and
+ * validated here, so an unparseable value fails with a clear error instead of
+ * being silently ignored.
+ */
+const parseOptionalDateQueryParam = (
+    value: string | undefined,
+    name: string,
+): Date | null => {
+    if (value === undefined || value === '') {
+        return null;
+    }
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) {
+        throw new ParameterError(`"${name}" must be a valid ISO date`);
+    }
+    return parsed;
+};
+
 @Route('/api/v2/projects/{projectUuid}/query')
 @Response<ApiErrorPayload>('default', 'Error')
 @Tags('Query')
 export class QueryController extends BaseController {
+    /**
+     * Lists the query history of a project, newest first.
+     *
+     * Must stay declared before `getAsyncQueryResults` so the generated
+     * `/history` route is matched before `/{queryUuid}`.
+     * @summary List query history
+     */
+    @Middlewares([allowApiKeyAuthentication, isAuthenticated])
+    @SuccessResponse('200', 'Success')
+    @Get('/history')
+    @OperationId('getQueryHistory')
+    async getQueryHistory(
+        @Path()
+        projectUuid: string,
+        @Request() req: express.Request,
+        /** Page number for pagination (starts at 1) */
+        @Query()
+        page: number = 1,
+        /** Number of results per page (default: 25, max: 100) */
+        @Query()
+        pageSize: number = DEFAULT_QUERY_HISTORY_PAGE_SIZE,
+        /** Filter by one or more statuses */
+        @Query()
+        status?: QueryHistoryStatus[],
+        /** Filter by one or more execution contexts */
+        @Query()
+        context?: QueryExecutionContext[],
+        /** Uuid of the user who triggered the run (default: the requesting user) */
+        @Query()
+        triggeredBy?: string,
+        /** Matches the explore name or the compiled SQL */
+        @Query()
+        search?: string,
+        /** Only runs created at or after this ISO date */
+        @Query()
+        createdAfter?: string,
+        /** Only runs created at or before this ISO date */
+        @Query()
+        createdBefore?: string,
+    ): Promise<ApiSuccess<QueryHistoryListResult>> {
+        this.setStatus(200);
+
+        const results = await this.services
+            .getAsyncQueryService()
+            .getQueryHistoryList({
+                account: req.account!,
+                projectUuid,
+                filters: {
+                    statuses: status ?? null,
+                    contexts: context ?? null,
+                    triggeredBy: triggeredBy ?? null,
+                    search: search ?? null,
+                    createdAfter: parseOptionalDateQueryParam(
+                        createdAfter,
+                        'createdAfter',
+                    ),
+                    createdBefore: parseOptionalDateQueryParam(
+                        createdBefore,
+                        'createdBefore',
+                    ),
+                },
+                paginateArgs: {
+                    page: Math.max(page, 1),
+                    pageSize: Math.min(
+                        Math.max(pageSize, 1),
+                        MAX_QUERY_HISTORY_PAGE_SIZE,
+                    ),
+                },
+            });
+
+        return {
+            status: 'ok',
+            results,
+        };
+    }
+
+    /**
+     * Searches the candidate values of a dimension asynchronously, returning a
+     * query UUID to poll for results
+     * @summary Search field values
+     */
+    @Middlewares([allowApiKeyAuthentication, isAuthenticated])
+    @SuccessResponse('200', 'Success')
+    @Post('/field-values')
+    @OperationId('executeAsyncFieldValueSearch')
+    async executeAsyncFieldValueSearch(
+        @Body()
+        body: ExecuteAsyncFieldValueSearchRequestParams,
+        @Path() projectUuid: string,
+        @Request() req: express.Request,
+    ): Promise<ApiSuccess<ApiExecuteAsyncFieldValueSearchResults>> {
+        this.setStatus(200);
+
+        const results = await this.services
+            .getAsyncQueryService()
+            .executeAsyncFieldValueSearch({
+                account: req.account!,
+                projectUuid,
+                table: body.table,
+                fieldId: body.fieldId,
+                search: body.search,
+                limit: body.limit ?? 50,
+                filters: body.filters ?? null,
+                forceRefresh: body.forceRefresh ?? false,
+                invalidateCache: body.invalidateCache ?? false,
+                parameters: body.parameters,
+                context: QueryExecutionContext.FILTER_AUTOCOMPLETE,
+            });
+
+        return {
+            status: 'ok',
+            results,
+        };
+    }
+
     /**
      * Retrieves paginated results from a previously executed async query using its UUID
      * @summary Get results

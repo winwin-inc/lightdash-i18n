@@ -853,6 +853,11 @@ export const applyDashboardColorSync = ({
     spec: Record<string, unknown>;
     visibleKeys: string[];
     /**
+     * 与 visibleKeys 同序的「键 + 所在字段」：字面色键的 field 为空串。
+     * 供本图色表做「同字段 raw → 展示值 → 看板基准色」的继承（raw 与展示值不一致时）。
+     */
+    visibleKeyFields: Array<{ key: string; field: string }>;
+    /**
      * 需要“本地复算 transform 链”的请求。
      * 调用方拿到后异步算好，再带着 `derivedRowsByChain` 调一次同步。
      */
@@ -862,6 +867,7 @@ export const applyDashboardColorSync = ({
     }>;
 } => {
     const visibleKeys: string[] = [];
+    const visibleKeyFields: Array<{ key: string; field: string }> = [];
     const seenKeys = new Set<string>();
     let injected = false;
     /**
@@ -970,6 +976,7 @@ export const applyDashboardColorSync = ({
         if (!seenKeys.has(key)) {
             seenKeys.add(key);
             visibleKeys.push(key);
+            visibleKeyFields.push({ key, field: '' });
         }
         return literalKeyColors.get(key);
     }
@@ -1151,6 +1158,7 @@ export const applyDashboardColorSync = ({
                 if (!seenKeys.has(key)) {
                     seenKeys.add(key);
                     visibleKeys.push(key);
+                    visibleKeyFields.push({ key, field });
                 }
             });
             injected = true;
@@ -1500,6 +1508,7 @@ export const applyDashboardColorSync = ({
         // 无任何可注入编码时原样返回 spec
         spec: injected || hasLiteralRemap ? finalSpec : spec,
         visibleKeys,
+        visibleKeyFields,
         derivationRequests,
     };
 };

@@ -3,6 +3,9 @@ import {
     AnyType,
     ForbiddenError,
     getErrorMessage,
+    GitFileEntry,
+    GitFileOrDirectory,
+    GitPullRequestState,
     NotFoundError,
     ParameterError,
     UnexpectedGitError,
@@ -300,6 +303,206 @@ export const getBranches = async ({
 
     const branches = await makeGitlabRequest(url, token);
     return branches;
+};
+
+const GITLAB_TREE_PAGE_SIZE = 100;
+// Cap on the number of tree pages fetched for a single directory listing.
+const MAX_TREE_PAGES = 10;
+
+export const getDirectoryContents = async ({
+    owner,
+    repo,
+    branch,
+    path,
+    token,
+    hostDomain = DEFAULT_GITLAB_HOST_DOMAIN,
+}: GitlabApiParams & { branch: string; path: string }): Promise<
+    GitFileEntry[]
+> => {
+    const projectId = getProjectId(owner, repo);
+    const encodedPath = path ? encodeURIComponent(path) : '';
+    const pathParam = encodedPath ? `&path=${encodedPath}` : '';
+
+    const entries: GitFileEntry[] = [];
+
+    for (let page = 1; page <= MAX_TREE_PAGES; page += 1) {
+        const url = getApiUrl(
+            hostDomain,
+            `/projects/${projectId}/repository/tree?ref=${branch}${pathParam}&per_page=${GITLAB_TREE_PAGE_SIZE}&page=${page}`,
+        );
+
+        // eslint-disable-next-line no-await-in-loop
+        const items = await makeGitlabRequest(url, token);
+        if (!Array.isArray(items) || items.length === 0) {
+            break;
+        }
+
+        entries.push(
+            ...items.map(
+                (item: {
+                    name: string;
+                    path: string;
+                    type: string;
+                    id: string;
+                }): GitFileEntry => ({
+                    name: item.name,
+                    path: item.path,
+                    type: item.type === 'tree' ? 'dir' : 'file',
+                    // The GitLab tree API does not report blob sizes
+                    size: 0,
+                    sha: item.id,
+                }),
+            ),
+        );
+
+        if (items.length < GITLAB_TREE_PAGE_SIZE) {
+            break;
+        }
+    }
+
+    return entries;
+};
+
+/**
+ * Reads a path in the repository: returns the file content when the path is a
+ * file, or the directory entries when the path is a directory.
+ */
+export const getFileOrDirectory = async ({
+    owner,
+    repo,
+    branch,
+    path,
+    token,
+    hostDomain = DEFAULT_GITLAB_HOST_DOMAIN,
+}: GitlabApiParams & {
+    branch: string;
+    path: string;
+}): Promise<GitFileOrDirectory> => {
+    try {
+        const { content, sha } = await getFileContent({
+            fileName: path,
+            owner,
+            repo,
+            branch,
+            token,
+            hostDomain,
+        });
+        return { type: 'file', content, sha, path };
+    } catch (error) {
+        if (!(error instanceof NotFoundError)) {
+            throw error;
+        }
+        // Not a file (or not found): fall back to a directory listing
+    }
+
+    const entries = await getDirectoryContents({
+        owner,
+        repo,
+        branch,
+        path,
+        token,
+        hostDomain,
+    });
+
+    if (entries.length === 0 && path !== '') {
+        throw new NotFoundError(`Path ${path} not found in GitLab`);
+    }
+
+    return { type: 'directory', entries };
+};
+
+export const deleteFile = async ({
+    owner,
+    repo,
+    path,
+    sha,
+    branch,
+    message,
+    token,
+    hostDomain = DEFAULT_GITLAB_HOST_DOMAIN,
+}: GitlabApiParams & {
+    path: string;
+    sha: string;
+    branch: string;
+    message: string;
+}) => {
+    const projectId = getProjectId(owner, repo);
+    const encodedPath = encodeURIComponent(path);
+    const url = getApiUrl(
+        hostDomain,
+        `/projects/${projectId}/repository/files/${encodedPath}`,
+    );
+
+    return makeGitlabRequest(url, token, {
+        method: 'DELETE',
+        body: JSON.stringify({
+            branch,
+            commit_message: message,
+            last_commit_id: sha,
+        }),
+    });
+};
+
+/**
+ * Maps a GitLab merge request state to the normalized state used by the
+ * service (`opened` on GitLab is reported as `open`).
+ */
+const toPullRequestState = (state: string): GitPullRequestState => {
+    if (state === 'merged') {
+        return 'merged';
+    }
+    return state === 'closed' ? 'closed' : 'open';
+};
+
+export const listPullRequests = async ({
+    owner,
+    repo,
+    token,
+    hostDomain = DEFAULT_GITLAB_HOST_DOMAIN,
+}: GitlabApiParams): Promise<
+    Array<{
+        title: string;
+        url: string;
+        number: number;
+        state: 'open' | 'closed' | 'merged';
+        createdAt: string;
+        headBranch: string;
+        baseBranch: string;
+        author: string | null;
+    }>
+> => {
+    const projectId = getProjectId(owner, repo);
+    const url = getApiUrl(
+        hostDomain,
+        `/projects/${projectId}/merge_requests?state=all&per_page=100`,
+    );
+
+    const mergeRequests = await makeGitlabRequest(url, token);
+    if (!Array.isArray(mergeRequests)) {
+        return [];
+    }
+
+    return mergeRequests.map(
+        (mergeRequest: {
+            iid: number;
+            title: string;
+            web_url: string;
+            state: string;
+            created_at: string;
+            source_branch: string;
+            target_branch: string;
+            author?: { username: string };
+        }) => ({
+            title: mergeRequest.title,
+            url: mergeRequest.web_url,
+            number: mergeRequest.iid,
+            state: toPullRequestState(mergeRequest.state),
+            createdAt: mergeRequest.created_at,
+            headBranch: mergeRequest.source_branch,
+            baseBranch: mergeRequest.target_branch,
+            author: mergeRequest.author?.username ?? null,
+        }),
+    );
 };
 
 // Simple HTTP client using fetch (available in Node.js 18+)

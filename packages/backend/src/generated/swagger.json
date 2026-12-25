@@ -9610,6 +9610,19 @@
                                                 },
                                                 "required": ["status"],
                                                 "type": "object"
+                                            },
+                                            {
+                                                "properties": {
+                                                    "status": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "error",
+                                                            "success"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": ["status"],
+                                                "type": "object"
                                             }
                                         ]
                                     },
@@ -17342,6 +17355,13 @@
             },
             "PromotionChanges": {
                 "properties": {
+                    "warnings": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array",
+                        "description": "Non-fatal issues detected while computing these changes, e.g. a\ndashboard tile whose chart is missing in the target project, or an\nignored ownerEmail. Consumers (like the CLI upload) should surface\nthese to the user instead of silently dropping them."
+                    },
                     "conflicts": {
                         "items": {
                             "$ref": "#/components/schemas/PromotionConflict"
@@ -20181,22 +20201,22 @@
                     }
                 ]
             },
-            "PartialObjectDeep___91_x-string_93__58__name_63_-string-or-undefined--description_63_-string-or-undefined--chartConfig_63__58__type-ChartType.CARTESIAN--config_63__58__eChartsConfig_58__series_63__58__name_63_-string-or-undefined--markLine_63__58__data_58__name_63_-string-or-undefined_-Array_-or-undefined_-Array-or-undefined--xAxis_63__58__name_63_-string-or-undefined_-Array-or-undefined--yAxis_63__58__name_63_-string-or-undefined_-Array-or-undefined__-or-undefined_-or-_type-ChartType.PIE--config_63__58__groupLabelOverrides_63_-Record_string.string_-or-undefined_-or-undefined_-or-_type-ChartType.FUNNEL--config_63__58__labelOverrides_63_-Record_string.string_-or-undefined_-or-undefined_-or-_type-ChartType.BIG_NUMBER--config_63__58__label_63_-string-or-undefined--comparisonLabel_63_-string-or-undefined_-or-undefined_-or-_type-ChartType.TABLE--config_63__58__columns_63_-Record_string._name-string__-or-undefined_-or-undefined_-or-_type-ChartType.CUSTOM--config_63__58__spec_63_-Record_string.unknown_-or-undefined_-or-undefined_-or-undefined__._recurseIntoArrays-true__": {
+            "PartialObjectDeep___91_x-string_93__58__name_63_-string-or-undefined--chartConfig_63__58__type-ChartType.CARTESIAN--config_63__58__eChartsConfig_58__series_63__58__name_63_-string-or-undefined--markLine_63__58__data_58__name_63_-string-or-undefined_-Array_-or-undefined_-Array-or-undefined--xAxis_63__58__name_63_-string-or-undefined_-Array-or-undefined--yAxis_63__58__name_63_-string-or-undefined_-Array-or-undefined__-or-undefined_-or-_type-ChartType.PIE--config_63__58__groupLabelOverrides_63_-Record_string.string_-or-undefined_-or-undefined_-or-_type-ChartType.FUNNEL--config_63__58__labelOverrides_63_-Record_string.string_-or-undefined_-or-undefined_-or-_type-ChartType.BIG_NUMBER--config_63__58__label_63_-string-or-undefined--comparisonLabel_63_-string-or-undefined_-or-undefined_-or-_type-ChartType.TABLE--config_63__58__columns_63_-Record_string._name-string__-or-undefined_-or-undefined_-or-_type-ChartType.CUSTOM--config_63__58__spec_63_-Record_string.unknown_-or-undefined_-or-undefined_-or-undefined--description_63_-string-or-undefined__._recurseIntoArrays-true__": {
                 "properties": {},
                 "type": "object",
                 "description": "Same as `PartialDeep`, but accepts only `object`s as inputs. Internal helper for `PartialDeep`."
             },
-            "PartialObjectDeep__chart_58___91_x-string_93__58__name_63_-string-or-undefined--description_63_-string-or-undefined--chartConfig_63__58__type-ChartType.CARTESIAN--config_63__58__eChartsConfig_58__series_63__58__name_63_-string-or-undefined--markLine_63__58__data_58__name_63_-string-or-undefined_-Array_-or-undefined_-Array-or-undefined--xAxis_63__58__name_63_-string-or-undefined_-Array-or-undefined--yAxis_63__58__name_63_-string-or-undefined_-Array-or-undefined__-or-undefined_-or-_type-ChartType.PIE--config_63__58__groupLabelOverrides_63_-Record_string.string_-or-undefined_-or-undefined_-or-_type-ChartType.FUNNEL--config_63__58__labelOverrides_63_-Record_string.string_-or-undefined_-or-undefined_-or-_type-ChartType.BIG_NUMBER--config_63__58__label_63_-string-or-undefined--comparisonLabel_63_-string-or-undefined_-or-undefined_-or-_type-ChartType.TABLE--config_63__58__columns_63_-Record_string._name-string__-or-undefined_-or-undefined_-or-_type-ChartType.CUSTOM--config_63__58__spec_63_-Record_string.unknown_-or-undefined_-or-undefined_-or-undefined___._recurseIntoArrays-true__": {
+            "PartialObjectDeep__chart_58___91_x-string_93__58__name_63_-string-or-undefined--chartConfig_63__58__type-ChartType.CARTESIAN--config_63__58__eChartsConfig_58__series_63__58__name_63_-string-or-undefined--markLine_63__58__data_58__name_63_-string-or-undefined_-Array_-or-undefined_-Array-or-undefined--xAxis_63__58__name_63_-string-or-undefined_-Array-or-undefined--yAxis_63__58__name_63_-string-or-undefined_-Array-or-undefined__-or-undefined_-or-_type-ChartType.PIE--config_63__58__groupLabelOverrides_63_-Record_string.string_-or-undefined_-or-undefined_-or-_type-ChartType.FUNNEL--config_63__58__labelOverrides_63_-Record_string.string_-or-undefined_-or-undefined_-or-_type-ChartType.BIG_NUMBER--config_63__58__label_63_-string-or-undefined--comparisonLabel_63_-string-or-undefined_-or-undefined_-or-_type-ChartType.TABLE--config_63__58__columns_63_-Record_string._name-string__-or-undefined_-or-undefined_-or-_type-ChartType.CUSTOM--config_63__58__spec_63_-Record_string.unknown_-or-undefined_-or-undefined_-or-undefined--description_63_-string-or-undefined___._recurseIntoArrays-true__": {
                 "properties": {
                     "chart": {
-                        "$ref": "#/components/schemas/PartialObjectDeep___91_x-string_93__58__name_63_-string-or-undefined--description_63_-string-or-undefined--chartConfig_63__58__type-ChartType.CARTESIAN--config_63__58__eChartsConfig_58__series_63__58__name_63_-string-or-undefined--markLine_63__58__data_58__name_63_-string-or-undefined_-Array_-or-undefined_-Array-or-undefined--xAxis_63__58__name_63_-string-or-undefined_-Array-or-undefined--yAxis_63__58__name_63_-string-or-undefined_-Array-or-undefined__-or-undefined_-or-_type-ChartType.PIE--config_63__58__groupLabelOverrides_63_-Record_string.string_-or-undefined_-or-undefined_-or-_type-ChartType.FUNNEL--config_63__58__labelOverrides_63_-Record_string.string_-or-undefined_-or-undefined_-or-_type-ChartType.BIG_NUMBER--config_63__58__label_63_-string-or-undefined--comparisonLabel_63_-string-or-undefined_-or-undefined_-or-_type-ChartType.TABLE--config_63__58__columns_63_-Record_string._name-string__-or-undefined_-or-undefined_-or-_type-ChartType.CUSTOM--config_63__58__spec_63_-Record_string.unknown_-or-undefined_-or-undefined_-or-undefined__._recurseIntoArrays-true__"
+                        "$ref": "#/components/schemas/PartialObjectDeep___91_x-string_93__58__name_63_-string-or-undefined--chartConfig_63__58__type-ChartType.CARTESIAN--config_63__58__eChartsConfig_58__series_63__58__name_63_-string-or-undefined--markLine_63__58__data_58__name_63_-string-or-undefined_-Array_-or-undefined_-Array-or-undefined--xAxis_63__58__name_63_-string-or-undefined_-Array-or-undefined--yAxis_63__58__name_63_-string-or-undefined_-Array-or-undefined__-or-undefined_-or-_type-ChartType.PIE--config_63__58__groupLabelOverrides_63_-Record_string.string_-or-undefined_-or-undefined_-or-_type-ChartType.FUNNEL--config_63__58__labelOverrides_63_-Record_string.string_-or-undefined_-or-undefined_-or-_type-ChartType.BIG_NUMBER--config_63__58__label_63_-string-or-undefined--comparisonLabel_63_-string-or-undefined_-or-undefined_-or-_type-ChartType.TABLE--config_63__58__columns_63_-Record_string._name-string__-or-undefined_-or-undefined_-or-_type-ChartType.CUSTOM--config_63__58__spec_63_-Record_string.unknown_-or-undefined_-or-undefined_-or-undefined--description_63_-string-or-undefined__._recurseIntoArrays-true__"
                     }
                 },
                 "type": "object",
                 "description": "Same as `PartialDeep`, but accepts only `object`s as inputs. Internal helper for `PartialDeep`."
             },
             "PartialDeep_ChartAsCodeLanguageMap._recurseIntoArrays-true__": {
-                "$ref": "#/components/schemas/PartialObjectDeep__chart_58___91_x-string_93__58__name_63_-string-or-undefined--description_63_-string-or-undefined--chartConfig_63__58__type-ChartType.CARTESIAN--config_63__58__eChartsConfig_58__series_63__58__name_63_-string-or-undefined--markLine_63__58__data_58__name_63_-string-or-undefined_-Array_-or-undefined_-Array-or-undefined--xAxis_63__58__name_63_-string-or-undefined_-Array-or-undefined--yAxis_63__58__name_63_-string-or-undefined_-Array-or-undefined__-or-undefined_-or-_type-ChartType.PIE--config_63__58__groupLabelOverrides_63_-Record_string.string_-or-undefined_-or-undefined_-or-_type-ChartType.FUNNEL--config_63__58__labelOverrides_63_-Record_string.string_-or-undefined_-or-undefined_-or-_type-ChartType.BIG_NUMBER--config_63__58__label_63_-string-or-undefined--comparisonLabel_63_-string-or-undefined_-or-undefined_-or-_type-ChartType.TABLE--config_63__58__columns_63_-Record_string._name-string__-or-undefined_-or-undefined_-or-_type-ChartType.CUSTOM--config_63__58__spec_63_-Record_string.unknown_-or-undefined_-or-undefined_-or-undefined___._recurseIntoArrays-true__",
+                "$ref": "#/components/schemas/PartialObjectDeep__chart_58___91_x-string_93__58__name_63_-string-or-undefined--chartConfig_63__58__type-ChartType.CARTESIAN--config_63__58__eChartsConfig_58__series_63__58__name_63_-string-or-undefined--markLine_63__58__data_58__name_63_-string-or-undefined_-Array_-or-undefined_-Array-or-undefined--xAxis_63__58__name_63_-string-or-undefined_-Array-or-undefined--yAxis_63__58__name_63_-string-or-undefined_-Array-or-undefined__-or-undefined_-or-_type-ChartType.PIE--config_63__58__groupLabelOverrides_63_-Record_string.string_-or-undefined_-or-undefined_-or-_type-ChartType.FUNNEL--config_63__58__labelOverrides_63_-Record_string.string_-or-undefined_-or-undefined_-or-_type-ChartType.BIG_NUMBER--config_63__58__label_63_-string-or-undefined--comparisonLabel_63_-string-or-undefined_-or-undefined_-or-_type-ChartType.TABLE--config_63__58__columns_63_-Record_string._name-string__-or-undefined_-or-undefined_-or-_type-ChartType.CUSTOM--config_63__58__spec_63_-Record_string.unknown_-or-undefined_-or-undefined_-or-undefined--description_63_-string-or-undefined___._recurseIntoArrays-true__",
                 "description": "Create a type from another type with all keys and nested keys set to optional.\n\nUse-cases:\n- Merging a default settings/config object with another object, the second object would be a deep partial of the default object.\n- Mocking and testing complex entities, where populating an entire object with its keys would be redundant in terms of the mock or test."
             },
             "ContentAsCodeType.SPACE": {
@@ -20925,22 +20945,22 @@
                     }
                 ]
             },
-            "PartialObjectDeep___91_x-string_93__58__name_63_-string-or-undefined--description_63_-string-or-undefined--tiles_63__58__40__type-DashboardTileTypes.SAVED_CHART-or-DashboardTileTypes.SQL_CHART--properties_58__title-string--chartName-string__-or-_type-DashboardTileTypes.MARKDOWN--properties_58__content-string--title-string__-or-_type-DashboardTileTypes.LOOM--properties_58__title-string___41_-Array-or-undefined__._recurseIntoArrays-true__": {
+            "PartialObjectDeep___91_x-string_93__58__name_63_-string-or-undefined--tiles_63__58__40__type-DashboardTileTypes.SAVED_CHART-or-DashboardTileTypes.SQL_CHART--properties_58__title-string--chartName-string__-or-_type-DashboardTileTypes.MARKDOWN--properties_58__content-string--title-string__-or-_type-DashboardTileTypes.LOOM--properties_58__title-string___41_-Array-or-undefined--description_63_-string-or-undefined__._recurseIntoArrays-true__": {
                 "properties": {},
                 "type": "object",
                 "description": "Same as `PartialDeep`, but accepts only `object`s as inputs. Internal helper for `PartialDeep`."
             },
-            "PartialObjectDeep__dashboard_58___91_x-string_93__58__name_63_-string-or-undefined--description_63_-string-or-undefined--tiles_63__58__40__type-DashboardTileTypes.SAVED_CHART-or-DashboardTileTypes.SQL_CHART--properties_58__title-string--chartName-string__-or-_type-DashboardTileTypes.MARKDOWN--properties_58__content-string--title-string__-or-_type-DashboardTileTypes.LOOM--properties_58__title-string___41_-Array-or-undefined___._recurseIntoArrays-true__": {
+            "PartialObjectDeep__dashboard_58___91_x-string_93__58__name_63_-string-or-undefined--tiles_63__58__40__type-DashboardTileTypes.SAVED_CHART-or-DashboardTileTypes.SQL_CHART--properties_58__title-string--chartName-string__-or-_type-DashboardTileTypes.MARKDOWN--properties_58__content-string--title-string__-or-_type-DashboardTileTypes.LOOM--properties_58__title-string___41_-Array-or-undefined--description_63_-string-or-undefined___._recurseIntoArrays-true__": {
                 "properties": {
                     "dashboard": {
-                        "$ref": "#/components/schemas/PartialObjectDeep___91_x-string_93__58__name_63_-string-or-undefined--description_63_-string-or-undefined--tiles_63__58__40__type-DashboardTileTypes.SAVED_CHART-or-DashboardTileTypes.SQL_CHART--properties_58__title-string--chartName-string__-or-_type-DashboardTileTypes.MARKDOWN--properties_58__content-string--title-string__-or-_type-DashboardTileTypes.LOOM--properties_58__title-string___41_-Array-or-undefined__._recurseIntoArrays-true__"
+                        "$ref": "#/components/schemas/PartialObjectDeep___91_x-string_93__58__name_63_-string-or-undefined--tiles_63__58__40__type-DashboardTileTypes.SAVED_CHART-or-DashboardTileTypes.SQL_CHART--properties_58__title-string--chartName-string__-or-_type-DashboardTileTypes.MARKDOWN--properties_58__content-string--title-string__-or-_type-DashboardTileTypes.LOOM--properties_58__title-string___41_-Array-or-undefined--description_63_-string-or-undefined__._recurseIntoArrays-true__"
                     }
                 },
                 "type": "object",
                 "description": "Same as `PartialDeep`, but accepts only `object`s as inputs. Internal helper for `PartialDeep`."
             },
             "PartialDeep_DashboardAsCodeLanguageMap._recurseIntoArrays-true__": {
-                "$ref": "#/components/schemas/PartialObjectDeep__dashboard_58___91_x-string_93__58__name_63_-string-or-undefined--description_63_-string-or-undefined--tiles_63__58__40__type-DashboardTileTypes.SAVED_CHART-or-DashboardTileTypes.SQL_CHART--properties_58__title-string--chartName-string__-or-_type-DashboardTileTypes.MARKDOWN--properties_58__content-string--title-string__-or-_type-DashboardTileTypes.LOOM--properties_58__title-string___41_-Array-or-undefined___._recurseIntoArrays-true__",
+                "$ref": "#/components/schemas/PartialObjectDeep__dashboard_58___91_x-string_93__58__name_63_-string-or-undefined--tiles_63__58__40__type-DashboardTileTypes.SAVED_CHART-or-DashboardTileTypes.SQL_CHART--properties_58__title-string--chartName-string__-or-_type-DashboardTileTypes.MARKDOWN--properties_58__content-string--title-string__-or-_type-DashboardTileTypes.LOOM--properties_58__title-string___41_-Array-or-undefined--description_63_-string-or-undefined___._recurseIntoArrays-true__",
                 "description": "Create a type from another type with all keys and nested keys set to optional.\n\nUse-cases:\n- Merging a default settings/config object with another object, the second object would be a deep partial of the default object.\n- Mocking and testing complex entities, where populating an entire object with its keys would be redundant in terms of the mock or test."
             },
             "ApiDashboardAsCodeListResponse": {
@@ -21213,6 +21233,186 @@
                 "properties": {
                     "results": {
                         "$ref": "#/components/schemas/ApiRefreshResults"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["ok"],
+                        "nullable": false
+                    }
+                },
+                "required": ["results", "status"],
+                "type": "object"
+            },
+            "CompilationSource": {
+                "type": "string",
+                "enum": [
+                    "refresh_dbt",
+                    "project_connection_form",
+                    "create_project",
+                    "initial_setup"
+                ],
+                "description": "Sources of a server side dbt compilation.\n\nOnly sources that actually exist in this codebase are listed. Each value\nmaps to a real call path (see `packages/backend/src/services/ProjectService/ProjectService.ts`):\n\n- `refresh_dbt`: `POST /api/v1/projects/{projectUuid}/refresh`\n  (`projectController.refresh`) -> `ProjectService.scheduleCompileProject`\n  -> `SchedulerClient.compileProject` -> `SchedulerTask.compileProject`\n  -> `ProjectService.compileProject`. Triggered by the web app refresh\n  button and by the CLI (`lightdash refresh`, request method `CLI`).\n- `project_connection_form`: saving the project settings / warehouse\n  connection form -> `ProjectService.updateProjectInProject`\n  -> `SchedulerClient.testAndCompileProject`\n  -> `SchedulerTask.testAndCompileProject`\n  -> `ProjectService.testAndCompileProject`.\n- `create_project`: creating a project (or a developer preview) that is\n  compiled right after creation ->\n  `ProjectService.createProjectWithCompile` / `ProjectService.createPreview`.\n- `initial_setup`: the first compile of a project during instance setup\n  (`InstanceConfigurationService.setupInstance`)."
+            },
+            "CompilationLogStatus": {
+                "type": "string",
+                "enum": ["success", "error"]
+            },
+            "ProjectCompileLogReport": {
+                "properties": {
+                    "modelsWithErrorsCount": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "modelsCount": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "errorMessage": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "modelsWithErrorsCount",
+                    "modelsCount",
+                    "errorMessage"
+                ],
+                "type": "object",
+                "description": "Minimal summary of a compilation. Fields are nullable because not every\ncompilation path exposes the same information (eg: a project that does not\nexist yet cannot be reported)."
+            },
+            "ProjectCompileLog": {
+                "properties": {
+                    "report": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ProjectCompileLogReport"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "warehouseType": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "requestMethod": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "dbtConnectionType": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/CompilationLogStatus"
+                    },
+                    "compilationSource": {
+                        "$ref": "#/components/schemas/CompilationSource"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "organizationUuid": {
+                        "type": "string"
+                    },
+                    "userName": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "userUuid": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "jobUuid": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "projectUuid": {
+                        "type": "string"
+                    },
+                    "projectCompileLogId": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "report",
+                    "warehouseType",
+                    "requestMethod",
+                    "dbtConnectionType",
+                    "status",
+                    "compilationSource",
+                    "createdAt",
+                    "organizationUuid",
+                    "userName",
+                    "userUuid",
+                    "jobUuid",
+                    "projectUuid",
+                    "projectCompileLogId"
+                ],
+                "type": "object"
+            },
+            "KnexPaginatedData_ProjectCompileLog-Array_": {
+                "properties": {
+                    "pagination": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/KnexPaginateArgs"
+                            },
+                            {
+                                "properties": {
+                                    "totalResults": {
+                                        "type": "number",
+                                        "format": "double"
+                                    },
+                                    "totalPageCount": {
+                                        "type": "number",
+                                        "format": "double"
+                                    }
+                                },
+                                "required": ["totalResults", "totalPageCount"],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "data": {
+                        "items": {
+                            "$ref": "#/components/schemas/ProjectCompileLog"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": ["data"],
+                "type": "object"
+            },
+            "ApiProjectCompileLogsResults": {
+                "$ref": "#/components/schemas/KnexPaginatedData_ProjectCompileLog-Array_"
+            },
+            "ApiProjectCompileLogsResponse": {
+                "properties": {
+                    "results": {
+                        "$ref": "#/components/schemas/ApiProjectCompileLogsResults"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["ok"],
+                        "nullable": false
+                    }
+                },
+                "required": ["results", "status"],
+                "type": "object"
+            },
+            "ApiProjectCompileLogResponse": {
+                "properties": {
+                    "results": {
+                        "properties": {
+                            "log": {
+                                "$ref": "#/components/schemas/ProjectCompileLog"
+                            }
+                        },
+                        "required": ["log"],
+                        "type": "object"
                     },
                     "status": {
                         "type": "string",
@@ -23387,6 +23587,249 @@
                 "required": ["enabled"],
                 "type": "object"
             },
+            "GitFileEntry": {
+                "properties": {
+                    "sha": {
+                        "type": "string"
+                    },
+                    "size": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": ["file", "dir"]
+                    },
+                    "path": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": ["sha", "size", "type", "path", "name"],
+                "type": "object",
+                "description": "A single entry of a repository directory listing.\n`size` is 0 when the provider does not report it (GitLab tree API)."
+            },
+            "GitFileOrDirectory": {
+                "anyOf": [
+                    {
+                        "properties": {
+                            "entries": {
+                                "items": {
+                                    "$ref": "#/components/schemas/GitFileEntry"
+                                },
+                                "type": "array"
+                            },
+                            "type": {
+                                "type": "string",
+                                "enum": ["directory"],
+                                "nullable": false
+                            }
+                        },
+                        "required": ["entries", "type"],
+                        "type": "object"
+                    },
+                    {
+                        "properties": {
+                            "path": {
+                                "type": "string"
+                            },
+                            "sha": {
+                                "type": "string"
+                            },
+                            "content": {
+                                "type": "string"
+                            },
+                            "type": {
+                                "type": "string",
+                                "enum": ["file"],
+                                "nullable": false
+                            }
+                        },
+                        "required": ["path", "sha", "content", "type"],
+                        "type": "object"
+                    }
+                ],
+                "description": "Result of reading a path in the repository: either the content of a file\nor the entries of a directory."
+            },
+            "ApiGitFileOrDirectoryResponse": {
+                "properties": {
+                    "results": {
+                        "$ref": "#/components/schemas/GitFileOrDirectory"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["ok"],
+                        "nullable": false
+                    }
+                },
+                "required": ["results", "status"],
+                "type": "object"
+            },
+            "ApiGitFileDeletedResponse": {
+                "properties": {
+                    "results": {
+                        "properties": {
+                            "deleted": {
+                                "type": "boolean",
+                                "enum": [true],
+                                "nullable": false
+                            }
+                        },
+                        "required": ["deleted"],
+                        "type": "object"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["ok"],
+                        "nullable": false
+                    }
+                },
+                "required": ["results", "status"],
+                "type": "object"
+            },
+            "GitPullRequestState": {
+                "type": "string",
+                "enum": ["open", "closed", "merged"]
+            },
+            "GitPullRequest": {
+                "properties": {
+                    "author": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "baseBranch": {
+                        "type": "string"
+                    },
+                    "headBranch": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "$ref": "#/components/schemas/GitPullRequestState"
+                    },
+                    "number": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "url": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "author",
+                    "baseBranch",
+                    "headBranch",
+                    "createdAt",
+                    "state",
+                    "number",
+                    "url",
+                    "title"
+                ],
+                "type": "object",
+                "description": "A pull request (GitHub) / merge request (GitLab) of the project's\nrepository, resolved live from the provider API."
+            },
+            "ApiGitPullRequestsResponse": {
+                "properties": {
+                    "results": {
+                        "items": {
+                            "$ref": "#/components/schemas/GitPullRequest"
+                        },
+                        "type": "array"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["ok"],
+                        "nullable": false
+                    }
+                },
+                "required": ["results", "status"],
+                "type": "object"
+            },
+            "FavoriteItems": {
+                "items": {
+                    "anyOf": [
+                        {
+                            "$ref": "#/components/schemas/ResourceViewChartItem"
+                        },
+                        {
+                            "$ref": "#/components/schemas/ResourceViewDashboardItem"
+                        },
+                        {
+                            "$ref": "#/components/schemas/ResourceViewSpaceItem"
+                        },
+                        {
+                            "$ref": "#/components/schemas/ResourceViewDataAppItem"
+                        }
+                    ]
+                },
+                "type": "array"
+            },
+            "ApiFavoriteItems": {
+                "properties": {
+                    "results": {
+                        "$ref": "#/components/schemas/FavoriteItems"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["ok"],
+                        "nullable": false
+                    }
+                },
+                "required": ["results", "status"],
+                "type": "object"
+            },
+            "ContentType": {
+                "enum": ["chart", "dashboard", "space", "data_app"],
+                "type": "string"
+            },
+            "ToggleFavoriteResponse": {
+                "properties": {
+                    "contentUuid": {
+                        "type": "string"
+                    },
+                    "contentType": {
+                        "$ref": "#/components/schemas/ContentType"
+                    },
+                    "isFavorite": {
+                        "type": "boolean"
+                    }
+                },
+                "required": ["contentUuid", "contentType", "isFavorite"],
+                "type": "object"
+            },
+            "ApiToggleFavorite": {
+                "properties": {
+                    "results": {
+                        "$ref": "#/components/schemas/ToggleFavoriteResponse"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["ok"],
+                        "nullable": false
+                    }
+                },
+                "required": ["results", "status"],
+                "type": "object"
+            },
+            "ToggleFavoriteRequest": {
+                "properties": {
+                    "contentUuid": {
+                        "type": "string"
+                    },
+                    "contentType": {
+                        "$ref": "#/components/schemas/ContentType"
+                    }
+                },
+                "required": ["contentUuid", "contentType"],
+                "type": "object"
+            },
             "Pick_Explore.SummaryExploreFields_": {
                 "properties": {
                     "name": {
@@ -24608,12 +25051,8 @@
                 "required": ["roleId"],
                 "type": "object"
             },
-            "Pick_SqlChart.name-or-description-or-slug-or-sql-or-limit-or-config-or-chartKind_": {
+            "Pick_Pick_SqlChart.name-or-description-or-slug-or-sql-or-limit-or-config-or-chartKind_.Exclude_keyofPick_SqlChart.name-or-description-or-slug-or-sql-or-limit-or-config-or-chartKind_.description__": {
                 "properties": {
-                    "description": {
-                        "type": "string",
-                        "nullable": true
-                    },
                     "name": {
                         "type": "string"
                     },
@@ -24652,7 +25091,6 @@
                     }
                 },
                 "required": [
-                    "description",
                     "name",
                     "limit",
                     "slug",
@@ -24663,6 +25101,10 @@
                 "type": "object",
                 "description": "From T, pick a set of properties whose keys are in the union K"
             },
+            "Omit_Pick_SqlChart.name-or-description-or-slug-or-sql-or-limit-or-config-or-chartKind_.description_": {
+                "$ref": "#/components/schemas/Pick_Pick_SqlChart.name-or-description-or-slug-or-sql-or-limit-or-config-or-chartKind_.Exclude_keyofPick_SqlChart.name-or-description-or-slug-or-sql-or-limit-or-config-or-chartKind_.description__",
+                "description": "Construct a type with the properties of T except for those in type K."
+            },
             "ContentAsCodeType.SQL_CHART": {
                 "enum": ["sql_chart"],
                 "type": "string"
@@ -24670,10 +25112,15 @@
             "SqlChartAsCode": {
                 "allOf": [
                     {
-                        "$ref": "#/components/schemas/Pick_SqlChart.name-or-description-or-slug-or-sql-or-limit-or-config-or-chartKind_"
+                        "$ref": "#/components/schemas/Omit_Pick_SqlChart.name-or-description-or-slug-or-sql-or-limit-or-config-or-chartKind_.description_"
                     },
                     {
                         "properties": {
+                            "description": {
+                                "type": "string",
+                                "nullable": true,
+                                "description": "Absent (rather than null) when the SQL chart has no description."
+                            },
                             "downloadedAt": {
                                 "type": "string",
                                 "format": "date-time"
@@ -25473,43 +25920,534 @@
                 "required": ["results", "status"],
                 "type": "object"
             },
-            "ResultsPaginationMetadata_ResultRow_": {
+            "BigQueryWarehouseQueryMetadata": {
+                "properties": {
+                    "type": {
+                        "$ref": "#/components/schemas/WarehouseTypes.BIGQUERY"
+                    },
+                    "jobLocation": {
+                        "type": "string"
+                    }
+                },
+                "required": ["type", "jobLocation"],
+                "type": "object",
+                "additionalProperties": true
+            },
+            "WarehouseQueryMetadata": {
+                "$ref": "#/components/schemas/BigQueryWarehouseQueryMetadata"
+            },
+            "QueryExecutionContext": {
+                "enum": [
+                    "dashboardView",
+                    "autorefreshedDashboard",
+                    "exploreView",
+                    "filterAutocomplete",
+                    "chartView",
+                    "chartHistory",
+                    "sqlChartView",
+                    "sqlRunner",
+                    "viewUnderlyingData",
+                    "alert",
+                    "scheduledDelivery",
+                    "csvDownload",
+                    "gsheets",
+                    "scheduledGsheetsChart",
+                    "scheduledGsheetsDashboard",
+                    "scheduledChart",
+                    "scheduledDashboard",
+                    "calculateTotal",
+                    "calculateCount",
+                    "calculateSubtotal",
+                    "embed",
+                    "ai",
+                    "mcp",
+                    "api",
+                    "cli",
+                    "metricsExplorer",
+                    "dataAppSample"
+                ],
+                "type": "string"
+            },
+            "CommonExecuteQueryRequestParams": {
+                "properties": {
+                    "parameters": {
+                        "$ref": "#/components/schemas/ParametersValuesMap"
+                    },
+                    "invalidateCache": {
+                        "type": "boolean"
+                    },
+                    "context": {
+                        "$ref": "#/components/schemas/QueryExecutionContext"
+                    }
+                },
+                "type": "object"
+            },
+            "Pick_MetricQueryRequest.Exclude_keyofMetricQueryRequest.csvLimit__": {
+                "properties": {
+                    "dateZoom": {
+                        "$ref": "#/components/schemas/DateZoom"
+                    },
+                    "limit": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "offset": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "timezone": {
+                        "type": "string"
+                    },
+                    "filters": {
+                        "properties": {
+                            "tableCalculations": {},
+                            "metrics": {},
+                            "dimensions": {}
+                        },
+                        "type": "object"
+                    },
+                    "exploreName": {
+                        "type": "string"
+                    },
+                    "dimensions": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "metrics": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
+                    },
+                    "sorts": {
+                        "items": {
+                            "$ref": "#/components/schemas/SortField"
+                        },
+                        "type": "array"
+                    },
+                    "tableCalculations": {
+                        "items": {
+                            "$ref": "#/components/schemas/TableCalculation"
+                        },
+                        "type": "array"
+                    },
+                    "additionalMetrics": {
+                        "items": {
+                            "$ref": "#/components/schemas/AdditionalMetric"
+                        },
+                        "type": "array"
+                    },
+                    "customDimensions": {
+                        "items": {
+                            "$ref": "#/components/schemas/CustomDimension"
+                        },
+                        "type": "array"
+                    },
+                    "metricOverrides": {
+                        "$ref": "#/components/schemas/MetricOverrides"
+                    },
+                    "metadata": {
+                        "properties": {
+                            "hasADateDimension": {
+                                "$ref": "#/components/schemas/Pick_CompiledDimension.name-or-label-or-table_"
+                            }
+                        },
+                        "required": ["hasADateDimension"],
+                        "type": "object"
+                    }
+                },
+                "required": [
+                    "limit",
+                    "filters",
+                    "exploreName",
+                    "dimensions",
+                    "metrics",
+                    "sorts",
+                    "tableCalculations"
+                ],
+                "type": "object",
+                "description": "From T, pick a set of properties whose keys are in the union K"
+            },
+            "Omit_MetricQueryRequest.csvLimit_": {
+                "$ref": "#/components/schemas/Pick_MetricQueryRequest.Exclude_keyofMetricQueryRequest.csvLimit__",
+                "description": "Construct a type with the properties of T except for those in type K."
+            },
+            "ExecuteAsyncMetricQueryRequestParams": {
                 "allOf": [
                     {
-                        "allOf": [
-                            {
-                                "$ref": "#/components/schemas/KnexPaginateArgs"
-                            },
-                            {
-                                "properties": {
-                                    "totalResults": {
-                                        "type": "number",
-                                        "format": "double"
-                                    },
-                                    "totalPageCount": {
-                                        "type": "number",
-                                        "format": "double"
-                                    }
-                                },
-                                "required": ["totalResults", "totalPageCount"],
-                                "type": "object"
-                            }
-                        ]
+                        "$ref": "#/components/schemas/CommonExecuteQueryRequestParams"
                     },
                     {
                         "properties": {
-                            "previousPage": {
-                                "type": "number",
-                                "format": "double"
+                            "dashboardUuid": {
+                                "type": "string",
+                                "description": "从看板跳转到探索页时传入，用于在查询时保持看板上下文（dashboardSlug/dashboardName 等内置用户属性）"
                             },
-                            "nextPage": {
-                                "type": "number",
-                                "format": "double"
+                            "pivotConfiguration": {
+                                "$ref": "#/components/schemas/PivotConfiguration"
+                            },
+                            "dateZoom": {
+                                "$ref": "#/components/schemas/DateZoom"
+                            },
+                            "query": {
+                                "$ref": "#/components/schemas/Omit_MetricQueryRequest.csvLimit_"
                             }
                         },
+                        "required": ["query"],
                         "type": "object"
                     }
                 ]
+            },
+            "ExecuteAsyncSqlQueryRequestParams": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/CommonExecuteQueryRequestParams"
+                    },
+                    {
+                        "properties": {
+                            "pivotConfiguration": {
+                                "$ref": "#/components/schemas/PivotConfiguration"
+                            },
+                            "limit": {
+                                "type": "number",
+                                "format": "double"
+                            },
+                            "sql": {
+                                "type": "string"
+                            }
+                        },
+                        "required": ["sql"],
+                        "type": "object"
+                    }
+                ]
+            },
+            "ExecuteAsyncSavedChartRequestParams": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/CommonExecuteQueryRequestParams"
+                    },
+                    {
+                        "properties": {
+                            "pivotResults": {
+                                "type": "boolean"
+                            },
+                            "offset": {
+                                "type": "number",
+                                "format": "double"
+                            },
+                            "limit": {
+                                "type": "number",
+                                "format": "double",
+                                "nullable": true
+                            },
+                            "versionUuid": {
+                                "type": "string"
+                            },
+                            "chartUuid": {
+                                "type": "string"
+                            }
+                        },
+                        "required": ["chartUuid"],
+                        "type": "object"
+                    }
+                ]
+            },
+            "ExecuteAsyncDashboardChartRequestParams": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/CommonExecuteQueryRequestParams"
+                    },
+                    {
+                        "properties": {
+                            "pivotResults": {
+                                "type": "boolean"
+                            },
+                            "offset": {
+                                "type": "number",
+                                "format": "double"
+                            },
+                            "limit": {
+                                "type": "number",
+                                "format": "double",
+                                "nullable": true
+                            },
+                            "dateZoom": {
+                                "$ref": "#/components/schemas/DateZoom"
+                            },
+                            "dashboardSorts": {
+                                "items": {
+                                    "$ref": "#/components/schemas/SortField"
+                                },
+                                "type": "array"
+                            },
+                            "dashboardFilters": {
+                                "$ref": "#/components/schemas/DashboardFilters"
+                            },
+                            "dashboardUuid": {
+                                "type": "string"
+                            },
+                            "chartUuid": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "dashboardSorts",
+                            "dashboardFilters",
+                            "dashboardUuid",
+                            "chartUuid"
+                        ],
+                        "type": "object"
+                    }
+                ]
+            },
+            "ExecuteAsyncUnderlyingDataRequestParams": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/CommonExecuteQueryRequestParams"
+                    },
+                    {
+                        "properties": {
+                            "limit": {
+                                "type": "number",
+                                "format": "double"
+                            },
+                            "dateZoom": {
+                                "$ref": "#/components/schemas/DateZoom"
+                            },
+                            "filters": {
+                                "$ref": "#/components/schemas/Filters"
+                            },
+                            "underlyingDataItemId": {
+                                "type": "string"
+                            },
+                            "underlyingDataSourceQueryUuid": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "filters",
+                            "underlyingDataSourceQueryUuid"
+                        ],
+                        "type": "object"
+                    }
+                ]
+            },
+            "ExecuteAsyncDashboardSqlChartCommonParams": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/CommonExecuteQueryRequestParams"
+                    },
+                    {
+                        "properties": {
+                            "limit": {
+                                "type": "number",
+                                "format": "double"
+                            },
+                            "dashboardSorts": {
+                                "items": {
+                                    "$ref": "#/components/schemas/SortField"
+                                },
+                                "type": "array"
+                            },
+                            "dashboardFilters": {
+                                "$ref": "#/components/schemas/DashboardFilters"
+                            },
+                            "tileUuid": {
+                                "type": "string"
+                            },
+                            "dashboardUuid": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "dashboardSorts",
+                            "dashboardFilters",
+                            "tileUuid",
+                            "dashboardUuid"
+                        ],
+                        "type": "object"
+                    }
+                ]
+            },
+            "ExecuteAsyncDashboardSqlChartByUuidRequestParams": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ExecuteAsyncDashboardSqlChartCommonParams"
+                    },
+                    {
+                        "properties": {
+                            "savedSqlUuid": {
+                                "type": "string"
+                            }
+                        },
+                        "required": ["savedSqlUuid"],
+                        "type": "object"
+                    }
+                ]
+            },
+            "ExecuteAsyncDashboardSqlChartBySlugRequestParams": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ExecuteAsyncDashboardSqlChartCommonParams"
+                    },
+                    {
+                        "properties": {
+                            "slug": {
+                                "type": "string"
+                            }
+                        },
+                        "required": ["slug"],
+                        "type": "object"
+                    }
+                ]
+            },
+            "ExecuteAsyncDashboardSqlChartRequestParams": {
+                "anyOf": [
+                    {
+                        "$ref": "#/components/schemas/ExecuteAsyncDashboardSqlChartByUuidRequestParams"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ExecuteAsyncDashboardSqlChartBySlugRequestParams"
+                    }
+                ]
+            },
+            "MetricSourcedMergeQuery": {
+                "properties": {
+                    "limit": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "tableCalculations": {
+                        "items": {
+                            "$ref": "#/components/schemas/MergeTableCalculation"
+                        },
+                        "type": "array"
+                    },
+                    "joinType": {
+                        "$ref": "#/components/schemas/MergeJoinType"
+                    },
+                    "joinKey": {
+                        "items": {
+                            "$ref": "#/components/schemas/MergeJoinKeyPart"
+                        },
+                        "type": "array"
+                    },
+                    "sources": {
+                        "items": {
+                            "$ref": "#/components/schemas/MergeQueryMetricSource"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": [
+                    "limit",
+                    "tableCalculations",
+                    "joinType",
+                    "joinKey",
+                    "sources"
+                ],
+                "type": "object",
+                "description": "A merge whose sources are all metric queries — what AI-built artifacts\nhold and their endpoints return. Response contracts use this so\n`metricQuery` stays required on every returned source, while the\nrun/compile requests accept the wider MergeQuerySource union\n(expand-only: requests widen, responses do not)."
+            },
+            "ExecuteAsyncMergeQueryRequestParams": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/CommonExecuteQueryRequestParams"
+                    },
+                    {
+                        "properties": {
+                            "pivotConfiguration": {
+                                "$ref": "#/components/schemas/PivotConfiguration"
+                            },
+                            "mergeQuery": {
+                                "$ref": "#/components/schemas/MetricSourcedMergeQuery",
+                                "description": "Warehouse-side merges are metric-sourced by construction."
+                            }
+                        },
+                        "required": ["mergeQuery"],
+                        "type": "object"
+                    }
+                ],
+                "description": "A merge run: the spec that produced it, recorded verbatim."
+            },
+            "ExecuteAsyncQueryRequestParams": {
+                "anyOf": [
+                    {
+                        "$ref": "#/components/schemas/ExecuteAsyncMetricQueryRequestParams"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ExecuteAsyncSqlQueryRequestParams"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ExecuteAsyncSavedChartRequestParams"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ExecuteAsyncDashboardChartRequestParams"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ExecuteAsyncUnderlyingDataRequestParams"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ExecuteAsyncDashboardSqlChartRequestParams"
+                    },
+                    {
+                        "$ref": "#/components/schemas/ExecuteAsyncMergeQueryRequestParams"
+                    }
+                ]
+            },
+            "QueryHistoryStatus": {
+                "enum": ["pending", "ready", "error", "cancelled"],
+                "type": "string"
+            },
+            "PivotValuesColumn": {
+                "properties": {
+                    "columnIndex": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "pivotValues": {
+                        "items": {
+                            "properties": {
+                                "formatted": {
+                                    "type": "string"
+                                },
+                                "value": {},
+                                "referenceField": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": ["value", "referenceField"],
+                            "type": "object"
+                        },
+                        "type": "array"
+                    },
+                    "aggregation": {
+                        "$ref": "#/components/schemas/VizAggregationOptions"
+                    },
+                    "pivotColumnName": {
+                        "type": "string"
+                    },
+                    "referenceField": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "pivotValues",
+                    "aggregation",
+                    "pivotColumnName",
+                    "referenceField"
+                ],
+                "type": "object"
+            },
+            "Record_string.PivotValuesColumn_": {
+                "properties": {},
+                "additionalProperties": {
+                    "$ref": "#/components/schemas/PivotValuesColumn"
+                },
+                "type": "object",
+                "description": "Construct a type with a set of properties K of type T"
             },
             "ResultColumnProvenance": {
                 "properties": {
@@ -25572,6 +26510,337 @@
             "ResultColumns": {
                 "$ref": "#/components/schemas/Record_string.ResultColumn_"
             },
+            "QueryHistory": {
+                "properties": {
+                    "originalColumns": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ResultColumns"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "columns": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ResultColumns"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "resultsExpiresAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "resultsUpdatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "resultsCreatedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "resultsFileName": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "pivotTotalColumnCount": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "pivotValuesColumns": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Record_string.PivotValuesColumn_"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "pivotConfiguration": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PivotConfiguration"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "cacheKey": {
+                        "type": "string"
+                    },
+                    "error": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "warehouseExecutionTimeMs": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "totalRowCount": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "status": {
+                        "$ref": "#/components/schemas/QueryHistoryStatus"
+                    },
+                    "usedParameters": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ParametersValuesMap"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "requestParameters": {
+                        "$ref": "#/components/schemas/ExecuteAsyncQueryRequestParams"
+                    },
+                    "fields": {
+                        "$ref": "#/components/schemas/ItemsMap"
+                    },
+                    "metricQuery": {
+                        "$ref": "#/components/schemas/MetricQuery"
+                    },
+                    "compiledSql": {
+                        "type": "string"
+                    },
+                    "defaultPageSize": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true
+                    },
+                    "context": {
+                        "$ref": "#/components/schemas/QueryExecutionContext"
+                    },
+                    "warehouseQueryMetadata": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/WarehouseQueryMetadata"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "warehouseQueryId": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "projectUuid": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "organizationUuid": {
+                        "type": "string"
+                    },
+                    "createdByAccount": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "createdByUserUuid": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "createdBy": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "queryUuid": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "originalColumns",
+                    "columns",
+                    "resultsExpiresAt",
+                    "resultsUpdatedAt",
+                    "resultsCreatedAt",
+                    "resultsFileName",
+                    "pivotTotalColumnCount",
+                    "pivotValuesColumns",
+                    "pivotConfiguration",
+                    "cacheKey",
+                    "error",
+                    "warehouseExecutionTimeMs",
+                    "totalRowCount",
+                    "status",
+                    "usedParameters",
+                    "requestParameters",
+                    "fields",
+                    "metricQuery",
+                    "compiledSql",
+                    "defaultPageSize",
+                    "context",
+                    "warehouseQueryMetadata",
+                    "warehouseQueryId",
+                    "projectUuid",
+                    "organizationUuid",
+                    "createdByAccount",
+                    "createdByUserUuid",
+                    "createdBy",
+                    "createdAt",
+                    "queryUuid"
+                ],
+                "type": "object"
+            },
+            "QueryHistoryListResult": {
+                "properties": {
+                    "pagination": {
+                        "properties": {
+                            "totalResults": {
+                                "type": "number",
+                                "format": "double"
+                            },
+                            "totalPageCount": {
+                                "type": "number",
+                                "format": "double"
+                            },
+                            "pageSize": {
+                                "type": "number",
+                                "format": "double"
+                            },
+                            "page": {
+                                "type": "number",
+                                "format": "double"
+                            }
+                        },
+                        "required": [
+                            "totalResults",
+                            "totalPageCount",
+                            "pageSize",
+                            "page"
+                        ],
+                        "type": "object"
+                    },
+                    "data": {
+                        "items": {
+                            "$ref": "#/components/schemas/QueryHistory"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": ["pagination", "data"],
+                "type": "object"
+            },
+            "ApiSuccess_QueryHistoryListResult_": {
+                "properties": {
+                    "results": {
+                        "$ref": "#/components/schemas/QueryHistoryListResult"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["ok"],
+                        "nullable": false
+                    }
+                },
+                "required": ["results", "status"],
+                "type": "object"
+            },
+            "ApiExecuteAsyncFieldValueSearchResults": {
+                "properties": {
+                    "labelFieldId": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "valueFieldId": {
+                        "type": "string"
+                    },
+                    "queryUuid": {
+                        "type": "string"
+                    }
+                },
+                "required": ["labelFieldId", "valueFieldId", "queryUuid"],
+                "type": "object",
+                "description": "Kicked-off field value search. The values themselves are read through the\nasync query results endpoints (GET /query/{queryUuid} or\n/query/{queryUuid}/results), like every other query in this API family."
+            },
+            "ApiSuccess_ApiExecuteAsyncFieldValueSearchResults_": {
+                "properties": {
+                    "results": {
+                        "$ref": "#/components/schemas/ApiExecuteAsyncFieldValueSearchResults"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["ok"],
+                        "nullable": false
+                    }
+                },
+                "required": ["results", "status"],
+                "type": "object"
+            },
+            "ExecuteAsyncFieldValueSearchRequestParams": {
+                "properties": {
+                    "parameters": {
+                        "$ref": "#/components/schemas/ParametersValuesMap"
+                    },
+                    "invalidateCache": {
+                        "type": "boolean"
+                    },
+                    "forceRefresh": {
+                        "type": "boolean"
+                    },
+                    "filters": {},
+                    "limit": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "search": {
+                        "type": "string"
+                    },
+                    "fieldId": {
+                        "type": "string"
+                    },
+                    "table": {
+                        "type": "string"
+                    }
+                },
+                "required": ["search", "fieldId", "table"],
+                "type": "object",
+                "description": "Identifies a dimension/metric field of an explore for a value search."
+            },
+            "ResultsPaginationMetadata_ResultRow_": {
+                "allOf": [
+                    {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/KnexPaginateArgs"
+                            },
+                            {
+                                "properties": {
+                                    "totalResults": {
+                                        "type": "number",
+                                        "format": "double"
+                                    },
+                                    "totalPageCount": {
+                                        "type": "number",
+                                        "format": "double"
+                                    }
+                                },
+                                "required": ["totalResults", "totalPageCount"],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    {
+                        "properties": {
+                            "previousPage": {
+                                "type": "number",
+                                "format": "double"
+                            },
+                            "nextPage": {
+                                "type": "number",
+                                "format": "double"
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
             "ResultValue": {
                 "properties": {
                     "formatted": {
@@ -25602,46 +26871,6 @@
             "QueryHistoryStatus.READY": {
                 "enum": ["ready"],
                 "type": "string"
-            },
-            "PivotValuesColumn": {
-                "properties": {
-                    "columnIndex": {
-                        "type": "number",
-                        "format": "double"
-                    },
-                    "pivotValues": {
-                        "items": {
-                            "properties": {
-                                "formatted": {
-                                    "type": "string"
-                                },
-                                "value": {},
-                                "referenceField": {
-                                    "type": "string"
-                                }
-                            },
-                            "required": ["value", "referenceField"],
-                            "type": "object"
-                        },
-                        "type": "array"
-                    },
-                    "aggregation": {
-                        "$ref": "#/components/schemas/VizAggregationOptions"
-                    },
-                    "pivotColumnName": {
-                        "type": "string"
-                    },
-                    "referenceField": {
-                        "type": "string"
-                    }
-                },
-                "required": [
-                    "pivotValues",
-                    "aggregation",
-                    "pivotColumnName",
-                    "referenceField"
-                ],
-                "type": "object"
             },
             "ReadyQueryResultsPage": {
                 "allOf": [
@@ -25816,170 +27045,6 @@
                 "required": ["results", "status"],
                 "type": "object"
             },
-            "QueryExecutionContext": {
-                "enum": [
-                    "dashboardView",
-                    "autorefreshedDashboard",
-                    "exploreView",
-                    "filterAutocomplete",
-                    "chartView",
-                    "chartHistory",
-                    "sqlChartView",
-                    "sqlRunner",
-                    "viewUnderlyingData",
-                    "alert",
-                    "scheduledDelivery",
-                    "csvDownload",
-                    "gsheets",
-                    "scheduledGsheetsChart",
-                    "scheduledGsheetsDashboard",
-                    "scheduledChart",
-                    "scheduledDashboard",
-                    "calculateTotal",
-                    "calculateCount",
-                    "calculateSubtotal",
-                    "embed",
-                    "ai",
-                    "mcp",
-                    "api",
-                    "cli",
-                    "metricsExplorer",
-                    "dataAppSample"
-                ],
-                "type": "string"
-            },
-            "CommonExecuteQueryRequestParams": {
-                "properties": {
-                    "parameters": {
-                        "$ref": "#/components/schemas/ParametersValuesMap"
-                    },
-                    "invalidateCache": {
-                        "type": "boolean"
-                    },
-                    "context": {
-                        "$ref": "#/components/schemas/QueryExecutionContext"
-                    }
-                },
-                "type": "object"
-            },
-            "Pick_MetricQueryRequest.Exclude_keyofMetricQueryRequest.csvLimit__": {
-                "properties": {
-                    "dateZoom": {
-                        "$ref": "#/components/schemas/DateZoom"
-                    },
-                    "limit": {
-                        "type": "number",
-                        "format": "double"
-                    },
-                    "offset": {
-                        "type": "number",
-                        "format": "double"
-                    },
-                    "timezone": {
-                        "type": "string"
-                    },
-                    "filters": {
-                        "properties": {
-                            "tableCalculations": {},
-                            "metrics": {},
-                            "dimensions": {}
-                        },
-                        "type": "object"
-                    },
-                    "exploreName": {
-                        "type": "string"
-                    },
-                    "dimensions": {
-                        "items": {
-                            "type": "string"
-                        },
-                        "type": "array"
-                    },
-                    "metrics": {
-                        "items": {
-                            "type": "string"
-                        },
-                        "type": "array"
-                    },
-                    "sorts": {
-                        "items": {
-                            "$ref": "#/components/schemas/SortField"
-                        },
-                        "type": "array"
-                    },
-                    "tableCalculations": {
-                        "items": {
-                            "$ref": "#/components/schemas/TableCalculation"
-                        },
-                        "type": "array"
-                    },
-                    "additionalMetrics": {
-                        "items": {
-                            "$ref": "#/components/schemas/AdditionalMetric"
-                        },
-                        "type": "array"
-                    },
-                    "customDimensions": {
-                        "items": {
-                            "$ref": "#/components/schemas/CustomDimension"
-                        },
-                        "type": "array"
-                    },
-                    "metricOverrides": {
-                        "$ref": "#/components/schemas/MetricOverrides"
-                    },
-                    "metadata": {
-                        "properties": {
-                            "hasADateDimension": {
-                                "$ref": "#/components/schemas/Pick_CompiledDimension.name-or-label-or-table_"
-                            }
-                        },
-                        "required": ["hasADateDimension"],
-                        "type": "object"
-                    }
-                },
-                "required": [
-                    "limit",
-                    "filters",
-                    "exploreName",
-                    "dimensions",
-                    "metrics",
-                    "sorts",
-                    "tableCalculations"
-                ],
-                "type": "object",
-                "description": "From T, pick a set of properties whose keys are in the union K"
-            },
-            "Omit_MetricQueryRequest.csvLimit_": {
-                "$ref": "#/components/schemas/Pick_MetricQueryRequest.Exclude_keyofMetricQueryRequest.csvLimit__",
-                "description": "Construct a type with the properties of T except for those in type K."
-            },
-            "ExecuteAsyncMetricQueryRequestParams": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/CommonExecuteQueryRequestParams"
-                    },
-                    {
-                        "properties": {
-                            "dashboardUuid": {
-                                "type": "string",
-                                "description": "从看板跳转到探索页时传入，用于在查询时保持看板上下文（dashboardSlug/dashboardName 等内置用户属性）"
-                            },
-                            "pivotConfiguration": {
-                                "$ref": "#/components/schemas/PivotConfiguration"
-                            },
-                            "dateZoom": {
-                                "$ref": "#/components/schemas/DateZoom"
-                            },
-                            "query": {
-                                "$ref": "#/components/schemas/Omit_MetricQueryRequest.csvLimit_"
-                            }
-                        },
-                        "required": ["query"],
-                        "type": "object"
-                    }
-                ]
-            },
             "ApiExecuteAsyncMergeQueryMetadata": {
                 "properties": {
                     "fieldOrigins": {
@@ -26057,44 +27122,6 @@
                 },
                 "required": ["results", "status"],
                 "type": "object"
-            },
-            "MetricSourcedMergeQuery": {
-                "properties": {
-                    "limit": {
-                        "type": "number",
-                        "format": "double"
-                    },
-                    "tableCalculations": {
-                        "items": {
-                            "$ref": "#/components/schemas/MergeTableCalculation"
-                        },
-                        "type": "array"
-                    },
-                    "joinType": {
-                        "$ref": "#/components/schemas/MergeJoinType"
-                    },
-                    "joinKey": {
-                        "items": {
-                            "$ref": "#/components/schemas/MergeJoinKeyPart"
-                        },
-                        "type": "array"
-                    },
-                    "sources": {
-                        "items": {
-                            "$ref": "#/components/schemas/MergeQueryMetricSource"
-                        },
-                        "type": "array"
-                    }
-                },
-                "required": [
-                    "limit",
-                    "tableCalculations",
-                    "joinType",
-                    "joinKey",
-                    "sources"
-                ],
-                "type": "object",
-                "description": "A merge whose sources are all metric queries — what AI-built artifacts\nhold and their endpoints return. Response contracts use this so\n`metricQuery` stays required on every returned source, while the\nrun/compile requests accept the wider MergeQuerySource union\n(expand-only: requests widen, responses do not)."
             },
             "Pick_ExecuteAsyncMergeQueryRequestParams.Exclude_keyofExecuteAsyncMergeQueryRequestParams.pivotConfiguration__": {
                 "properties": {
@@ -26191,37 +27218,6 @@
                 ],
                 "description": "One-call merge execution request. Derived pivot SQL remains server-owned."
             },
-            "ExecuteAsyncSavedChartRequestParams": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/CommonExecuteQueryRequestParams"
-                    },
-                    {
-                        "properties": {
-                            "pivotResults": {
-                                "type": "boolean"
-                            },
-                            "offset": {
-                                "type": "number",
-                                "format": "double"
-                            },
-                            "limit": {
-                                "type": "number",
-                                "format": "double",
-                                "nullable": true
-                            },
-                            "versionUuid": {
-                                "type": "string"
-                            },
-                            "chartUuid": {
-                                "type": "string"
-                            }
-                        },
-                        "required": ["chartUuid"],
-                        "type": "object"
-                    }
-                ]
-            },
             "ApiSuccess_ApiExecuteAsyncDashboardChartQueryResults_": {
                 "properties": {
                     "results": {
@@ -26235,86 +27231,6 @@
                 },
                 "required": ["results", "status"],
                 "type": "object"
-            },
-            "ExecuteAsyncDashboardChartRequestParams": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/CommonExecuteQueryRequestParams"
-                    },
-                    {
-                        "properties": {
-                            "pivotResults": {
-                                "type": "boolean"
-                            },
-                            "offset": {
-                                "type": "number",
-                                "format": "double"
-                            },
-                            "limit": {
-                                "type": "number",
-                                "format": "double",
-                                "nullable": true
-                            },
-                            "dateZoom": {
-                                "$ref": "#/components/schemas/DateZoom"
-                            },
-                            "dashboardSorts": {
-                                "items": {
-                                    "$ref": "#/components/schemas/SortField"
-                                },
-                                "type": "array"
-                            },
-                            "dashboardFilters": {
-                                "$ref": "#/components/schemas/DashboardFilters"
-                            },
-                            "dashboardUuid": {
-                                "type": "string"
-                            },
-                            "chartUuid": {
-                                "type": "string"
-                            }
-                        },
-                        "required": [
-                            "dashboardSorts",
-                            "dashboardFilters",
-                            "dashboardUuid",
-                            "chartUuid"
-                        ],
-                        "type": "object"
-                    }
-                ]
-            },
-            "ExecuteAsyncUnderlyingDataRequestParams": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/CommonExecuteQueryRequestParams"
-                    },
-                    {
-                        "properties": {
-                            "limit": {
-                                "type": "number",
-                                "format": "double"
-                            },
-                            "dateZoom": {
-                                "$ref": "#/components/schemas/DateZoom"
-                            },
-                            "filters": {
-                                "$ref": "#/components/schemas/Filters"
-                            },
-                            "underlyingDataItemId": {
-                                "type": "string"
-                            },
-                            "underlyingDataSourceQueryUuid": {
-                                "type": "string"
-                            }
-                        },
-                        "required": [
-                            "filters",
-                            "underlyingDataSourceQueryUuid"
-                        ],
-                        "type": "object"
-                    }
-                ]
             },
             "ApiExecuteAsyncSqlQueryResults": {
                 "allOf": [
@@ -26340,29 +27256,6 @@
                 },
                 "required": ["results", "status"],
                 "type": "object"
-            },
-            "ExecuteAsyncSqlQueryRequestParams": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/CommonExecuteQueryRequestParams"
-                    },
-                    {
-                        "properties": {
-                            "pivotConfiguration": {
-                                "$ref": "#/components/schemas/PivotConfiguration"
-                            },
-                            "limit": {
-                                "type": "number",
-                                "format": "double"
-                            },
-                            "sql": {
-                                "type": "string"
-                            }
-                        },
-                        "required": ["sql"],
-                        "type": "object"
-                    }
-                ]
             },
             "ExecuteAsyncSqlChartByUuidRequestParams": {
                 "allOf": [
@@ -26444,85 +27337,6 @@
                 "required": ["results", "status"],
                 "type": "object"
             },
-            "ExecuteAsyncDashboardSqlChartCommonParams": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/CommonExecuteQueryRequestParams"
-                    },
-                    {
-                        "properties": {
-                            "limit": {
-                                "type": "number",
-                                "format": "double"
-                            },
-                            "dashboardSorts": {
-                                "items": {
-                                    "$ref": "#/components/schemas/SortField"
-                                },
-                                "type": "array"
-                            },
-                            "dashboardFilters": {
-                                "$ref": "#/components/schemas/DashboardFilters"
-                            },
-                            "tileUuid": {
-                                "type": "string"
-                            },
-                            "dashboardUuid": {
-                                "type": "string"
-                            }
-                        },
-                        "required": [
-                            "dashboardSorts",
-                            "dashboardFilters",
-                            "tileUuid",
-                            "dashboardUuid"
-                        ],
-                        "type": "object"
-                    }
-                ]
-            },
-            "ExecuteAsyncDashboardSqlChartByUuidRequestParams": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/ExecuteAsyncDashboardSqlChartCommonParams"
-                    },
-                    {
-                        "properties": {
-                            "savedSqlUuid": {
-                                "type": "string"
-                            }
-                        },
-                        "required": ["savedSqlUuid"],
-                        "type": "object"
-                    }
-                ]
-            },
-            "ExecuteAsyncDashboardSqlChartBySlugRequestParams": {
-                "allOf": [
-                    {
-                        "$ref": "#/components/schemas/ExecuteAsyncDashboardSqlChartCommonParams"
-                    },
-                    {
-                        "properties": {
-                            "slug": {
-                                "type": "string"
-                            }
-                        },
-                        "required": ["slug"],
-                        "type": "object"
-                    }
-                ]
-            },
-            "ExecuteAsyncDashboardSqlChartRequestParams": {
-                "anyOf": [
-                    {
-                        "$ref": "#/components/schemas/ExecuteAsyncDashboardSqlChartByUuidRequestParams"
-                    },
-                    {
-                        "$ref": "#/components/schemas/ExecuteAsyncDashboardSqlChartBySlugRequestParams"
-                    }
-                ]
-            },
             "ApiDownloadAsyncQueryResults": {
                 "properties": {
                     "fileUrl": {
@@ -26546,6 +27360,15 @@
             },
             "ApiDownloadAsyncQueryResultsAsXlsx": {
                 "properties": {
+                    "rowCount": {
+                        "type": "number",
+                        "format": "double",
+                        "description": "实际写入的行数：看板一键导出用它累计「单次导出总行数」预算。\n仅进程内调用会拿到，HTTP 接口不返回。"
+                    },
+                    "localPath": {
+                        "type": "string",
+                        "description": "仅进程内调用（如看板导出后合并工作簿）会拿到；HTTP 接口不会返回该字段。\n由调用方负责删除。"
+                    },
                     "truncated": {
                         "type": "boolean"
                     },
@@ -26623,6 +27446,51 @@
             "Omit_DownloadAsyncQueryResultsRequestParams.queryUuid_": {
                 "$ref": "#/components/schemas/Pick_DownloadAsyncQueryResultsRequestParams.Exclude_keyofDownloadAsyncQueryResultsRequestParams.queryUuid__",
                 "description": "Construct a type with the properties of T except for those in type K."
+            },
+            "ProjectDefaults": {
+                "properties": {
+                    "column_totals": {
+                        "type": "boolean",
+                        "description": "Default behaviour for column totals in results tables.\nWhen false, the extra warehouse query that calculates column totals is\nnot run by default for new queries."
+                    },
+                    "case_sensitive": {
+                        "type": "boolean",
+                        "description": "Default case sensitivity for string filters across the project.\nWhen false, string filters are case insensitive by default."
+                    }
+                },
+                "type": "object",
+                "description": "Project wide default settings.\n\nFork adaptation of the upstream 2.57 `ProjectDefaults`: the shape is kept,\nbut this round only stores and exposes the values — the query pipeline does\nnot read them yet, so the fields are inert until the frontend / query\nbuilder adopt them. See `docs/features/project-defaults-api.md`."
+            },
+            "ApiSuccess_ProjectDefaults-or-null_": {
+                "properties": {
+                    "results": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ProjectDefaults"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["ok"],
+                        "nullable": false
+                    }
+                },
+                "required": ["results", "status"],
+                "type": "object"
+            },
+            "ApiSuccess_undefined_": {
+                "properties": {
+                    "results": {},
+                    "status": {
+                        "type": "string",
+                        "enum": ["ok"],
+                        "nullable": false
+                    }
+                },
+                "required": ["status"],
+                "type": "object"
             },
             "ProjectParameterSummary": {
                 "properties": {
@@ -26713,18 +27581,6 @@
                 "required": ["results", "status"],
                 "type": "object"
             },
-            "ApiSuccess_undefined_": {
-                "properties": {
-                    "results": {},
-                    "status": {
-                        "type": "string",
-                        "enum": ["ok"],
-                        "nullable": false
-                    }
-                },
-                "required": ["status"],
-                "type": "object"
-            },
             "FeatureFlag": {
                 "properties": {
                     "enabled": {
@@ -26739,10 +27595,6 @@
             },
             "ContentType.CHART": {
                 "enum": ["chart"],
-                "type": "string"
-            },
-            "ContentType": {
-                "enum": ["chart", "dashboard", "space", "data_app"],
                 "type": "string"
             },
             "ChartContent": {
@@ -27680,6 +28532,309 @@
                 },
                 "required": ["action", "content"],
                 "type": "object"
+            },
+            "ContentActionDelete": {
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": ["delete"],
+                        "nullable": false
+                    }
+                },
+                "required": ["type"],
+                "type": "object"
+            },
+            "ApiContentActionBody_ContentActionDelete_": {
+                "properties": {
+                    "action": {
+                        "$ref": "#/components/schemas/ContentActionDelete"
+                    },
+                    "item": {
+                        "$ref": "#/components/schemas/ItemPayload"
+                    }
+                },
+                "required": ["action", "item"],
+                "type": "object"
+            },
+            "ContentBulkSoftDeleteSkippedItem": {
+                "properties": {
+                    "reason": {
+                        "type": "string"
+                    },
+                    "contentType": {
+                        "$ref": "#/components/schemas/ContentType"
+                    },
+                    "uuid": {
+                        "type": "string"
+                    }
+                },
+                "required": ["reason", "contentType", "uuid"],
+                "type": "object",
+                "description": "Fork addition: result of the bulk soft-delete endpoint. Upstream 2.57 has\n`ContentBulkDeleteResults` in"
+            },
+            "ContentBulkSoftDeleteResults": {
+                "properties": {
+                    "skipped": {
+                        "items": {
+                            "$ref": "#/components/schemas/ContentBulkSoftDeleteSkippedItem"
+                        },
+                        "type": "array"
+                    },
+                    "deletedCount": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                },
+                "required": ["skipped", "deletedCount"],
+                "type": "object"
+            },
+            "ApiContentBulkActionBody_ContentActionDelete_": {
+                "properties": {
+                    "action": {
+                        "$ref": "#/components/schemas/ContentActionDelete"
+                    },
+                    "content": {
+                        "items": {
+                            "$ref": "#/components/schemas/ItemPayload"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": ["action", "content"],
+                "type": "object"
+            },
+            "DeletedContentUser": {
+                "properties": {
+                    "lastName": {
+                        "type": "string"
+                    },
+                    "firstName": {
+                        "type": "string"
+                    },
+                    "userUuid": {
+                        "type": "string"
+                    }
+                },
+                "required": ["lastName", "firstName", "userUuid"],
+                "type": "object",
+                "nullable": true,
+                "description": "Soft deleted content (recycle bin).\n\nFork adaptation of the upstream 2.57 soft delete feature: the upstream\nshapes are kept for charts, dashboards and spaces, but the data-app branch\nand the descendant counters are not part of this round.\n\nA deleted content row is a content row that carries `deleted_at` and\n`deleted_by_user_uuid`; the row still exists in its own table and can be\nrestored or permanently deleted."
+            },
+            "DeletedContentBase": {
+                "properties": {
+                    "organizationUuid": {
+                        "type": "string"
+                    },
+                    "projectUuid": {
+                        "type": "string"
+                    },
+                    "spaceName": {
+                        "type": "string"
+                    },
+                    "spaceUuid": {
+                        "type": "string"
+                    },
+                    "deletedBy": {
+                        "$ref": "#/components/schemas/DeletedContentUser"
+                    },
+                    "deletedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "uuid": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "organizationUuid",
+                    "projectUuid",
+                    "spaceName",
+                    "spaceUuid",
+                    "deletedBy",
+                    "deletedAt",
+                    "description",
+                    "name",
+                    "uuid"
+                ],
+                "type": "object"
+            },
+            "DeletedChartContentSummary": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/DeletedContentBase"
+                    },
+                    {
+                        "properties": {
+                            "chartKind": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "contentType": {
+                                "$ref": "#/components/schemas/ContentType.CHART"
+                            }
+                        },
+                        "required": ["chartKind", "contentType"],
+                        "type": "object"
+                    }
+                ]
+            },
+            "DeletedDashboardContentSummary": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/DeletedContentBase"
+                    },
+                    {
+                        "properties": {
+                            "contentType": {
+                                "$ref": "#/components/schemas/ContentType.DASHBOARD"
+                            }
+                        },
+                        "required": ["contentType"],
+                        "type": "object"
+                    }
+                ]
+            },
+            "DeletedSpaceContentSummary": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/DeletedContentBase"
+                    },
+                    {
+                        "properties": {
+                            "contentType": {
+                                "$ref": "#/components/schemas/ContentType.SPACE"
+                            }
+                        },
+                        "required": ["contentType"],
+                        "type": "object"
+                    }
+                ]
+            },
+            "DeletedContentSummary": {
+                "anyOf": [
+                    {
+                        "$ref": "#/components/schemas/DeletedChartContentSummary"
+                    },
+                    {
+                        "$ref": "#/components/schemas/DeletedDashboardContentSummary"
+                    },
+                    {
+                        "$ref": "#/components/schemas/DeletedSpaceContentSummary"
+                    }
+                ]
+            },
+            "KnexPaginatedData_DeletedContentSummary-Array_": {
+                "properties": {
+                    "pagination": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/KnexPaginateArgs"
+                            },
+                            {
+                                "properties": {
+                                    "totalResults": {
+                                        "type": "number",
+                                        "format": "double"
+                                    },
+                                    "totalPageCount": {
+                                        "type": "number",
+                                        "format": "double"
+                                    }
+                                },
+                                "required": ["totalResults", "totalPageCount"],
+                                "type": "object"
+                            }
+                        ]
+                    },
+                    "data": {
+                        "items": {
+                            "$ref": "#/components/schemas/DeletedContentSummary"
+                        },
+                        "type": "array"
+                    }
+                },
+                "required": ["data"],
+                "type": "object"
+            },
+            "ApiDeletedContentResponse": {
+                "properties": {
+                    "results": {
+                        "$ref": "#/components/schemas/KnexPaginatedData_DeletedContentSummary-Array_"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["ok"],
+                        "nullable": false
+                    }
+                },
+                "required": ["results", "status"],
+                "type": "object"
+            },
+            "DeletedContentItem": {
+                "anyOf": [
+                    {
+                        "properties": {
+                            "contentType": {
+                                "$ref": "#/components/schemas/ContentType.CHART"
+                            },
+                            "uuid": {
+                                "type": "string"
+                            }
+                        },
+                        "required": ["contentType", "uuid"],
+                        "type": "object"
+                    },
+                    {
+                        "properties": {
+                            "contentType": {
+                                "$ref": "#/components/schemas/ContentType.DASHBOARD"
+                            },
+                            "uuid": {
+                                "type": "string"
+                            }
+                        },
+                        "required": ["contentType", "uuid"],
+                        "type": "object"
+                    },
+                    {
+                        "properties": {
+                            "contentType": {
+                                "$ref": "#/components/schemas/ContentType.SPACE"
+                            },
+                            "uuid": {
+                                "type": "string"
+                            }
+                        },
+                        "required": ["contentType", "uuid"],
+                        "type": "object"
+                    }
+                ],
+                "description": "Identifies a deleted content row for restore / permanent delete.\nData apps are not part of the recycle bin in this round."
+            },
+            "ApiRestoreContentBody": {
+                "properties": {
+                    "item": {
+                        "$ref": "#/components/schemas/DeletedContentItem"
+                    }
+                },
+                "required": ["item"],
+                "type": "object"
+            },
+            "ApiPermanentlyDeleteContentBody": {
+                "properties": {
+                    "item": {
+                        "$ref": "#/components/schemas/DeletedContentItem"
+                    }
+                },
+                "required": ["item"],
+                "type": "object"
             }
         },
         "securitySchemes": {
@@ -27698,7 +28853,7 @@
     },
     "info": {
         "title": "Lightdash API",
-        "version": "2.7.6",
+        "version": "2.8.14",
         "description": "Open API documentation for all public Lightdash API endpoints. # Authentication Before you get started, you might need to create a Personal Access Token to authenticate via the API. You can create a token by following this guide: https://docs.lightdash.com/references/personal_tokens\n",
         "license": {
             "name": "MIT"
@@ -35478,6 +36633,157 @@
                 ]
             }
         },
+        "/api/v1/projects/{projectUuid}/compile-logs": {
+            "get": {
+                "operationId": "getProjectCompileLogs",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProjectCompileLogsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorPayload"
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "Get the dbt compilation logs of a project",
+                "summary": "Get project compilation logs",
+                "tags": ["Projects"],
+                "security": [],
+                "parameters": [
+                    {
+                        "description": "The uuid of the project",
+                        "in": "path",
+                        "name": "projectUuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "number of items per page",
+                        "in": "query",
+                        "name": "pageSize",
+                        "required": false,
+                        "schema": {
+                            "format": "double",
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "description": "number of page",
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "format": "double",
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "description": "column to sort by",
+                        "in": "query",
+                        "name": "sortBy",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": ["created_at", "compilation_source"]
+                        }
+                    },
+                    {
+                        "description": "sort direction (asc or desc)",
+                        "in": "query",
+                        "name": "sortDirection",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": ["asc", "desc"]
+                        }
+                    },
+                    {
+                        "description": "filter by triggered user UUIDs (comma-separated)",
+                        "in": "query",
+                        "name": "triggeredByUserUuids",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "filter by compilation source",
+                        "in": "query",
+                        "name": "source",
+                        "required": false,
+                        "schema": {
+                            "$ref": "#/components/schemas/CompilationSource"
+                        }
+                    }
+                ]
+            }
+        },
+        "/api/v1/projects/{projectUuid}/compile-logs/{jobUuid}": {
+            "get": {
+                "operationId": "getProjectCompileLogByJob",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiProjectCompileLogResponse"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorPayload"
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "Get a single dbt compilation log of a project",
+                "summary": "Get project compilation log by job uuid",
+                "tags": ["Projects"],
+                "security": [],
+                "parameters": [
+                    {
+                        "description": "The uuid of the project",
+                        "in": "path",
+                        "name": "projectUuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "The uuid of the compilation job",
+                        "in": "path",
+                        "name": "jobUuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ]
+            }
+        },
         "/api/v1/projects/{projectUuid}/pinned-lists/{pinnedListUuid}/items": {
             "get": {
                 "operationId": "getPinnedItems",
@@ -37840,6 +39146,267 @@
                                 },
                                 "required": ["customDimensions"],
                                 "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{projectUuid}/git-integration/branches/{branch}/files": {
+            "get": {
+                "operationId": "listGitFiles",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiGitFileOrDirectoryResponse"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorPayload"
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "Read a path of the connected repository on a branch. Returns the file\ncontent when the path points to a file, or the directory entries when\nit points to a directory (an empty path lists the repository root).",
+                "summary": "List repo files",
+                "tags": ["Git Integration"],
+                "security": [],
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "projectUuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "branch",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "path",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ]
+            },
+            "delete": {
+                "operationId": "deleteGitFile",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiGitFileDeletedResponse"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorPayload"
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "Delete a file of the connected repository on a branch. Deletes on the\nbranch the project is deployed from are refused; use a feature branch\nand land the change through a pull request.",
+                "summary": "Delete repo file",
+                "tags": ["Git Integration"],
+                "security": [],
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "projectUuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "branch",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "message": {
+                                        "type": "string"
+                                    },
+                                    "sha": {
+                                        "type": "string"
+                                    },
+                                    "path": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": ["sha", "path"],
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/projects/{projectUuid}/git-integration/pull-requests": {
+            "get": {
+                "operationId": "listPullRequests",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiGitPullRequestsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorPayload"
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "List the pull requests opened by Lightdash write-backs for the\nconnected repository.",
+                "summary": "List pull requests",
+                "tags": ["Git Integration"],
+                "security": [],
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "projectUuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ]
+            }
+        },
+        "/api/v1/projects/{projectUuid}/favorites": {
+            "get": {
+                "operationId": "getFavorites",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiFavoriteItems"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorPayload"
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "Get the current user's favorite items in a project",
+                "summary": "Get favorites",
+                "tags": ["Content"],
+                "security": [],
+                "parameters": [
+                    {
+                        "description": "project uuid",
+                        "in": "path",
+                        "name": "projectUuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ]
+            },
+            "patch": {
+                "operationId": "toggleFavorite",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiToggleFavorite"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorPayload"
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "Toggle a favorite item for the current user",
+                "summary": "Toggle favorite",
+                "tags": ["Content"],
+                "security": [],
+                "parameters": [
+                    {
+                        "description": "project uuid",
+                        "in": "path",
+                        "name": "projectUuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "the content type and uuid to toggle",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ToggleFavoriteRequest",
+                                "description": "the content type and uuid to toggle"
                             }
                         }
                     }
@@ -41163,6 +42730,180 @@
                 ]
             }
         },
+        "/api/v2/projects/{projectUuid}/query/history": {
+            "get": {
+                "operationId": "getQueryHistory",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccess_QueryHistoryListResult_"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorPayload"
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "Lists the query history of a project, newest first.\n\nMust stay declared before `getAsyncQueryResults` so the generated\n`/history` route is matched before `/{queryUuid}`.",
+                "summary": "List query history",
+                "tags": ["Query"],
+                "security": [],
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "projectUuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Page number for pagination (starts at 1)",
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "default": 1,
+                            "format": "double",
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "description": "Number of results per page (default: 25, max: 100)",
+                        "in": "query",
+                        "name": "pageSize",
+                        "required": false,
+                        "schema": {
+                            "default": 25,
+                            "format": "double",
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "description": "Filter by one or more statuses",
+                        "in": "query",
+                        "name": "status",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/components/schemas/QueryHistoryStatus"
+                            }
+                        }
+                    },
+                    {
+                        "description": "Filter by one or more execution contexts",
+                        "in": "query",
+                        "name": "context",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/components/schemas/QueryExecutionContext"
+                            }
+                        }
+                    },
+                    {
+                        "description": "Uuid of the user who triggered the run (default: the requesting user)",
+                        "in": "query",
+                        "name": "triggeredBy",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Matches the explore name or the compiled SQL",
+                        "in": "query",
+                        "name": "search",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Only runs created at or after this ISO date",
+                        "in": "query",
+                        "name": "createdAfter",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "description": "Only runs created at or before this ISO date",
+                        "in": "query",
+                        "name": "createdBefore",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ]
+            }
+        },
+        "/api/v2/projects/{projectUuid}/query/field-values": {
+            "post": {
+                "operationId": "executeAsyncFieldValueSearch",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccess_ApiExecuteAsyncFieldValueSearchResults_"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorPayload"
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "Searches the candidate values of a dimension asynchronously, returning a\nquery UUID to poll for results",
+                "summary": "Search field values",
+                "tags": ["Query"],
+                "security": [],
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "projectUuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ExecuteAsyncFieldValueSearchRequestParams"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v2/projects/{projectUuid}/query/{queryUuid}": {
             "get": {
                 "operationId": "getAsyncQueryResults",
@@ -41811,6 +43552,96 @@
                 }
             }
         },
+        "/api/v2/projects/{projectUuid}/defaults": {
+            "get": {
+                "operationId": "getProjectDefaults",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccess_ProjectDefaults-or-null_"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorPayload"
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "Get the project defaults configuration.",
+                "summary": "Get project defaults",
+                "tags": ["v2", "Projects"],
+                "security": [],
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "projectUuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ]
+            },
+            "put": {
+                "operationId": "replaceProjectDefaults",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccess_undefined_"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorPayload"
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "Replace the project defaults configuration.",
+                "summary": "Replace project defaults",
+                "tags": ["v2", "Projects"],
+                "security": [],
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "projectUuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProjectDefaults"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v2/projects/{projectUuid}/parameters/list": {
             "get": {
                 "operationId": "getProjectParametersList",
@@ -42260,6 +44091,319 @@
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/ApiContentBulkActionBody_ContentActionMove_"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v2/content/{projectUuid}/delete": {
+            "post": {
+                "operationId": "Delete content",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEmpty"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorPayload"
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "Soft-delete a single item (Chart, Dashboard, Space) and move it to the\nrecycle bin. Data apps are not supported by the recycle bin in this\nbuild.",
+                "summary": "Delete content",
+                "tags": ["Content", "Delete content", "v2", "Content"],
+                "security": [],
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "projectUuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ApiContentActionBody_ContentActionDelete_"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v2/content/bulk-action/{projectUuid}/delete": {
+            "post": {
+                "operationId": "Bulk delete content",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "results": {
+                                            "$ref": "#/components/schemas/ContentBulkSoftDeleteResults"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "enum": ["ok"],
+                                            "nullable": false
+                                        }
+                                    },
+                                    "required": ["results", "status"],
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorPayload"
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "Soft-delete multiple items (Charts, Dashboards, Spaces). Items the\ncaller has no access to are skipped and reported in the response.",
+                "summary": "Bulk delete content",
+                "tags": [
+                    "Content",
+                    "Bulk action",
+                    "Delete content",
+                    "v2",
+                    "Content"
+                ],
+                "security": [],
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "projectUuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ApiContentBulkActionBody_ContentActionDelete_"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v2/content/deleted": {
+            "get": {
+                "operationId": "List deleted content",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiDeletedContentResponse"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorPayload"
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "Get the recycle bin (soft-deleted charts, dashboards, spaces) of the\ngiven projects.",
+                "summary": "List deleted content",
+                "tags": ["Content", "Delete content", "v2", "Content"],
+                "security": [],
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "projectUuids",
+                        "required": true,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "pageSize",
+                        "required": false,
+                        "schema": {
+                            "format": "double",
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "required": false,
+                        "schema": {
+                            "format": "double",
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "search",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "contentTypes",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/components/schemas/ContentType"
+                            }
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "deletedByUserUuids",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "/api/v2/content/{projectUuid}/restore": {
+            "post": {
+                "operationId": "Restore content",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEmpty"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorPayload"
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "Restore a soft-deleted item (chart, dashboard, space) from the recycle\nbin.",
+                "summary": "Restore content",
+                "tags": ["Content", "Delete content", "v2", "Content"],
+                "security": [],
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "projectUuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ApiRestoreContentBody"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v2/content/{projectUuid}/permanent": {
+            "delete": {
+                "operationId": "Permanently delete content",
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiSuccessEmpty"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorPayload"
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "Permanently delete a soft-deleted item (chart, dashboard, space). The\nrow is physically removed from the database and cannot be restored\nanymore.",
+                "summary": "Permanently delete content",
+                "tags": ["Content", "Delete content", "v2", "Content"],
+                "security": [],
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "projectUuid",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ApiPermanentlyDeleteContentBody"
                             }
                         }
                     }

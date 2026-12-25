@@ -2,11 +2,13 @@ import { subject } from '@casl/ability';
 import {
     Account,
     addDashboardFiltersToMetricQuery,
+    type AndFilterGroup,
     type ApiDownloadAsyncQueryResults,
     type ApiDownloadAsyncQueryResultsAsCsv,
     type ApiDownloadAsyncQueryResultsAsXlsx,
     ApiExecuteAsyncDashboardChartQueryResults,
     ApiExecuteAsyncDashboardSqlChartQueryResults,
+    type ApiExecuteAsyncFieldValueSearchResults,
     type ApiExecuteAsyncMergeQueryResults,
     type ApiExecuteAsyncMetricQueryResults,
     ApiExecuteAsyncSqlQueryResults,
@@ -37,6 +39,7 @@ import {
     type ExecuteAsyncUnderlyingDataRequestParams,
     ExpiredError,
     Explore,
+    type ExportFilterColumn,
     FieldType,
     ForbiddenError,
     formatItemValue,
@@ -71,6 +74,7 @@ import {
     normalizeIndexColumns,
     NotFoundError,
     type Organization,
+    ParameterError,
     type ParametersValuesMap,
     PivotConfig,
     PivotConfiguration,
@@ -90,7 +94,6 @@ import {
     type SpaceSummary,
     SqlChart,
     UnexpectedServerError,
-    type ExportFilterColumn,
     WarehouseClient,
     type WarehouseExecuteAsyncQuery,
     type WarehouseResults,
@@ -149,6 +152,7 @@ import {
     type DownloadAsyncQueryResultsArgs,
     type ExecuteAsyncDashboardChartQueryArgs,
     type ExecuteAsyncDashboardSqlChartArgs,
+    type ExecuteAsyncFieldValueSearchArgs,
     type ExecuteAsyncMergeQueryArgs,
     type ExecuteAsyncMetricQueryArgs,
     type ExecuteAsyncQueryReturn,
@@ -157,13 +161,34 @@ import {
     ExecuteAsyncSqlQueryArgs,
     type ExecuteAsyncUnderlyingDataQueryArgs,
     type GetAsyncQueryResultsArgs,
+    type GetQueryHistoryListArgs,
     isExecuteAsyncDashboardSqlChartByUuid,
     isExecuteAsyncSqlChartByUuid,
+    type QueryHistoryListResult,
     type RunAsyncWarehouseQueryArgs,
     type ScheduleDownloadAsyncQueryResultsArgs,
 } from './types';
 
 const SQL_QUERY_MOCK_EXPLORER_NAME = 'sql_query_explorer';
+
+/**
+ * The public field value search contract types the filters as `unknown`, so
+ * they are validated here before they reach the metric query builder.
+ */
+const parseFieldValueSearchFilters = (
+    filters: unknown,
+): AndFilterGroup | null => {
+    if (filters === undefined || filters === null) {
+        return null;
+    }
+    if (
+        typeof filters !== 'object' ||
+        !Array.isArray((filters as AndFilterGroup).and)
+    ) {
+        throw new ParameterError('filters must be an "and" filter group');
+    }
+    return filters as AndFilterGroup;
+};
 
 type AsyncQueryServiceArguments = ProjectServiceArguments & {
     queryHistoryModel: QueryHistoryModel;
@@ -2238,6 +2263,141 @@ export class AsyncQueryService extends ProjectService {
             usedParametersValues: usedParameters,
             resolvedTimezone: useTimezoneAwareDateTrunc ? timezone : null,
         };
+    }
+
+    /**
+     * Searches the candidate values of a dimension, asynchronously.
+     *
+     * The values themselves are read through the async query results
+     * endpoints (`GET /query/{queryUuid}`), like every other query of this
+     * API family: this method only starts the query and returns its uuid.
+     *
+     * The metric query that fetches the values is built by the
+     * `ProjectService` logic (inherited here) and then executed through
+     * `executeAsyncMetricQuery`, so field value searches share the
+     * permissions, the SQL compilation, the cache and the worker behaviour
+     * of a regular metric query.
+     */
+    async executeAsyncFieldValueSearch({
+        account,
+        projectUuid,
+        context,
+        table,
+        fieldId: initialFieldId,
+        search,
+        limit,
+        filters,
+        forceRefresh,
+        invalidateCache,
+        parameters,
+    }: ExecuteAsyncFieldValueSearchArgs): Promise<ApiExecuteAsyncFieldValueSearchResults> {
+        assertIsAccountWithOrg(account);
+
+        const { organizationUuid } = await this.projectModel.getSummary(
+            projectUuid,
+        );
+
+        if (
+            account.user.ability.cannot(
+                'view',
+                subject('Project', {
+                    organizationUuid,
+                    projectUuid,
+                }),
+            )
+        ) {
+            throw new ForbiddenError();
+        }
+
+        if (!Number.isSafeInteger(limit) || limit < 1) {
+            throw new ParameterError('limit must be a positive integer');
+        }
+
+        const parsedFilters = parseFieldValueSearchFilters(filters);
+
+        // Resolves the explore (base table or join alias), the dimension and
+        // builds the metric query that reads the candidate values.
+        const { metricQuery, field } = await this._getFieldValuesMetricQuery({
+            projectUuid,
+            table,
+            initialFieldId,
+            search,
+            limit,
+            filters: parsedFilters ?? undefined,
+        });
+
+        const { queryUuid } = await this.executeAsyncMetricQuery({
+            account,
+            projectUuid,
+            context,
+            metricQuery,
+            invalidateCache: invalidateCache || forceRefresh,
+            parameters,
+        });
+
+        return {
+            queryUuid,
+            valueFieldId: getItemId(field),
+            // This fork has no filter autocomplete label dimension, so the
+            // values are always served from the searched dimension itself.
+            labelFieldId: null,
+        };
+    }
+
+    /**
+     * Lists the query history of a project, newest first.
+     *
+     * By default only the runs triggered by the requesting account are
+     * returned. `filters.triggeredBy` (the uuid of a registered user)
+     * widens the list to the runs of that user; it never crosses the
+     * project boundary.
+     */
+    async getQueryHistoryList({
+        account,
+        projectUuid,
+        filters,
+        paginateArgs,
+    }: GetQueryHistoryListArgs): Promise<QueryHistoryListResult> {
+        assertIsAccountWithOrg(account);
+
+        const { organizationUuid } = await this.projectModel.getSummary(
+            projectUuid,
+        );
+
+        if (
+            account.user.ability.cannot(
+                'view',
+                subject('Project', {
+                    organizationUuid,
+                    projectUuid,
+                }),
+            )
+        ) {
+            throw new ForbiddenError();
+        }
+
+        let createdByUserUuid: string | null = null;
+        let createdByAccountUuid: string | null = null;
+        if (filters.triggeredBy !== null) {
+            createdByUserUuid = filters.triggeredBy;
+        } else if (account.isRegisteredUser()) {
+            createdByUserUuid = account.user.id;
+        } else if (account.isAnonymousUser()) {
+            createdByAccountUuid = account.user.id;
+        }
+
+        return this.queryHistoryModel.listByProjectUuid({
+            projectUuid,
+            createdByUserUuid,
+            createdByAccountUuid,
+            statuses: filters.statuses,
+            contexts: filters.contexts,
+            search: filters.search,
+            createdAfter: filters.createdAfter,
+            createdBefore: filters.createdBefore,
+            page: paginateArgs.page,
+            pageSize: paginateArgs.pageSize,
+        });
     }
 
     async executeAsyncSavedChartQuery({

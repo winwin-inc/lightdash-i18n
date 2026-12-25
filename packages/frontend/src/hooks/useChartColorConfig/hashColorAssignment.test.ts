@@ -4,6 +4,7 @@ import COLOR_PALETTE_PRESETS from '../../pages/palettePresets';
 import {
     appendDashboardUnknownHashColors,
     appendUnknownHashColors,
+    assignColorSyncGroup,
     assignKnownHashColors,
     assignVisibleChartColors,
     colorDifference,
@@ -201,6 +202,101 @@ describe('assignKnownHashColors', () => {
             }),
         );
         expect(hueDistance).toBeLessThan(20);
+    });
+});
+
+describe('assignColorSyncGroup', () => {
+    test('新分组分配组内互斥颜色，重复注册返回原引用', () => {
+        const group = ['A', 'B', 'C', 'D'];
+        const groups = [group];
+        const first = assignColorSyncGroup({
+            groupKeys: group,
+            assignments: {},
+            chartGroups: groups,
+            colorPalette: PALETTE,
+        });
+        expect(new Set(Object.values(first)).size).toBe(group.length);
+
+        const again = assignColorSyncGroup({
+            groupKeys: group,
+            assignments: first,
+            chartGroups: groups,
+            colorPalette: PALETTE,
+        });
+        expect(again).toBe(first);
+    });
+
+    test('共享名保留已有颜色；不共现的分组之间可复用颜色', () => {
+        const chartA = ['共享', 'A1', 'A2'];
+        const chartB = ['共享', 'B1', 'B2'];
+        let assignments = assignColorSyncGroup({
+            groupKeys: chartA,
+            assignments: {},
+            chartGroups: [chartA],
+            colorPalette: TINY_PALETTE,
+        });
+        const sharedColor = assignments['共享'];
+        assignments = assignColorSyncGroup({
+            groupKeys: chartB,
+            assignments,
+            chartGroups: [chartA, chartB],
+            colorPalette: TINY_PALETTE,
+        });
+        expect(assignments['共享']).toBe(sharedColor);
+        // chartB 组内 3 个名字必须互不相同（2 色板下需要生成色）
+        expect(
+            new Set(chartB.map((key) => assignments[key])).size,
+        ).toBe(chartB.length);
+        expect(assignments.A1).toBeTruthy();
+    });
+
+    test('组内已有同名冲突时重分配后者，并避开它的所有共现邻居', () => {
+        const otherGroup = ['A', 'C'];
+        const group = ['A', 'B'];
+        const assignments = {
+            A: '#5470c6',
+            B: '#5470c6',
+            C: '#5470c6',
+        };
+        const next = assignColorSyncGroup({
+            groupKeys: group,
+            assignments,
+            chartGroups: [group, otherGroup],
+            colorPalette: PALETTE,
+        });
+        // A 与它的邻居 C 同色 → A 被重分配；B 再避开 A 的新颜色
+        expect(next.A).not.toBe('#5470c6');
+        expect(next.A).not.toBe(next.C);
+        expect(next.B).not.toBe(next.A);
+        expect(next.C).toBe('#5470c6');
+    });
+
+    test('大看板（上千已知名）下运行时小组注册不会被已知色表耗尽成同色', () => {
+        const bigGroups = Array.from({ length: 5 }, (_, groupIndex) =>
+            Array.from(
+                { length: 225 },
+                (__, itemIndex) => `品牌-${groupIndex}-${itemIndex}`,
+            ),
+        );
+        const known = assignKnownHashColors(
+            bigGroups.flat(),
+            PALETTE,
+            {},
+            bigGroups,
+        );
+        const categories = [
+            '能量饮料','运动饮料','即饮茶','即饮咖啡','即饮奶茶','中式养生水',
+            '包装水','椰子乳','非冷藏即饮果汁','养生酒','鸡尾酒','凉茶',
+        ];
+        const merged = assignColorSyncGroup({
+            groupKeys: categories,
+            assignments: known,
+            chartGroups: [...bigGroups, categories],
+            colorPalette: PALETTE,
+        });
+        const colors = categories.map((key) => merged[key]);
+        expect(new Set(colors).size).toBe(categories.length);
+        expect(colors.some((color) => PALETTE.includes(color))).toBe(true);
     });
 });
 
@@ -506,6 +602,111 @@ describe('看板级跨图同色回归', () => {
     });
 });
 
+/**
+ * 看板取色端到端回归：按共现分组着色（组内互斥、同名跨图 / 跨 Tab 同色；
+ * 不要求全看板唯一——大看板可能有上千个系列名）。
+ *
+ * 取色链路：known = assignKnownHashColors(knownColorKeys, palette, groups)
+ * → 各图运行时可见名经 assignColorSyncGroup 合并进表
+ * → 各图以合并表为 preferred 调 assignVisibleChartColors(acceptPreferredOutOfPalette: true)。
+ */
+describe('看板合并表按共现分组着色（端到端回归）', () => {
+    const chartColors = (
+        visibleKeys: string[],
+        merged: Record<string, string>,
+        palette: string[] = PALETTE,
+    ) =>
+        assignVisibleChartColors({
+            visibleKeys,
+            colorPalette: palette,
+            preferredAssignments: merged,
+            acceptPreferredOutOfPalette: true,
+        });
+
+    const registerGroups = (
+        sequence: string[][],
+        known: Record<string, string> = {},
+        palette: string[] = PALETTE,
+    ) => {
+        const groups: string[][] = [];
+        return sequence.reduce<Record<string, string>>((table, keys) => {
+            groups.push(keys);
+            return assignColorSyncGroup({
+                groupKeys: keys,
+                assignments: table,
+                chartGroups: [...groups],
+                colorPalette: palette,
+            });
+        }, known);
+    };
+
+    test('(a) 先注册图 A、再注册图 B，共享名同色且各图内部两两不同', () => {
+        const chartAKeys = Array.from(
+            { length: 9 },
+            (_, i) => `图A系列-${i}`,
+        );
+        const shared = chartAKeys.slice(0, 5);
+        const chartBKeys = [
+            ...shared,
+            ...Array.from({ length: 4 }, (_, i) => `图B系列-${i}`),
+        ];
+        const merged = registerGroups([chartAKeys, chartBKeys]);
+        const colorsA = chartColors(chartAKeys, merged);
+        const colorsB = chartColors(chartBKeys, merged);
+
+        shared.forEach((key) => {
+            expect(colorsA[key]).toBe(colorsB[key]);
+            expect(colorsA[key]).toBe(merged[key]);
+        });
+        expect(new Set(chartAKeys.map((key) => colorsA[key])).size).toBe(
+            chartAKeys.length,
+        );
+        expect(new Set(chartBKeys.map((key) => colorsB[key])).size).toBe(
+            chartBKeys.length,
+        );
+    });
+
+    test('(b) known 来自两张图且有撞色：运行期分组混用两组名字时仍同名同色且图内不重复', () => {
+        const savedChart1 = ['已存A-0', '已存A-1'];
+        const savedChart2 = ['已存B-0', '已存B-1'];
+        const known = assignKnownHashColors(
+            [...savedChart1, ...savedChart2],
+            TINY_PALETTE,
+            {},
+            [savedChart1, savedChart2],
+        );
+        // 前置确认：两张图互不共现，同一批 2 色板下撞色
+        expect(new Set(Object.values(known)).size).toBeLessThan(4);
+
+        const chartAKeys = [...savedChart1, '运行共享', '运行A独有'];
+        const chartBKeys = [
+            '已存A-0',
+            ...savedChart2,
+            '运行共享',
+            '运行B独有',
+        ];
+        const merged = registerGroups(
+            [chartAKeys, chartBKeys],
+            known,
+            TINY_PALETTE,
+        );
+        const colorsA = chartColors(chartAKeys, merged, TINY_PALETTE);
+        const colorsB = chartColors(chartBKeys, merged, TINY_PALETTE);
+
+        // 共享名跨图同色（含来自两张已存图的 known 名与运行期注册名）
+        ['已存A-0', '运行共享'].forEach((key) => {
+            expect(colorsA[key]).toBe(colorsB[key]);
+            expect(colorsA[key]).toBe(merged[key]);
+        });
+        expect(new Set(chartAKeys.map((key) => colorsA[key])).size).toBe(
+            chartAKeys.length,
+        );
+        expect(new Set(chartBKeys.map((key) => colorsB[key])).size).toBe(
+            chartBKeys.length,
+        );
+    });
+});
+
 describe('resolveSyncedHashColor', () => {
     test('known series stay stable when a filter-only name appears', () => {
         const known = assignKnownHashColors(['臭宝', '其他品牌'], PALETTE);
@@ -706,14 +907,13 @@ describe('调色板优先：忠于原色，超出才生成', () => {
 });
 
 /**
- * 按本图容量分配（2026-11-18 口径，ECharts 通道）：调色板保真 + 本图内不重复。
+ * 本图分配（2026-11-18 口径的兜底段）：默认只看本图，本图内两两不同。
  *
  * 修复背景：颜色分配曾按「整块看板的不重复系列名总数」去重（几十个商品名），
  * 20 色调色板很快被别图的名字占满，本图即使只有 9 条线也退化成生成色
  * （实测 40 名 → 20 个色在调色板外，如 #ed3f00/#efba2d）。
- * assignVisibleChartColors 只看本图：本图可见系列数 ≤ 调色板去重颜色数时，
- * 每条线都必须拿到调色板里的颜色且两两不同；只有本图自己超过容量时，
- * 才用生成色补足。
+ * 看板合并表成为唯一取色来源后（调用方传 acceptPreferredOutOfPalette: true），
+ * 表内颜色（含生成色）原样继承；本函数只给尚未注册进表的名字做本图内兜底。
  */
 describe('按本图容量分配（assignVisibleChartColors）', () => {
     const RETRO =
@@ -971,6 +1171,30 @@ describe('按本图容量分配（assignVisibleChartColors）', () => {
         // FALLBACK_COLOR 常量（hashColorAssignment.ts 内部 '#868e96'）
         expect(assignments['臭宝']).toBe('#868e96');
         expect(assignments['其他品牌']).toBe('#868e96');
+    });
+
+    test('(h) acceptPreferredOutOfPalette: true 继承调色板外的生成色；默认 false 忽略', () => {
+        const generated = '#123456';
+        const visibleKeys = ['生成色系列'];
+        expect(retroNormalized).not.toContain(generated);
+
+        const accepted = assignVisibleChartColors({
+            visibleKeys,
+            colorPalette: RETRO,
+            preferredAssignments: { [visibleKeys[0]]: generated },
+            acceptPreferredOutOfPalette: true,
+        });
+        expect(accepted[visibleKeys[0]]).toBe(generated);
+
+        const ignored = assignVisibleChartColors({
+            visibleKeys,
+            colorPalette: RETRO,
+            preferredAssignments: { [visibleKeys[0]]: generated },
+        });
+        expect(ignored[visibleKeys[0]]).not.toBe(generated);
+        expect(retroNormalized).toContain(
+            ignored[visibleKeys[0]].toLowerCase(),
+        );
     });
 });
 

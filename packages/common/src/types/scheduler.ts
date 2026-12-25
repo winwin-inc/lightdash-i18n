@@ -9,6 +9,7 @@ import { type KnexPaginatedData } from './knex-paginate';
 import { type MetricQuery } from './metricQuery';
 import { type ParametersValuesMap } from './parameters';
 import { type PivotConfig } from './pivot';
+import { type CompilationSource } from './projectCompileLog';
 import { type DateGranularity } from './timeFrames';
 import { type ValidationTarget } from './validation';
 
@@ -511,6 +512,11 @@ export type CompileProjectPayload = TraceTaskBase & {
     requestMethod: string;
     jobUuid: string;
     isPreview: boolean;
+    /**
+     * Which flow triggered the compilation. Used to record the compilation
+     * source in the project compile logs.
+     */
+    compilationSource: CompilationSource;
 };
 
 export type ReplaceCustomFieldsPayload = TraceTaskBase;

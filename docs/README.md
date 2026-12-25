@@ -10,6 +10,7 @@
 | [`visualization/`](./visualization/)   | 自定义图表（Vega-Lite）、图表颜色、表格 |
 | [`mcp/`](./mcp/README.md)              | Lightdash MCP 服务（接入 / 上线 / 权限）|
 | [`v2/`](./v2/README.md)                | V2 上游对齐迁移、发版说明、交测清单     |
+| [`v2/upstream-not-adopted.md`](./v2/upstream-not-adopted.md) | **上游能力「不处理」清单（决策记录）**：已评估决定不实现的能力 + 原因 + 重启触发条件，后续评估直接跳过 |
 | [`v3/`](./v3/README.md)                | V3 上游对齐评估（2.57 → 3.208 窗口）    |
 | [`features/`](./features/)             | 其他产品能力（可见性范围、操作日志）    |
 | [`dev-tooling/`](./dev-tooling/)       | 本地开发/编码工具链增强                 |
@@ -48,7 +49,7 @@
 | [本仓 CLI 使用流程](./cli/cli-standalone-usage.md) | 安装指定版本、`download` / `upload`、校验 |
 | [看板 YAML 与同步说明](./cli/dashboard-sync-current-cli-usage.md) | 本仓 YAML 扩展字段、权限、与官方 CLI 的差异 |
 | [as-code 往返覆盖矩阵](./cli/as-code-coverage.md) | 按 CHANGELOG 盘点看板/图表/筛选器哪些能力能往返、哪些不进 as-code |
-| [内容即代码开发闭环实施计划](./cli/content-as-code-dev-plan.md) | 图表/看板 as-code：CLI + 服务端校验 + MCP 写工具（**待开发**） |
+| [内容即代码开发闭环实施计划](./cli/content-as-code-dev-plan.md) | 图表/看板 as-code：CLI + 服务端校验 + MCP 写工具（**部分已实施**：P0 CLI `upload --validate`/`delete`/`diff`、P1 schema 导出已落地） |
 | [msy-x-cli 设计文档](./cli/msy-x-cli-design.md) | **对外 · 自包含**：命令面、鉴权、输出与退出码、豆包 CLI 连接器契约（0.1.0） |
 | [msy-x-cli 使用手册](./cli/msy-x-cli-usage.md) | **对外 · 自包含**：安装、OAuth / PAT 登录、站点切换、常用命令、排错（0.1.0） |
 | [msy-x-cli 开发计划](./cli/msy-x-cli-dev-plan.md) | **内部**：包结构、分阶段任务、测试、发版流程与 CDN 基线 |
@@ -97,15 +98,28 @@
 | [上游 3.x 新功能评估](./v3/v3-upstream-evaluation.md) | 3.0 跳版性质（pre-aggregates 唯一破坏性变更）、2.57.0 → 3.208.0 新功能全景与 PR 对照、工具链差距、P0/P1/暂缓建议（**草案**） |
 | [用户分组现状与上游增量](./v3/v3-user-groups-status.md) | **已实施（默认关闭）**：三层能力盘点、`GROUPS_ENABLED` 启用链、上游 3.179 常开后增量对照与决策建议 |
 
+## v2/ — V2 上游对齐迁移
+
+| 文档 | 说明 |
+|------|------|
+| [上游 2.57 后端接口缺口盘点](./v2/v2-backend-api-gaps.md) | fork 相对上游 2.57.0 缺失的后端 Controller 盘点与**最终定档**：已实施 / 值得补 / 不处理 / 保持现状（**已定档**，§4.1 为权威结论） |
+| [上游 2.57 → 本仓 v2 接口缺口（43 条）](./v2/v2-api-gaps.md) | `/api/v2` 路由集合差对比：值得补 8 条（内容回收站/删除恢复、field-values、查询历史、项目默认值）、有等价 17 条不补、暂缓 13 条、EE 不处理 5 条（**已定档**） |
+
 ## features/ — 其他产品能力
 
 | 文档 | 说明 |
 |------|------|
 | [受限角色内容可见性（client-use）](./features/client-use-viewer-content-scope.md) | viewer / interactive_viewer 的可见范围与排障对照（**已实施**） |
+| [收藏（favorites）接口](./features/favorites-api.md) | 上游 2.57 收藏能力补齐：`user_favorites` 表 + GET/PATCH 接口 + fork 版空间权限口径（**已实施**） |
+| [内容回收站（软删除/恢复）](./features/content-recycle-bin-api.md) | v2 content 的删除/批量删除/回收站列表/恢复/永久删除 5 个接口，软删除语义与权限口径（**已实施**） |
+| [查询历史与筛选器候选值](./features/query-history-field-values-api.md) | `GET /query/history`（读既有 query_history 表）与 `POST /query/field-values`（筛选器候选值搜索）（**已实施**） |
+| [项目默认值](./features/project-defaults-api.md) | `GET/PUT /projects/{uuid}/defaults`，本轮只落库与暴露、尚未在查询链路生效（**已实施**） |
+| [Git 写回补齐：仓库文件浏览/删除 + PR 列表](./features/git-writeback-api.md) | `/git-integration` 下的仓库文件读写与 PR 列表接口、鉴权口径、删除的分支保护取舍与上游裁剪项（**已实施**） |
 | [操作日志 + 使用分析导出 i18n](./features/operation-audit-log-plan.md) | migration、列表展示、清除接口（**待开发**） |
 | [维度按自定义值顺序排序（业态排序）](./features/custom-sort-order-plan.md) | `SortField.valueOrder` + CASE 排名 SQL + 排序面板多值编辑器（**草案/待确认**） |
 | [自建 MCP 服务与 OAuth 认证](./features/self-hosted-mcp-with-oauth.md) | **已实施**：从 Lightdash 内嵌实现抽离的复用要点——无状态 Streamable HTTP、双通道鉴权、`validateScope` 交集发放、三起真实事故根因、最小可运行骨架、自建 OAuth 客户端清单与抽离切分线 |
 | [看板 Tab 级日期可选范围约束](./features/tab-date-range-constraint.md) | 各 tab 独立日期筛选器 + 滚动「近 N 个月」可选下限 + 范围外月份置灰（**草案/待确认**，含可行性与缺口调研） |
+| [项目编译日志（compile logs）](./features/compile-logs-api.md) | `project_compile_log` 表 + 编译日志列表/单条接口、编译来源枚举与落日志挂点（**已实施**） |
 
 ## dev-tooling/
 
@@ -122,6 +136,7 @@
 3. **文首写状态**：`已实施` / `待开发` / `草案` / `排查结论`，避免读者把历史方案当现状。
 4. **不删历史**：已交付但仍有排障价值的方案保留并标状态；只有「纯跳转占位页」（如原 `docs/v2-*.md`）在正文索引接上后删除。
 5. **根 `docs/` 只放本索引**，不再新增散落的 `.md`。
+6. **上游能力先查「不处理清单」**：[`./v2/upstream-not-adopted.md`](./v2/upstream-not-adopted.md) 是决策记录而非待办——做上游对齐评估、抄上游能力、评估新需求时，**先 grep 该清单**，命中即跳过，不要重新排期、不要另写方案。命中「重启触发条件」才允许立项，且要从清单里显式移除该行。交测时命中清单的能力**不算缺陷**。
 
 链接自检（无第三方依赖）：
 

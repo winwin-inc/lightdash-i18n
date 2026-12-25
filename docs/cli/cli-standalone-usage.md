@@ -80,6 +80,24 @@ sha256sum lightdash-cli-2.1.7.tgz
 - `--force` 用于目标是空的或要覆盖远端。跨环境建议加上
 - spaces 失败会警告并跳过。权限：Editor 可 download / upload；Viewer 不行。后端必须已部署 `/code/*`
 
+### 审 / 删 / 对比（本仓 fork 特有命令，上游没有）
+
+```bash
+# 上传后触发服务端语义校验（图表/看板字段失效、metric 缺失等），有错则非 0 退出
+lightdash upload --project <目标项目UUID> -d <看板slug> --include-charts --force --validate --path ./sync-out
+
+# 删除（默认拒绝删除被看板引用的图表，--force 强制）
+lightdash delete --project <项目UUID> -c <图表slug>
+lightdash delete --project <项目UUID> -d <看板slug>
+
+# 本地 YAML 与平台现状对比，有差异时非 0 退出，可作 CI 门禁
+lightdash diff --project <项目UUID> -d <看板slug> --path ./sync-out
+```
+
+- `diff` 忽略 `downloadedAt` / `updatedAt` / `version` / uuid 等易变字段；无 slug 过滤时对比目录下全部文件，并列出「平台上存在但本地没有」的内容
+- `delete` 按项目的 v2 content API 把 slug 解析成 uuid；被引用的图表会列出引用它的看板
+- 三个命令都要求 PAT 权限与 upload/download 一致（Editor+）
+
 跨环境：
 
 ```bash

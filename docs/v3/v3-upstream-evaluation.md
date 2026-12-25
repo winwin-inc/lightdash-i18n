@@ -48,6 +48,8 @@
 | 新增包 | — | `packages/visualization`（headless 图表引擎）、`packages/api-tests` | visualization 是前端渲染架构级变化 |
 
 > 建议按 [`../v2/step0-toolchain-assessment.md`](../v2/step0-toolchain-assessment.md) 的做法，为 v3 窗口重做一轮底座试跑。
+>
+> ⚠️ 本文的「暂缓」结论已汇总登记到 [`../v2/upstream-not-adopted.md`](../v2/upstream-not-adopted.md)；**下一轮上游评估开工前先查该清单**，命中即跳过，不要重新评估。
 
 ## 4. 优先级建议（衔接 v2 backlog §1.1 取舍口径）
 

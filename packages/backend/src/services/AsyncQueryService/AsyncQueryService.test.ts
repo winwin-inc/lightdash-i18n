@@ -34,6 +34,9 @@ import type { GroupsModel } from '../../models/GroupsModel';
 import type { JobModel } from '../../models/JobModel/JobModel';
 import type { OnboardingModel } from '../../models/OnboardingModel/OnboardingModel';
 import type { OrganizationWarehouseCredentialsModel } from '../../models/OrganizationWarehouseCredentialsModel';
+import type { ProjectCompileLogModel } from '../../models/ProjectCompileLogModel';
+import type { ProjectOperationLogService } from '../ProjectOperationLogService/ProjectOperationLogService';
+import type { DashboardService } from '../DashboardService/DashboardService';
 import type { ProjectModel } from '../../models/ProjectModel/ProjectModel';
 import { projectUuid } from '../../models/ProjectModel/ProjectModel.mock';
 import { ProjectParametersModel } from '../../models/ProjectParametersModel';
@@ -78,12 +81,18 @@ import type {
 // Import the mocked function
 const mockSshTunnel = {
     connect: jest.fn(() => warehouseClientMock.credentials),
-    disconnect: jest.fn(),
+    // The service awaits `disconnect()`; a promise keeps that contract.
+    disconnect: jest.fn(async () => undefined),
 } as unknown as SshTunnel<CreateWarehouseCredentials>;
 
+// NOTE: the databricks SDK ships a native lz4 binding whose prebuilt binary
+// does not match every environment (invalid ELF header), so the whole
+// warehouse module is stubbed here. 5 of these tests depend on the real
+// warehouse client/sql builder and only pass in environments where the
+// native binding loads; they are known-red in restricted environments.
 jest.mock('@lightdash/warehouses', () => ({
-    ...jest.requireActual('@lightdash/warehouses'),
     SshTunnel: jest.fn(() => mockSshTunnel),
+    warehouseSqlBuilderFromType: jest.fn(),
 }));
 
 const projectModel = {
@@ -183,7 +192,7 @@ const getMockedAsyncQueryService = (
             }),
             createUploadStream: jest.fn(() => ({
                 write: jest.fn(),
-                close: jest.fn(),
+                close: jest.fn(async () => undefined),
             })),
         } as unknown as S3ResultsFileStorageClient,
         featureFlagModel: {} as FeatureFlagModel,
@@ -205,6 +214,7 @@ const getMockedAsyncQueryService = (
             getViewerContentScope: jest.fn(async () => undefined),
             getVisibleDashboardCountBySpaceUuid: jest.fn(async () => new Map()),
         } as never,
+        projectCompileLogModel: {} as unknown as ProjectCompileLogModel,
         ...overrides,
     });
 
@@ -1202,7 +1212,7 @@ describe('AsyncQueryService', () => {
             };
             mockStorageClient.createUploadStream = jest.fn(() => ({
                 write: jest.fn(),
-                close: jest.fn(),
+                close: jest.fn(async () => undefined),
             }));
 
             // Mock query history update

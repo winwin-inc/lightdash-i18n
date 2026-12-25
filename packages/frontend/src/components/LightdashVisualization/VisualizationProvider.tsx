@@ -267,26 +267,25 @@ const VisualizationProvider: FC<
 
     const registerVisibleColorKeys = useRegisterDashboardVisibleColorKeys();
 
-    // 把本图可见名注册进看板级追加表；ECharts 与 Vega 通道共用同一份表。
-    // 追加表只增不改已有 key；同一批次的分配在 appendDashboardUnknownHashColors
-    // 内按 UTF-16 排序后进行，与注册顺序无关。
+    // 把本图可见名注册进看板级色表（ECharts 与 Vega 通道共用）。
+    // Provider 按共现分组给新名字分配颜色：新名字避开本图邻居色，已有名字不改色。
     useLayoutEffect(() => {
         if (!useHashBased) return;
         registerVisibleColorKeys(visibleColorKeys);
     }, [registerVisibleColorKeys, useHashBased, visibleColorKeys]);
 
     /**
-     * 本图色表（ECharts 通道）= 按本图容量重分配（assignVisibleChartColors）：
-     * 以看板基准色 knownHashAssignments 作 preferred 继承，其余按哈希基准色
-     * 只在本图内避让。
+     * 本图色表（ECharts 通道）= 以看板合并表为唯一取色来源（assignVisibleChartColors）：
+     * 看板合并表（known + 运行时追加，见 DashboardChartColorSyncProvider 的
+     * hashAssignments，按共现分组保证同图内颜色互斥）里的颜色原样继承（含超出
+     * 调色板容量时分配的生成色），同名跨图/跨 Tab 同色。
      *
-     * 本图优先保证「调色板保真 + 本图内不重复」：本图可见系列数不超过调色板
-     * 去重颜色数时，每条系列都拿调色板原色且两两不同，不再被整板几十个
-     * 系列名挤成生成色；跨图同名同色由哈希基准色（确定性）与 preferred
-     * 继承保证，与本图可读性冲突时以本图优先。preferred 里不属于当前
-     * 调色板的色一律忽略（切换调色板后立即全部切到新调色板）。
+     * 本图分配只给「尚未注册进看板合并表」的名字兜底（只在本图内避让；
+     * 注册发生在 layout effect，注册后重渲染即改为继承）。同一张图内的系列数
+     * 超过色板容量时用生成色补足；不同图之间可复用颜色（不要求全看板唯一）。
+     * 切色板时看板合并表整体重置，不会残留旧色板色。
      *
-     * 注意：Vega 通道（colorSync.hashAssignments）保持不动，仍用看板合并表。
+     * 注意：Vega 通道（colorSync.hashAssignments）与本通道共用同一份看板合并表。
      */
     const chartHashAssignments = useMemo(
         () =>
@@ -294,10 +293,17 @@ const VisualizationProvider: FC<
                 ? assignVisibleChartColors({
                       visibleKeys: visibleColorKeys,
                       colorPalette,
-                      preferredAssignments: knownHashAssignments,
+                      preferredAssignments: hashAssignments,
+                      acceptPreferredOutOfPalette: true,
                   })
                 : knownHashAssignments,
-        [useHashBased, visibleColorKeys, colorPalette, knownHashAssignments],
+        [
+            useHashBased,
+            visibleColorKeys,
+            colorPalette,
+            hashAssignments,
+            knownHashAssignments,
+        ],
     );
 
     /**
@@ -355,7 +361,7 @@ const VisualizationProvider: FC<
             enabled: useHashBased,
             palette: colorPalette,
             knownHashAssignments: knownHashAssignments ?? {},
-            // Vega 通道保持看板表（known + 看板追加），行为不变
+            // Vega 通道与 ECharts 通道共用看板合并表（known + 看板追加）
             hashAssignments,
             registerVisibleColorKeys,
         }),

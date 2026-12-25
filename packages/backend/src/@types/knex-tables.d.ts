@@ -77,6 +77,10 @@ import {
     PinnedSpaceTableName,
 } from '../database/entities/pinnedList';
 import {
+    ProjectCompileLogTable,
+    ProjectCompileLogTableName,
+} from '../database/entities/projectCompileLog';
+import {
     ProjectMembershipsTable,
     ProjectMembershipsTableName,
 } from '../database/entities/projectMemberships';
@@ -249,6 +253,10 @@ import {
     UserDashboardCategoryTableName,
 } from '../database/entities/userDashboardCategory';
 import {
+    UserFavoritesTable,
+    UserFavoritesTableName,
+} from '../database/entities/userFavorites';
+import {
     ProjectUserWarehouseCredentialPreferenceTable,
     ProjectUserWarehouseCredentialPreferenceTableName,
     UserWarehouseCredentialsTable,
@@ -332,6 +340,7 @@ declare module 'knex/types/tables' {
         [WarehouseCredentialTableName]: WarehouseCredentialTable;
         [UserWarehouseCredentialsTableName]: UserWarehouseCredentialsTable;
         [ProjectUserWarehouseCredentialPreferenceTableName]: ProjectUserWarehouseCredentialPreferenceTable;
+        [ProjectCompileLogTableName]: ProjectCompileLogTable;
         [ProjectTableName]: ProjectTable;
         [SavedChartsTableName]: SavedChartTable;
         [SavedChartVersionsTableName]: SavedChartVersionsTable;
@@ -432,6 +441,7 @@ declare module 'knex/types/tables' {
         [ChangesetsTableName]: ChangesetsTable;
         [ChangesTableName]: ChangesTable;
         [UserDashboardCategoryTableName]: UserDashboardCategoryTable;
+    [UserFavoritesTableName]: UserFavoritesTable;
         [AppsTableName]: AppsTable;
         [AppVersionsTableName]: AppVersionsTable;
         [AnalyticsAppViewsTableName]: AnalyticsAppViews;

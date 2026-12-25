@@ -36,7 +36,8 @@ import VisibleColorKeysRegistrar from './VisibleColorKeysRegistrar';
 import { applyDashboardColorSync } from './vegaColorSync';
 import {
     buildFormattedValueMap,
-    createVegaColorResolver,
+    createVegaChartColorResolver,
+    type VegaVisibleKeyField,
 } from './vegaColorResolver';
 import { useObservedContainerSize } from './useObservedContainerSize';
 import {
@@ -50,6 +51,28 @@ const VegaLite = lazy(() =>
 
 /** 空的 transform 派生数据（稳定引用，避免反复触发 memo） */
 const EMPTY_DERIVED_ROWS = new Map<string, Record<string, unknown>[]>();
+
+type ColorSyncResult = {
+    /** null → 未启用同步 / 无需注入，直接用原 spec 渲染 */
+    spec: Record<string, unknown> | null;
+    visibleKeys: string[];
+    visibleKeyFields: VegaVisibleKeyField[];
+    derivationRequests: Array<{
+        key: string;
+        transforms: Record<string, unknown>[];
+    }>;
+};
+
+/** 未开启颜色同步（或 spec 还没就绪）时的同步结果（稳定引用） */
+const EMPTY_COLOR_SYNC_RESULT: ColorSyncResult = {
+    spec: null,
+    visibleKeys: [],
+    visibleKeyFields: [],
+    derivationRequests: [],
+};
+
+/** 第一遍同步用的占位取色器：第一遍只取系列名，颜色不采用 */
+const CONSTANT_COLOR_RESOLVER = (): string => '#000000';
 
 /**
  * No vertical padding — LoadingChart's padding:50px is clipped to blank white
@@ -199,32 +222,49 @@ const CustomVisualization: FC<Props> = (props) => {
      * 看板开启「同步图表颜色」时：按系列名把看板色表注入 spec 的 color scale，
      * 使自定义图表与笛卡尔/饼图同名系列同色（跨图稳定）。
      *
-     * 这一步是全量 O(rows) 扫描 + 复制 spec，所以必须缓存。
-     * 依赖的引用稳定性：
-     * - sizedSpec / series：来自上面的 specPipeline memo，稳定；
-     * - palette / hashAssignments / knownHashAssignments：来自
-     *   DashboardChartColorSyncProvider 的 useMemo/useCallback，稳定；
-     * - formattedValueMap：resultsData 变化时才重建。
-     * 任何一个变化都会重新计算（并重新注册可见系列名）。
+     * 分两遍（都是全量 O(rows) 扫描 + 复制 spec，必须缓存）：
+     *
+     * 1. 第一遍只拿「本图可见系列名 + 字段」（domain 由数据 / 显式 domain 决定，
+     *    与颜色无关），所以不依赖色板 / 色表——色板切换、其它图注册系列名都不会重跑；
+     * 2. 第二遍按「本图色表」取色（与标准图同一套 assignVisibleChartColors 规则）。
+     *    看板合并表（known + 运行时追加，见 DashboardChartColorSyncProvider）是唯一
+     *    取色来源，表内颜色（含生成色）原样继承 → 同名跨图/跨 Tab 同色；本图分配
+     *    只给表里还没有的名字兜底并保证图内两两不同。运行时注册追加名字后合并表
+     *    变化 → 重算颜色；注册器按内容签名去重，不会形成循环。
+     *
+     * 依赖的引用稳定性：sizedSpec / series 来自 specPipeline memo；palette /
+     * hashAssignments 来自 DashboardChartColorSyncProvider 的 useMemo；
+     * formattedValueMap 仅在 resultsData 变化时重建。
      */
-    const colorSyncResult = useMemo(() => {
+    const colorSyncKeysResult = useMemo(() => {
         if (!specPipeline || !colorSync.enabled) {
-            return {
-                spec: null,
-                visibleKeys: [] as string[],
-                derivationRequests: [] as Array<{
-                    key: string;
-                    transforms: Record<string, unknown>[];
-                }>,
-            };
+            return EMPTY_COLOR_SYNC_RESULT;
         }
         return applyDashboardColorSync({
             spec: specPipeline.sizedSpec,
             series: customChartConfig?.series ?? [],
-            resolveColor: createVegaColorResolver({
-                palette: colorSync.palette,
-                hashAssignments: colorSync.hashAssignments,
-                knownHashAssignments: colorSync.knownHashAssignments,
+            // 颜色无关：第一遍产出的 spec 会被丢弃，只用它的 visibleKeys / visibleKeyFields
+            resolveColor: CONSTANT_COLOR_RESOLVER,
+            derivedRowsByChain,
+        });
+    }, [
+        specPipeline,
+        colorSync.enabled,
+        customChartConfig,
+        derivedRowsByChain,
+    ]);
+
+    const colorSyncResult = useMemo(() => {
+        if (!specPipeline || !colorSync.enabled) {
+            return EMPTY_COLOR_SYNC_RESULT;
+        }
+        return applyDashboardColorSync({
+            spec: specPipeline.sizedSpec,
+            series: customChartConfig?.series ?? [],
+            resolveColor: createVegaChartColorResolver({
+                colorPalette: colorSync.palette,
+                visibleKeyFields: colorSyncKeysResult.visibleKeyFields,
+                preferredAssignments: colorSync.hashAssignments,
                 formattedValueMap,
             }),
             derivedRowsByChain,
@@ -234,10 +274,10 @@ const CustomVisualization: FC<Props> = (props) => {
         colorSync.enabled,
         colorSync.palette,
         colorSync.hashAssignments,
-        colorSync.knownHashAssignments,
         customChartConfig,
         formattedValueMap,
         derivedRowsByChain,
+        colorSyncKeysResult,
     ]);
 
     /**

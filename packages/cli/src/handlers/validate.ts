@@ -22,7 +22,7 @@ import { checkLightdashVersion, lightdashApi } from './dbt/apiClient';
 
 export const requestValidation = async (
     projectUuid: string,
-    explores: (Explore | ExploreError)[],
+    explores: (Explore | ExploreError)[] | undefined,
     validationTargets: ValidationTarget[],
 ) =>
     lightdashApi<ApiJobScheduledResponse['results']>({
@@ -79,6 +79,36 @@ export const waitUntilFinished = async (jobUuid: string): Promise<string> => {
     }
 
     return delay(REFETCH_JOB_INTERVAL).then(() => waitUntilFinished(jobUuid));
+};
+
+/**
+ * Runs a server-side validation job against the content already stored in
+ * the project (charts, dashboards and optionally tables). Unlike
+ * `validateHandler`, it doesn't compile explores, so it can be used right
+ * after an `upload` to validate what was just written.
+ *
+ * @returns the list of validation errors found by the server
+ */
+export const validateContent = async (
+    projectUuid: string,
+    validationTargets: ValidationTarget[],
+): Promise<ApiValidateResponse['results']> => {
+    const validationJob = await requestValidation(
+        projectUuid,
+        undefined,
+        validationTargets,
+    );
+
+    const spinner = GlobalState.startSpinner(
+        `  Waiting for validation to finish`,
+    );
+
+    await waitUntilFinished(validationJob.jobId);
+
+    const validation = await getValidation(projectUuid, validationJob.jobId);
+    spinner?.stop();
+
+    return validation;
 };
 
 export const validateHandler = async (options: ValidateHandlerOptions) => {

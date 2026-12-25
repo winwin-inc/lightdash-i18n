@@ -17,6 +17,7 @@ import { ContentService } from './ContentService/ContentService';
 import { CsvService } from './CsvService/CsvService';
 import { DashboardService } from './DashboardService/DashboardService';
 import { DownloadFileService } from './DownloadFileService/DownloadFileService';
+import { FavoritesService } from './FavoritesService/FavoritesService';
 import { FeatureFlagService } from './FeatureFlag/FeatureFlagService';
 import { GdriveService } from './GdriveService/GdriveService';
 import { GithubAppService } from './GithubAppService/GithubAppService';
@@ -36,6 +37,7 @@ import { PermissionsService } from './PermissionsService/PermissionsService';
 import { PersonalAccessTokenService } from './PersonalAccessTokenService';
 import { PinningService } from './PinningService/PinningService';
 import { PivotTableService } from './PivotTableService/PivotTableService';
+import { ProjectCompileLogService } from './ProjectCompileLogService/ProjectCompileLogService';
 import { ProjectOperationLogService } from './ProjectOperationLogService/ProjectOperationLogService';
 import { ProjectParametersService } from './ProjectParametersService';
 import { ProjectService } from './ProjectService/ProjectService';
@@ -95,6 +97,7 @@ interface ServiceManifest {
     csvService: CsvService;
     dashboardService: DashboardService;
     downloadFileService: DownloadFileService;
+    favoritesService: FavoritesService;
     gitIntegrationService: GitIntegrationService;
     githubAppService: GithubAppService;
     gitlabAppService: GitlabAppService;
@@ -109,6 +112,7 @@ interface ServiceManifest {
     pinningService: PinningService;
     pivotTableService: PivotTableService;
     projectService: ProjectService;
+    projectCompileLogService: ProjectCompileLogService;
     projectOperationLogService: ProjectOperationLogService;
     savedChartService: SavedChartService;
     schedulerService: SchedulerService;
@@ -622,6 +626,8 @@ export class ServiceRepository
                         this.models.getOrganizationWarehouseCredentialsModel(),
                     projectOperationLogService:
                         this.getProjectOperationLogService(),
+                    projectCompileLogModel:
+                        this.models.getProjectCompileLogModel(),
                     dashboardService: this.getDashboardService(),
                 }),
         );
@@ -672,6 +678,8 @@ export class ServiceRepository
                     permissionsService: this.getPermissionsService(),
                     projectOperationLogService:
                         this.getProjectOperationLogService(),
+                    projectCompileLogModel:
+                        this.models.getProjectCompileLogModel(),
                     dashboardService: this.getDashboardService(),
                 }),
         );
@@ -1050,6 +1058,23 @@ export class ServiceRepository
         );
     }
 
+    public getFavoritesService(): FavoritesService {
+        return this.getService(
+            'favoritesService',
+            () =>
+                new FavoritesService({
+                    analytics: this.context.lightdashAnalytics,
+                    userFavoritesModel:
+                        this.models.getUserFavoritesModel(),
+                    projectModel: this.models.getProjectModel(),
+                    spaceModel: this.models.getSpaceModel(),
+                    savedChartModel: this.models.getSavedChartModel(),
+                    dashboardModel: this.models.getDashboardModel(),
+                    appModel: this.models.getAppModel(),
+                }),
+        );
+    }
+
     public getAppGenerateService<
         AppGenerateServiceImplT,
     >(): AppGenerateServiceImplT {
@@ -1197,6 +1222,18 @@ export class ServiceRepository
         InstanceConfigurationServiceImplT,
     >(): InstanceConfigurationServiceImplT {
         return this.getService('instanceConfigurationService');
+    }
+
+    public getProjectCompileLogService(): ProjectCompileLogService {
+        return this.getService(
+            'projectCompileLogService',
+            () =>
+                new ProjectCompileLogService({
+                    projectCompileLogModel:
+                        this.models.getProjectCompileLogModel(),
+                    projectModel: this.models.getProjectModel(),
+                }),
+        );
     }
 
     public getProjectOperationLogService(): ProjectOperationLogService {

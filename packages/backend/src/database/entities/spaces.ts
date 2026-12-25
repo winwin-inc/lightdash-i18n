@@ -13,6 +13,11 @@ export type DbSpace = {
     slug: string;
     parent_space_uuid: string | null;
     path: string;
+    // Soft delete (recycle bin). Nullable: a null `deleted_at` means the
+    // space is not deleted. Columns are added by the
+    // 20260206163809_add_soft_delete_to_spaces migration.
+    deleted_at: Date | null;
+    deleted_by_user_uuid: string | null;
 };
 
 export type CreateDbSpace = Pick<
@@ -26,7 +31,15 @@ export type CreateDbSpace = Pick<
     | 'path'
 >;
 
-export type UpdateDbSpace = Partial<Pick<DbSpace, 'name' | 'is_private'>>;
+export type UpdateDbSpace = Partial<
+    Pick<
+        DbSpace,
+        | 'name'
+        | 'is_private'
+        | 'deleted_at'
+        | 'deleted_by_user_uuid'
+    >
+>;
 
 export type SpaceTable = Knex.CompositeTableType<
     DbSpace,

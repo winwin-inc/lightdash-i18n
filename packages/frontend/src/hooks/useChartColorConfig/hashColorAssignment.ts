@@ -689,6 +689,66 @@ export const assignKnownHashColors = (
 };
 
 /**
+ * 按「共现分组」把一组新出现的可见系列名合并进全局色表。
+ *
+ * 为什么不做全局唯一去重：看板上的已保存系列名可能上千个（如品牌分析），
+ * 候选色数量有限，强行全局唯一会耗尽候选、把大量名字压成同一个兜底色。
+ * 颜色只需保证「同一张图里同时出现的名字互不相同」（共现分组内唯一），
+ * 不同图之间可以复用颜色。
+ *
+ * - 已有颜色保持不变（跨图 / 跨 Tab 同名同色）
+ * - 新名字：避开它所有共现邻居（保存在已知分组 + 运行时注册的分组）的颜色
+ * - 组内已存在的冲突（旧表里同色）：按 UTF-16 顺序保留前者，后者重分配
+ *
+ * @returns 新表；没有任何变化时返回原对象引用（避免注册→渲染循环）
+ */
+export const assignColorSyncGroup = ({
+    groupKeys,
+    assignments,
+    chartGroups,
+    colorPalette,
+}: {
+    groupKeys: string[];
+    assignments: Record<string, string>;
+    /** 所有已登记的分组（含本组） */
+    chartGroups: string[][];
+    colorPalette: string[];
+}): Record<string, string> => {
+    const normalizedGroup = normalizeColorSyncKeys(groupKeys);
+    if (normalizedGroup.length === 0) {
+        return assignments;
+    }
+    const normalizedGroups = chartGroups.map((group) =>
+        normalizeColorSyncKeys(group),
+    );
+    const next: Record<string, string> = { ...assignments };
+    let changed = false;
+
+    normalizedGroup.forEach((key) => {
+        const neighborColors = new UsedColorTracker();
+        normalizedGroups.forEach((group) => {
+            if (!group.includes(key)) return;
+            group.forEach((neighbor) => {
+                if (neighbor === key) return;
+                const color = next[neighbor];
+                if (color) neighborColors.push(color);
+            });
+        });
+        const current = next[key];
+        if (current && !neighborColors.has(current)) {
+            return;
+        }
+        const color = pickAvoidingColor(key, colorPalette, neighborColors);
+        if (current !== color) {
+            next[key] = color;
+            changed = true;
+        }
+    });
+
+    return changed ? next : assignments;
+};
+
+/**
  * 看板级追加未知名：只给还没有颜色的名字分配。
  * 占色范围是全部已知色 + 已经追加过的未知名，不看当前图还剩哪些系列。
  * 同一批次待分配名按 UTF-16 码元排序后再逐个避让：不同图/不同注册顺序下，
@@ -798,39 +858,44 @@ export const appendUnknownHashColors = (
 };
 
 /**
- * 按本图容量分配颜色（ECharts 通道口径）。
+ * 本图取色（ECharts / Vega 两通道共用口径）：以看板合并表（known + 运行时追加）
+ * 为唯一取色来源，本图只做「避让」兜底。
  *
- * 看板级合并表（appendDashboardUnknownHashColors）按「整板不重复系列名」
- * 避让，几十个商品名很快占满调色板，单图即使只有 9 条线也会退化成
- * 生成色（实测 40 名 → 20 个颜色落在调色板外）。本函数只看本图：
- * 本图可见系列数 ≤ 调色板去重颜色数时，每条系列都拿到调色板里的原始
- * 颜色且两两不同；只有本图自身超过容量时，才用生成色补足。
+ * 看板合并表按共现分组着色（同一个名字跨图 / 跨 Tab 同色，组内颜色互斥；
+ * 不要求全看板唯一——大看板可能有上千个系列名，候选色数量有限）。preferred
+ * 继承优先于本图调色板纯净度：表里的颜色（包括超出调色板容量时分配的生成色）
+ * 原样继承，只有表里还没有的名字才走本图分配（先到先得，在本图内避让；
+ * 注册发生在 layout effect，注册后重渲染即改为继承）。
  *
  * 分配顺序（key 归一化后按 UTF-16 排序，与输入顺序无关，确定性）：
- * 1. preferred 基准色：key 在看板基准表里有值、该色属于**当前**调色板
- *    （归一化比较）且本图未占用 → 直接继承（保持已保存/跨图稳定）。
- *    过期调色板的色一律忽略——用户切换调色板后必须立刻全部变成
- *    新调色板的色，绝不硬用旧值。
+ * 1. preferred 基准色：key 在看板合并表里有值且本图未占用 → 直接继承。
+ *    默认只接受属于**当前**调色板（归一化比较）的色，过期调色板的色一律忽略
+ *    ——用户切换调色板后必须立刻全部变成新调色板的色，绝不硬用旧值；
+ *    看板合并表在切色板时会整体重置，因此调用方可传
+ *    acceptPreferredOutOfPalette 直接继承生成色/调色板外色。
  * 2. 哈希基准色：base = palette[hash(key) % len]，未被本图占用则用；
  *    否则从 base 起线性探测调色板取第一个本图未用的色。
  * 3. 生成色：本图调色板色耗尽（本图系列数 > 调色板去重色数）后沿用
  *    既有生成逻辑（expandPalette / hueCandidateAt / 网格兜底），
  *    仍保证本图内两两不重复。
  *
- * 跨图同名同色由哈希基准色的确定性与 preferred 继承保证；与本图可读性
- * 冲突时以本图优先（对方图若有空闲基准色会通过各自的 preferred 继承回去）。
+ * 跨图同名同色由看板合并表（而非本图哈希）保证；本图分配只是「尚未注册进
+ * 表的系列名」的兜底。
  */
 export const assignVisibleChartColors = ({
     visibleKeys,
     colorPalette,
     preferredAssignments,
+    acceptPreferredOutOfPalette = false,
 }: {
     /** 本图可见系列名 */
     visibleKeys: string[];
     /** 当前选中的调色板 */
     colorPalette: string[];
-    /** 看板级基准色（knownHashAssignments），仅作参考继承 */
+    /** 看板合并表（known + 运行时追加），唯一取色来源 */
     preferredAssignments: Record<string, string>;
+    /** 为 true 时连调色板外的生成色也原样继承（看板合并表切色板时会整体重置） */
+    acceptPreferredOutOfPalette?: boolean;
 }): Record<string, string> => {
     const sortedKeys = normalizeColorSyncKeys(visibleKeys);
     const assignments: Record<string, string> = {};
@@ -846,11 +911,14 @@ export const assignVisibleChartColors = ({
     const paletteColors = new Set(colorPalette.map(normalizeColor));
     const used = new UsedColorTracker();
 
-    // 第 1 轮：继承「仍在当前调色板内且本图未占用」的基准色
+    // 第 1 轮：继承「属于当前调色板（或允许调色板外色）且本图未占用」的基准色
     const pendingKeys = sortedKeys.filter((key) => {
         const preferred = lookupSyncedColor(key, preferredAssignments);
         if (!preferred) return true;
-        if (!paletteColors.has(normalizeColor(preferred))) {
+        if (
+            !acceptPreferredOutOfPalette &&
+            !paletteColors.has(normalizeColor(preferred))
+        ) {
             return true; // 过期调色板色：忽略
         }
         if (used.has(preferred)) {

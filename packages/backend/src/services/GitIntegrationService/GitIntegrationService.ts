@@ -13,7 +13,9 @@ import {
     friendlyName,
     getErrorMessage,
     getLatestSupportDbtVersion,
+    GitFileOrDirectory,
     GitIntegrationConfiguration,
+    GitPullRequest,
     isUserWithOrg,
     ParameterError,
     ParseError,
@@ -63,6 +65,29 @@ type GitProps = {
     type: DbtProjectType.GITHUB | DbtProjectType.GITLAB;
     dbtVersion?: SupportedDbtVersions;
 };
+
+/**
+ * Repository coordinates + credentials resolved for a project.
+ * Shared by the helpers that talk to the provider API without creating a
+ * new branch (browsing files, deleting files, listing pull requests).
+ */
+type GitRepoCredentials = {
+    owner: string;
+    repo: string;
+    mainBranch: string;
+    path: string;
+    hostDomain?: string;
+    type: DbtProjectType.GITHUB | DbtProjectType.GITLAB;
+    token: string;
+    installationId?: string;
+};
+
+/**
+ * Prefix of the branches created by Lightdash write-backs
+ * (`lightdash-<user>-<id>`). The pull requests reported by this service are
+ * the ones opened from those branches.
+ */
+const WRITEBACK_BRANCH_PREFIX = 'lightdash-';
 
 // Keep backward compatibility
 type GithubProps = GitProps;
@@ -434,22 +459,17 @@ Affected charts:
         return newToken;
     }
 
-    /*
-    Gets all the information needed to create a branch and a pull request
-    - owner: The owner of the repository
-    - repo: The repository name
-    - branch: A unique generated branch name (eg: lightdash-johndoe-1234)
-    - mainBranch: The original branch of the project (eg: main)
-    - path: The path to the project (eg: lightdash/dbt)
-    - token: The token to use for the Git requests, it can be either an installation token (Github integration) or a personal access token (project settings)
-    - installationId: Optional, The installation id of the user
-    - quoteChar: The quote character to use when replacing YML content ("" or "'")
-    */
-    private async getGitProps(
+    /**
+     * Resolves the repository coordinates and the credentials used to talk to
+     * the provider API. Uses the exact same token resolution as the write-back
+     * flow (GitHub: app installation token first, personal access token as
+     * fallback; GitLab: personal access token), so no new auth path is
+     * introduced.
+     */
+    private async getRepoCredentials(
         user: SessionUser,
         projectUuid: string,
-        quoteChar: `"` | `'`,
-    ) {
+    ): Promise<GitRepoCredentials> {
         const { owner, repo, branch, path, hostDomain, type } =
             await this.getProjectRepo(projectUuid);
         let token: string = '';
@@ -489,6 +509,45 @@ Affected charts:
             throw new ParameterError(`Unsupported project type: ${type}`);
         }
 
+        return {
+            owner,
+            repo,
+            mainBranch: branch,
+            path,
+            hostDomain,
+            type,
+            token,
+            installationId,
+        };
+    }
+
+    /*
+    Gets all the information needed to create a branch and a pull request
+    - owner: The owner of the repository
+    - repo: The repository name
+    - branch: A unique generated branch name (eg: lightdash-johndoe-1234)
+    - mainBranch: The original branch of the project (eg: main)
+    - path: The path to the project (eg: lightdash/dbt)
+    - token: The token to use for the Git requests, it can be either an installation token (Github integration) or a personal access token (project settings)
+    - installationId: Optional, The installation id of the user
+    - quoteChar: The quote character to use when replacing YML content ("" or "'")
+    */
+    private async getGitProps(
+        user: SessionUser,
+        projectUuid: string,
+        quoteChar: `"` | `'`,
+    ) {
+        const {
+            owner,
+            repo,
+            mainBranch,
+            path,
+            hostDomain,
+            type,
+            token,
+            installationId,
+        } = await this.getRepoCredentials(user, projectUuid);
+
         const userName = `${snakeCaseName(
             user.firstName[0] || '',
         )}${snakeCaseName(user.lastName)}`;
@@ -505,7 +564,7 @@ Affected charts:
             owner,
             repo,
             branch: branchName,
-            mainBranch: branch,
+            mainBranch,
             token,
             path,
             hostDomain,
@@ -888,5 +947,167 @@ Triggered by user ${user.firstName} ${user.lastName} (${user.email})
         const branches: Array<{ name: string }> = await getBranches(gitProps);
 
         return branches.map((branch) => branch.name);
+    }
+
+    /**
+     * Reads a path of the project's repository on the given branch.
+     * Returns the file content when the path points to a file, or the entries
+     * of the directory when it points to a directory (an empty path lists the
+     * repository root).
+     *
+     * Authentication follows the write-back flow: the GitHub app installation
+     * token when the organization has an installation, otherwise the project's
+     * personal access token (GitLab always uses the personal access token).
+     */
+    async listFiles(
+        user: SessionUser,
+        projectUuid: string,
+        branch: string,
+        path?: string,
+    ): Promise<GitFileOrDirectory> {
+        if (
+            user.ability.cannot(
+                'view',
+                subject('Project', {
+                    organizationUuid: user.organizationUuid!,
+                    projectUuid,
+                }),
+            )
+        ) {
+            throw new ForbiddenError();
+        }
+
+        const credentials = await this.getRepoCredentials(user, projectUuid);
+
+        const getFileOrDirectory =
+            credentials.type === DbtProjectType.GITHUB
+                ? GithubClient.getFileOrDirectory
+                : GitlabClient.getFileOrDirectory;
+
+        return getFileOrDirectory({
+            owner: credentials.owner,
+            repo: credentials.repo,
+            branch,
+            path: path ?? '',
+            token: credentials.token,
+            hostDomain: credentials.hostDomain,
+        });
+    }
+
+    /**
+     * Deletes a file from the project's repository.
+     *
+     * Reference protection: deleting straight from the branch the project is
+     * deployed from (the branch configured in the dbt connection) would
+     * immediately change the compiled content of the project, including the
+     * as-code YAML written back by Lightdash. Deletes are therefore refused
+     * on that branch - the caller has to work on a feature branch and land
+     * the change through a pull request, exactly like the write-back flow
+     * does. We deliberately do not maintain a registry of "files created by
+     * Lightdash" to block their deletion: the write-back artifacts are
+     * regular files in the repository, and the branch + pull request review is
+     * the protection that keeps deployed content safe.
+     */
+    async deleteFile(
+        user: SessionUser,
+        projectUuid: string,
+        branch: string,
+        args: {
+            path: string;
+            sha: string;
+            message?: string;
+        },
+    ): Promise<{ deleted: true }> {
+        if (
+            user.ability.cannot(
+                'manage',
+                subject('CustomSql', {
+                    organizationUuid: user.organizationUuid!,
+                    projectUuid,
+                }),
+            )
+        ) {
+            throw new ForbiddenError();
+        }
+
+        const credentials = await this.getRepoCredentials(user, projectUuid);
+
+        if (branch === credentials.mainBranch) {
+            throw new ForbiddenError(
+                `Cannot delete files from the branch "${credentials.mainBranch}" because it is the branch the project is deployed from. Use a feature branch and open a pull request instead.`,
+            );
+        }
+
+        const { path, sha, message } = args;
+        const commitMessage = message || `Delete ${path}`;
+
+        const deleteFile =
+            credentials.type === DbtProjectType.GITHUB
+                ? GithubClient.deleteFile
+                : GitlabClient.deleteFile;
+
+        await deleteFile({
+            owner: credentials.owner,
+            repo: credentials.repo,
+            path,
+            sha,
+            branch,
+            message: commitMessage,
+            token: credentials.token,
+            hostDomain: credentials.hostDomain,
+        });
+
+        Logger.debug(
+            `Successfully deleted file ${path} in ${credentials.owner}/${credentials.repo} (branch: ${branch})`,
+        );
+
+        return { deleted: true };
+    }
+
+    /**
+     * Lists the pull requests (merge requests on GitLab) of the project's
+     * repository that were opened by Lightdash write-backs, i.e. the ones
+     * whose head branch follows the `lightdash-<user>-<id>` convention used
+     * when creating a write-back branch.
+     *
+     * The list is resolved live from the provider API (this fork does not
+     * persist pull requests in the database), so it only reflects the pull
+     * requests that still exist in the repository.
+     */
+    async listPullRequests(
+        user: SessionUser,
+        projectUuid: string,
+    ): Promise<GitPullRequest[]> {
+        if (
+            user.ability.cannot(
+                'view',
+                subject('Project', {
+                    organizationUuid: user.organizationUuid!,
+                    projectUuid,
+                }),
+            )
+        ) {
+            throw new ForbiddenError();
+        }
+
+        const credentials = await this.getRepoCredentials(user, projectUuid);
+
+        const listPullRequests =
+            credentials.type === DbtProjectType.GITHUB
+                ? GithubClient.listPullRequests
+                : GitlabClient.listPullRequests;
+
+        const pullRequests = await listPullRequests({
+            owner: credentials.owner,
+            repo: credentials.repo,
+            token: credentials.token,
+            hostDomain: credentials.hostDomain,
+        });
+
+        return pullRequests
+            .filter((pullRequest) =>
+                pullRequest.headBranch.startsWith(WRITEBACK_BRANCH_PREFIX),
+            )
+            .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     }
 }

@@ -132,3 +132,7 @@ testings/
 
 # code index
 .codeindex/
+
+# as-code schema export output
+/as-code-schema/
+.tmp-runtime/

@@ -1,12 +1,14 @@
 import {
     Account,
     DownloadFileType,
-    MetricQuery,
     MergeQuery,
     MergeQueryChart,
     MergeQueryExecutionMode,
+    MetricQuery,
     PivotConfig,
     PivotConfiguration,
+    QueryHistory,
+    QueryHistoryStatus,
     type CacheMetadata,
     type DashboardFilters,
     type DateZoom,
@@ -14,6 +16,7 @@ import {
     type ExportFilterColumn,
     type Filters,
     type ItemsMap,
+    type KnexPaginateArgs,
     type ParametersValuesMap,
     type QueryExecutionContext,
     type ResultColumns,
@@ -107,6 +110,51 @@ export type ExecuteAsyncUnderlyingDataQueryArgs = CommonAsyncQueryArgs & {
     underlyingDataItemId?: string;
     dateZoom?: DateZoom;
     limit?: number;
+};
+
+export type ExecuteAsyncFieldValueSearchArgs = CommonAsyncQueryArgs & {
+    table: string;
+    fieldId: string;
+    search: string;
+    limit: number;
+    /**
+     * Raw filters as received from the API (`unknown` in the public contract).
+     * Validated to an "and" filter group inside the service before use.
+     */
+    filters: unknown;
+    forceRefresh: boolean;
+};
+
+/**
+ * Filters of the paginated query history list. `null` means "no filter" for
+ * every dimension; `triggeredBy` is the user uuid of the person who triggered
+ * the run (registered users only) — when omitted the list is scoped to the
+ * runs of the requesting account.
+ */
+export type QueryHistoryListFilters = {
+    statuses: QueryHistoryStatus[] | null;
+    contexts: QueryExecutionContext[] | null;
+    triggeredBy: string | null;
+    search: string | null;
+    createdAfter: Date | null;
+    createdBefore: Date | null;
+};
+
+export type GetQueryHistoryListArgs = {
+    account: Account;
+    projectUuid: string;
+    filters: QueryHistoryListFilters;
+    paginateArgs: KnexPaginateArgs;
+};
+
+export type QueryHistoryListResult = {
+    data: QueryHistory[];
+    pagination: {
+        page: number;
+        pageSize: number;
+        totalPageCount: number;
+        totalResults: number;
+    };
 };
 
 export type ExecuteAsyncQueryReturn = {
