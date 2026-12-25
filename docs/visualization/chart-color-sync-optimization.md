@@ -49,6 +49,9 @@ createChartColorAllocator：色表未覆盖的运行期系列名现场分配（�
 `createVegaChartColorResolver` 的 `preferredAssignments`），与标准图共用同一取色来源与兜底规则；
 本图分配只给尚未注册的名字兜底。
 
+含 Vega-Lite spec 注入的端到端流程图与配置对照见
+[vega-lite-dashboard-color-sync.md §2.3 / §4.6](./vega-lite-dashboard-color-sync.md#23-完整渲染链路标准图与自定义图)。
+
 ### 两趟色板避让（`pickAvoidingColor` 主题色段）
 
 1. 第 1 趟：从哈希起点线性探测，返回第一个「本图未用过**且**与已用色 ΔE00 ≥ `MIN_COLOR_DIFF`」的色板色；

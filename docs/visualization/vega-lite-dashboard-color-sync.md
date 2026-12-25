@@ -1,6 +1,6 @@
 # 自定义图表（Vega-Lite）跟随看板同步颜色
 
-> 状态：设计中（实现中）
+> 状态：已实施（v2.8.16，2026-12-25 更新）
 > 日期：2026-10
 > 关联：[chart-color-sync-plan.md](./chart-color-sync-plan.md)、[chart-color-sync-optimization.md](./chart-color-sync-optimization.md)、[custom-viz-guide.md](./custom-viz-guide.md)
 
@@ -94,6 +94,55 @@ shouldSyncColors = resolvedEnabled && isTileInSyncList     // 去掉 !isCustomCh
 preferred），排序在后的名字放弃继承改走本图分配。
 已知限制：`visibleKeyFields` 每个键只记录首次出现的字段，同一 raw 值出现在两个颜色字段且展示值不同时，
 展示值兜底只按首个字段匹配（极罕见）。
+
+### 2.3 完整渲染链路（标准图与自定义图）
+
+```text
+已保存图表配置（全部 Tab 的 chart tiles）
+  │ extractColorSyncKeysFromChartConfig（按图分组，记录共现关系）
+  ▼
+assignKnownHashColors（同图共现的名字互相避让）
+  ▼
+dedupeColorAssignments（known 表全表颜色唯一）
+  ▼
+knownHashAssignments ──────────────────────────────────────┐
+                                                           │
+各图表渲染                                                 │
+  ├─ 标准图：collectVisibleColorKeys                        │
+  └─ 自定义图：applyDashboardColorSync 第 1 遍               │
+       visibleKeys + visibleKeyFields                      │
+  ▼                                                        │
+useLayoutEffect 注册可见名                                 │
+  │ registerVisibleColorKeys → appendDashboardUnknownHashColors
+  │ 未知名按 UTF-16 排序；避开全部 known + appended         │
+  │ 先用色板原色，容量不足再用生成色                         │
+  ▼                                                        │
+appendedAssignments ─► hashAssignments（known + 追加）◄────┘
+  │
+  ├─► 标准图（ECharts）：assignVisibleChartColors(
+  │      preferred = hashAssignments, acceptPreferredOutOfPalette: true)
+  │      + createChartColorAllocator 兜底
+  │
+  └─► 自定义图（Vega-Lite）：createVegaChartColorResolver(
+         preferred = hashAssignments) → applyDashboardColorSync 第 2 遍
+         → 注入 encoding.color.scale.domain / range
+
+自定义图 spec 内部链路：
+原 spec → prepareSpecForVega → normalizeVegaSpecSizing
+  → applyDashboardColorSync
+       第 1 遍：取 visibleKeys / visibleKeyFields（占位常量取色，产出的 spec 丢弃）
+       第 2 遍：用合并表解析颜色
+         encoding.color（有 field + nominal/ordinal）
+           → 注入 scale.domain + scale.range（覆盖原 range / 删除 scheme）
+         字面色重映射（mark.color / condition.value 等）
+           → 中性色跳过；scale: null 跳过
+         同一字段跨 layer 统一 domain + range
+  → react-vega 渲染
+```
+
+配色口径：看板内不重复系列名优先占用色板原色，超出色板容量后统一用生成色；切换色板时
+`DashboardChartColorSyncProvider` 重置追加表，两通道立即按新色板重算。同名系列在任意两张图 /
+两个 Tab 中拿到同一颜色。
 
 ### 2.1 标准图的 known 色表键（影响自定义图能否对上颜色）
 
@@ -192,6 +241,83 @@ vega 会报 `Conflicting scale property "domains" / "range"`：domain 取并集�
 - 存在 `sort: false` / 按聚合排序等非默认排序 → 沿用基准视图的顺序，不强行升序。
 
 统一之后，用户 spec 里原本的 `Conflicting scale property` 警告也会消失。
+
+### 4.6 配置示例：为什么颜色字段必须是类目名
+
+开启看板颜色同步后，同步逻辑只认 `encoding.color`：**把该字段的取值当作系列名去查看板色表**。
+因此 spec 里 `color.field` 写什么，决定了这张图以什么“系列”参与跨图同步。
+
+原始写法（名次色号）：
+
+```json
+{
+  "encoding": {
+    "color": {
+      "type": "ordinal",
+      "field": "_color_idx",
+      "scale": {
+        "range": ["#3856a5", "#b9a542", "#2c98a1", "#e86b0c", "#8b48a7"],
+        "domain": [1, 2, 3, 4, 5]
+      },
+      "legend": null
+    }
+  },
+  "transform": [
+    { "as": "_color_idx", "calculate": "((datum.rank - 1) % 5) + 1" }
+  ]
+}
+```
+
+问题：`_color_idx` 的取值是 `1..5`（名次 mod 5），不是业务系列名。同步注册到看板色表的键
+是 `"1".."5"`，只能循环 5 个颜色，永远无法与其它图里的 `能量饮料 / 即饮茶…` 对齐；
+12 行数据也必然出现同图撞色。
+
+最终写法：
+
+```json
+{
+  "encoding": {
+    "color": {
+      "type": "nominal",
+      "field": "ads_five_forces_group_summary_m_cls_4",
+      "scale": {
+        "range": ["#3856a5", "#b9a542", "#2c98a1", "#e86b0c", "#8b48a7"]
+      },
+      "legend": null
+    }
+  }
+}
+```
+
+同比文字层的颜色编码需要退出接管（只保留涨跌红绿语义）：
+
+```json
+{
+  "color": {
+    "value": "#f5222d",
+    "condition": [
+      { "test": "!isValid(datum.xxx_yoy) || !isFinite(datum.xxx_yoy)", "value": "#8c8c8c" },
+      { "test": "datum.xxx_yoy >= 0", "value": "#00b050" }
+    ],
+    "scale": null
+  }
+}
+```
+
+逐项对照：
+
+| 改动 | 原因 |
+|---|---|
+| `color.field`: `_color_idx` → 类目字段 `..._cls_4` | 同步按 `color.field` 取值查系列色。原字段值是名次色号，不是业务系列，无法与其它图表对齐，且 5 色循环必撞色 |
+| `color.type`: `ordinal` → `nominal` | 类目名是名义分类；`nominal` 语义正确（实现同时支持 nominal/ordinal，但不再把类目名当有序值处理） |
+| 删除 `scale.domain: [1,2,3,4,5]` | 显式 domain 会被同步当作系列集合。若保留数字 domain，类目名不在集合内，颜色映射失效；没有显式 domain 时同步从数据推导类目集合 |
+| 保留 `scale.range`（5 个固定色） | 仅用于**未开启同步**时保持原来观感；开启同步时 `applyDashboardColorSync` 会按合并表覆盖 range，不需要手改 5 色 |
+| 同比文字 `color` 增加 `"scale": null` | 该通道没有 `field`，只有颜色字面量（红 `#f5222d` / 绿 `#00b050`，灰 `#8c8c8c` 是中性色本就会跳过）。不加时同步会把红/绿字面量当作颜色键接管，涨跌颜色被换成色板随机色；`scale: null` 是同步的显式退出开关 |
+| 删除 `_color_idx` 的 `calculate` | 颜色字段已不再引用它，属于无用计算，清理后避免误读 |
+
+其余结构（7 个 layer 的版式、排序 `rank`、`_k` 行高、文字格式、同比计算、config/尺寸）均保持不变。
+如果希望未同步时也按类目区分颜色（而不是 5 色循环），可以去掉 `scale.range` 或换成更长的色表，
+但开启同步后都会由看板色板接管。
 
 ### 4.1 常量色重映射（“开启同步即自动接管配色”）
 
