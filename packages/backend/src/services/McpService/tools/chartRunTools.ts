@@ -63,6 +63,10 @@ type ChartRunResult = {
     rows: Record<string, AnyType>[];
     rowCount: number;
     truncated: boolean;
+    /** 实际生效的行数上限（默认值 / maxQueryLimit / 单元格预算裁剪之后） */
+    appliedLimit: number;
+    /** 调用方请求的行数（未传/null 记为 null，unified v2 契约） */
+    requestedLimit: number | null;
 };
 
 type DashboardTileRunResult = {
@@ -72,6 +76,11 @@ type DashboardTileRunResult = {
     columns: QueryColumn[];
     rows: Record<string, AnyType>[];
     rowCount: number;
+    truncated: boolean;
+    /** 成功执行：实际生效上限；失败磁贴：null */
+    appliedLimit: number | null;
+    /** 调用方请求的行数（失败磁贴同样回报） */
+    requestedLimit: number | null;
     error?: string;
 };
 
@@ -233,6 +242,8 @@ const runChartQuery = async (
         rows,
         rowCount: rows.length,
         truncated: rows.length >= effectiveLimit,
+        appliedLimit: effectiveLimit,
+        requestedLimit: typeof limit === 'number' ? limit : null,
     };
 };
 
@@ -285,6 +296,9 @@ const runDashboardTile = async (
             columns: result.columns,
             rows: result.rows,
             rowCount: result.rowCount,
+            truncated: result.truncated,
+            appliedLimit: result.appliedLimit,
+            requestedLimit: result.requestedLimit,
         };
     } catch (error) {
         // 严格模式：看板类 403/404 提升为整批结果（v1 对齐，已在执行的磁贴无法取消）
@@ -305,6 +319,9 @@ const runDashboardTile = async (
             columns: [],
             rows: [],
             rowCount: 0,
+            truncated: false,
+            appliedLimit: null,
+            requestedLimit: typeof limit === 'number' ? limit : null,
             error:
                 error instanceof Error
                     ? error.message
@@ -438,6 +455,8 @@ export const registerChartRunTools = (
                 rows: result.rows,
                 rowCount: result.rowCount,
                 truncated: result.truncated,
+                requestedLimit: result.requestedLimit,
+                appliedLimit: result.appliedLimit,
             });
         },
     );
@@ -513,6 +532,10 @@ export const registerChartRunTools = (
                         columns: [],
                         rows: [],
                         rowCount: 0,
+                        truncated: false,
+                        appliedLimit: null,
+                        requestedLimit:
+                            typeof limit === 'number' ? limit : null,
                         error: 'Tile does not reference a saved chart',
                     });
                 } else {
@@ -553,6 +576,8 @@ export const registerChartRunTools = (
                 projectUuid,
                 tiles,
                 rowCount,
+                // 任一磁贴达到行数上限即提示整批可能不完整（unified v2 契约）
+                truncated: tiles.some((tile) => tile.truncated),
             });
         },
     );
