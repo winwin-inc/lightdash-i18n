@@ -152,7 +152,7 @@ msy-x auth logout [--site inner]     # 清除本机凭证（幂等）
 - 多工具命令（目前仅 `info`）：stdout 输出**单个合并 JSON 对象**（键为工具名）；`--out` 把该对象一次写入文件，stdout 只回 `{"written":"<abs>","calls":3,"bytes":N}`。
 - `--out <path>`：完整结果写入文件（JSON/CSV），stdout 只回一条摘要 `{"written":"/abs/path","rows":100,"bytes":5321}`。大结果集建议落盘，避免灌满终端。
 - `--page-size` 上限 100：超过会被本地截断到 100，并在 stderr 告警（`--quiet` 关闭）。
-- 查询结果被服务端截断时 stderr 告警（`--quiet` 关闭）：默认 `--limit 500`，实际上限还受服务端行数与单元格上限约束，`--limit 5000` 不等于完整；`--out` / `--csv` 写出的同样是截断后的数据。只有服务端返回 `truncated` 字段的工具会告警（`query`、`charts run`）；`query flat` / `dashboards run` 没有该字段，不告警。
+- 查询类工具（`query`、`query flat`、`charts run`、`dashboards run`）的截断 stderr 告警（**`--quiet` 不关闭**：截断是正确性信号，不是闲聊；`--quiet` 仍关闭 rows 摘要等提示）。行数上限：`query` 省略 `limit` → 服务端默认 500；`query flat` 省略 `--limit` → 服务端按其查询上限封顶（当前 1000，`AI_COPILOT_MAX_QUERY_LIMIT`）——不是 500。上限还受服务端行数与单元格上限约束，`--limit 5000` 不等于完整；`--out` / `--csv` 写出的同样是截断后的数据。服务端契约 `structuredContent` 带 `rowCount` / `truncated` / `requestedLimit` / `appliedLimit`（`truncated = rowCount >= appliedLimit`：已达上限即可能还有更多行），当前 `run_semantic_metric_query`（`query`）与 `run_metric_query`（`query flat`）携带四字段，`run_saved_chart`（`charts run`）随服务端更新补齐；`run_dashboard_tiles`（`dashboards run`）仅在服务端更新后在 payload 顶层带 `truncated` / `rowCount`（无 `requestedLimit` / `appliedLimit`），更新前 CLI 对其告警「无法确认结果是否完整」。判定：`truncated: true` → 告警「结果已截断」，服务端带回 `requestedLimit` / `appliedLimit` 时附「（请求 X 行 / 生效上限 Y 行）」；没有 `truncated` 字段 → 查询类工具同样告警，提醒「无法确认结果是否完整」，行数优先取服务端带回的 `rowCount`、否则本地解析（如 `query flat` 老版本的裸 CSV），非查询类工具不告警；`truncated: false` → 信任服务端，不告警。
 - JSON 错误统一为单行：`{"error":{"code":"AUTH_REQUIRED","message":"…","hint":"运行 msy-x auth login 重新登录"}}`。`code` 是稳定英文串（供程序分支），`message`/`hint` 为中文（供人读）。
 
 ## 退出码

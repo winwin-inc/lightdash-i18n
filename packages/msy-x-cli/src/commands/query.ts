@@ -476,7 +476,8 @@ const buildFlatQueryArgs = (
         metrics: parseFieldList(options.metrics, '--metrics'),
         dimensions: parseFieldList(options.dimensions, '--dimensions'),
         sorts: parseSorts(options.sort),
-        limit: parseLimit(options.limit), // vizConfig.limit 必填：缺省 null（服务端默认 500）
+        // vizConfig.limit 必填：缺省 null（服务端按其查询上限封顶，当前 1000，AI_COPILOT_MAX_QUERY_LIMIT）
+        limit: parseLimit(options.limit),
     };
 
     const args: Record<string, unknown> = { vizConfig };
@@ -594,7 +595,7 @@ export const queryCommands: CommandSpec[] = [
             },
             {
                 flags: '--limit <n>',
-                description: '行数上限（vizConfig.limit；缺省 null → 服务端默认 500）',
+                description: '行数上限（vizConfig.limit；缺省 null → 服务端按其查询上限封顶，当前 1000）',
             },
             {
                 flags: '--dashboard <uuid>',

@@ -484,6 +484,8 @@ describe('registerChartRunTools', () => {
             expect(result.name).toEqual('Revenue by status');
             expect(result.rowCount).toEqual(1);
             expect(result.truncated).toEqual(false);
+            expect(result.requestedLimit).toEqual(null);
+            expect(result.appliedLimit).toEqual(500);
             expect(result.rows).toEqual([
                 { orders_status: 'completed', orders_total_revenue: 100 },
             ]);
@@ -501,21 +503,31 @@ describe('registerChartRunTools', () => {
             registerChartRunTools(registry, deps);
 
             const context = buildContext();
-            await registered[0].handler(
-                { savedChartUuid: 'chart-uuid', limit: 10 },
-                context,
+            const first = parseResult(
+                await registered[0].handler(
+                    { savedChartUuid: 'chart-uuid', limit: 10 },
+                    context,
+                ),
             );
 
             expect(runMetricQuery.mock.calls[0][0].metricQuery.limit).toEqual(10);
+            expect(first.requestedLimit).toEqual(10);
+            expect(first.appliedLimit).toEqual(10);
+            expect(first.truncated).toEqual(false);
 
-            await registered[0].handler(
-                { savedChartUuid: 'chart-uuid', limit: 100000 },
-                context,
+            const second = parseResult(
+                await registered[0].handler(
+                    { savedChartUuid: 'chart-uuid', limit: 100000 },
+                    context,
+                ),
             );
 
             expect(runMetricQuery.mock.calls[1][0].metricQuery.limit).toEqual(
                 1000,
             );
+            expect(second.requestedLimit).toEqual(100000);
+            expect(second.appliedLimit).toEqual(1000);
+            expect(second.truncated).toEqual(false);
         });
 
         it('throws when the chart belongs to another project', async () => {
@@ -568,7 +580,34 @@ describe('registerChartRunTools', () => {
             expect(result.tiles[0].rows).toEqual([
                 { orders_status: 'completed', orders_total_revenue: 100 },
             ]);
+            expect(result.tiles[0].truncated).toEqual(false);
+            expect(result.tiles[0].appliedLimit).toEqual(500);
+            expect(result.tiles[0].requestedLimit).toEqual(null);
             expect(result.rowCount).toEqual(1);
+            expect(result.truncated).toEqual(false);
+        });
+
+        it('reports truncated per tile and at the top level when a tile reaches the row limit', async () => {
+            const { registry, registered } = buildRegistry();
+            const { deps } = buildDeps({
+                contextProjectUuid: 'project-uuid',
+            });
+            registerChartRunTools(registry, deps);
+
+            const context = buildContext();
+            const result = parseResult(
+                await registered[1].handler(
+                    { dashboardUuid: 'dashboard-uuid', limit: 1 },
+                    context,
+                ),
+            );
+
+            // mock 每个磁贴返回 1 行 = appliedLimit 1 → 达到上限
+            expect(result.tiles[0].truncated).toEqual(true);
+            expect(result.tiles[0].appliedLimit).toEqual(1);
+            expect(result.tiles[0].requestedLimit).toEqual(1);
+            expect(result.rowCount).toEqual(1);
+            expect(result.truncated).toEqual(true);
         });
 
         it('reports the error of a failing tile without breaking the call', async () => {
@@ -620,9 +659,15 @@ describe('registerChartRunTools', () => {
                 'Chart chart-missing not found',
             );
             expect(result.tiles[0].rowCount).toEqual(0);
+            expect(result.tiles[0].truncated).toEqual(false);
+            expect(result.tiles[0].appliedLimit).toEqual(null);
+            expect(result.tiles[0].requestedLimit).toEqual(null);
             expect(result.tiles[1].error).toBeUndefined();
             expect(result.tiles[1].rowCount).toEqual(1);
+            expect(result.tiles[1].truncated).toEqual(false);
+            expect(result.tiles[1].appliedLimit).toEqual(500);
             expect(result.rowCount).toEqual(1);
+            expect(result.truncated).toEqual(false);
         });
 
         it('throws a ForbiddenError when no default project resolves', async () => {

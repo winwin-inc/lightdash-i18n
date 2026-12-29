@@ -7,7 +7,12 @@ import { readConfig } from '../config/store';
 import { setVerbose, logWarn, verboseLog } from '../lib/logger';
 import { executeToolCall, summarizeArgs } from '../mcp/callTool';
 import { createMcpClient } from '../mcp/client';
-import { pickTruncation } from '../render/detect';
+import {
+    isQueryTool,
+    pickReportedRowCount,
+    pickRows,
+    pickTruncation,
+} from '../render/detect';
 import type { CommandContext, McpClient, ToolCall, ToolResult } from '../types';
 
 /**
@@ -40,23 +45,71 @@ export type RunToolCommandOptions = {
 const closeQuietly = (client: McpClient): Promise<void> =>
     client.close().catch(() => undefined);
 
+/** 从 ToolCall 入参里防御性读请求行数：query 用 args.limit，query flat 用 vizConfig.limit */
+const requestedLimitOf = (call: ToolCall): number | null => {
+    if (typeof call.args.limit === 'number') return call.args.limit;
+    const vizConfig =
+        typeof call.args.vizConfig === 'object' && call.args.vizConfig !== null
+            ? (call.args.vizConfig as Record<string, unknown>)
+            : null;
+    if (vizConfig === null) return null;
+    return typeof vizConfig.limit === 'number' ? vizConfig.limit : null;
+};
+
+/** truncated=true 文案尾部补「（请求 X 行 / 生效上限 Y 行）」；未知部分省略，全未知为空串 */
+const limitSuffix = (
+    requestedLimit: number | null,
+    appliedLimit: number | null,
+): string => {
+    const parts: string[] = [];
+    if (requestedLimit !== null) parts.push(`请求 ${requestedLimit} 行`);
+    if (appliedLimit !== null) parts.push(`生效上限 ${appliedLimit} 行`);
+    return parts.length > 0 ? `（${parts.join(' / ')}）` : '';
+};
+
 /**
- * 查询类结果被服务端截断时 stderr 告警（--quiet 关闭，与 --page-size 截断告警同一约定）：
- * 默认 limit 500、且 effectiveLimit 还受服务端行数/单元格上限约束，`--out` 只是把
- * 截断后的行写盘、不解除上限——不提示的话很容易把截断结果当成完整结论。
+ * 查询类结果截断告警（stderr only，不改 stdout 数据格式与退出码）：
+ * - 服务端明确 truncated=true：沿用既有文案，并按服务端带回的 requestedLimit /
+ *   appliedLimit 补「（请求 X 行 / 生效上限 Y 行）」（缺失部分省略）；
+ * - 服务端没带 truncated 元数据（老版本 query flat 只回裸 CSV）：查询类工具一律提醒
+ *   「无法确认结果是否完整」——没有元数据不等于没截断，默认 limit 500、且
+ *   effectiveLimit 还受服务端行数/单元格上限约束，`--out` 只是把截断后的行写盘；
+ * - 服务端明确 truncated=false：信任服务端，不告警。
+ * 注意：--quiet 不再关闭本告警（截断是正确性信号，不是闲聊）；quiet 仍按原样
+ * 关闭 rows 摘要等 info 级提示（lib/logger.ts / cli/output.ts 行为不变）。
  */
-const warnIfTruncated = (
-    tool: string,
-    result: ToolResult,
-    ctx: CommandContext,
-): void => {
-    if (ctx.options.quiet) return;
+const warnIfTruncated = (call: ToolCall, result: ToolResult): void => {
     const info = pickTruncation(result);
-    if (info === null || !info.truncated) return;
-    const count = info.rowCount === null ? '' : `（返回 ${info.rowCount} 行已达上限）`;
+    if (info !== null) {
+        if (!info.truncated) return;
+        const count =
+            info.rowCount === null ? '' : `（返回 ${info.rowCount} 行已达上限）`;
+        const suffix = limitSuffix(info.requestedLimit, info.appliedLimit);
+        logWarn(
+            `${call.tool} 结果已截断${count}，不是完整结果；--out / --csv 导出的同样是截断后的数据。请缩小筛选范围、分批查询，或核对 --limit 与服务端上限${suffix}`,
+        );
+        return;
+    }
+    if (!isQueryTool(call.tool)) return;
+    // 行数优先取服务端带回的 rowCount（如 run_dashboard_tiles 的 payload 带 rowCount 但无
+    // truncated，本地把整个对象当 1 行会误导）；没有再本地解析，坏 CSV 交给渲染层按
+    // PARSE_ERROR 报，这里吞掉
+    let rowCount = pickReportedRowCount(result);
+    if (rowCount === null) {
+        try {
+            const picked = pickRows(result);
+            rowCount = picked.rows?.length ?? null;
+        } catch {
+            rowCount = null;
+        }
+    }
+    const requested = requestedLimitOf(call);
+    const parts: string[] = [];
+    if (rowCount !== null) parts.push(`返回 ${rowCount} 行`);
+    if (requested !== null) parts.push(`请求上限 ${requested} 行`);
+    const counts = parts.length > 0 ? `（${parts.join('，')}）` : '';
     logWarn(
-        `${tool} 结果已截断${count}，不是完整结果；--out / --csv 导出的同样是截断后的数据。`
-        + '请缩小筛选范围、分批查询，或核对 --limit 与服务端上限',
+        `${call.tool} 服务端未返回截断元数据，无法确认结果是否完整${counts}；请核对 --limit 与服务端上限，或缩小筛选范围分批查询。`,
     );
 };
 
@@ -155,7 +208,7 @@ export const runToolCommand = async (
                 runOptions?.transformResult !== undefined
                     ? runOptions.transformResult(result)
                     : result;
-            warnIfTruncated(call.tool, finalResult, ctx);
+            warnIfTruncated(call, finalResult);
             const renderCtx: CommandContext = { ...ctx, credentials };
             if (multi) {
                 collected.push({ tool: call.tool, result: finalResult });

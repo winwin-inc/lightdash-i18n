@@ -124,6 +124,8 @@ export function createAsyncQueryMethods(
         queryUuid: string;
         rows: unknown[];
         columns: unknown;
+        requestedLimit: number | null;
+        appliedLimit: number;
         executeResult: ApiExecuteAsyncMetricQueryResults;
     }> {
         const normalizedQuery = normalizeMetricQueryRequest(partialBody.query);
@@ -131,6 +133,14 @@ export function createAsyncQueryMethods(
             ...normalizedQuery,
             limit: clampLimit(normalizedQuery.limit, maxLimit),
         };
+        // 记录调用方原始 limit（有限正数才视为有效），供工具结果标记是否被钳制
+        const rawLimit = partialBody.query.limit;
+        const requestedLimit =
+            typeof rawLimit === 'number' &&
+            Number.isFinite(rawLimit) &&
+            rawLimit > 0
+                ? rawLimit
+                : null;
         const body: ExecuteAsyncMetricQueryRequestParams = {
             context: partialBody.context,
             invalidateCache: partialBody.invalidateCache,
@@ -163,6 +173,8 @@ export function createAsyncQueryMethods(
                     queryUuid,
                     rows: [],
                     columns: {},
+                    requestedLimit,
+                    appliedLimit: limitedQuery.limit,
                     executeResult,
                 };
             }
@@ -178,6 +190,8 @@ export function createAsyncQueryMethods(
                     queryUuid,
                     rows: mergedPage.rows,
                     columns: mergedPage.columns,
+                    requestedLimit,
+                    appliedLimit: limitedQuery.limit,
                     executeResult,
                 };
             }
