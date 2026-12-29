@@ -33,6 +33,7 @@ import type { LightdashRestClient } from '../rest/lightdashRest';
 import { resolveCoreToolsProjectUuid } from './coreToolsContext';
 import { registerToolTyped } from './registerToolTyped';
 import { buildMetricQueryToolResult } from './tools/metricQueryToolResult';
+import { withLimitNote } from './tools/registerQueryTools';
 
 const metricQueryValueFormatSchema = z.enum(['raw', 'formatted']).optional();
 
@@ -42,7 +43,12 @@ const runSavedChartParams = {
     dashboardUuid: z.string().optional(),
     versionUuid: z.string().optional(),
     parameters: z.any().optional(),
-    limit: z.number().optional(),
+    limit: z
+        .number()
+        .optional()
+        .describe(
+            '单次返回行数上限（默认 500）。超过运行时上限会被钳制为该上限，并在 structuredContent.truncated=true 标记结果可能被截断。',
+        ),
     pageSize: z.number().optional(),
     maxPollAttempts: z.number().optional(),
     pollIntervalMs: z.number().optional(),
@@ -91,7 +97,12 @@ const listChartsParams = {
 const runDashboardTilesParams = {
     projectUuid: z.string().optional(),
     dashboardUuid: z.string(),
-    limitPerTile: z.number().optional(),
+    limitPerTile: z
+        .number()
+        .optional()
+        .describe(
+            '每个磁贴的单次返回行数上限（默认 200）。超过运行时上限会被钳制为该上限；每个磁贴与顶层 payload 都回报 rowCount / requestedLimit / appliedLimit / truncated。',
+        ),
     full: z.boolean().optional(),
 } satisfies ZodRawShape;
 
@@ -330,9 +341,12 @@ export function registerExtensionTools(
         server,
         'tool-call',
         'run_saved_chart',
-        strictMode
+        withLimitNote(
+            strictMode
             ? '按已保存图表跑数；可用 parameters 传筛选（如年份、区域）。limit 会按环境上限自动封顶。可选 projectUuid；省略时与核心工具一致。强制看板模式：固定走看板图表接口（/query/dashboard-chart），该接口不支持 versionUuid，传入的 versionUuid 会被忽略；查数前必须解析出 dashboardUuid（未传时按 chartUuid 反查关联看板：唯一则自动使用，多个返回 status=dashboard_selection_required 让调用方选择，0 个按“是否已配置看板”阻断），不会执行查询。'
             : '按已保存图表跑数；可用 parameters 传筛选（如年份、区域）。limit 会按环境上限自动封顶。可选 projectUuid；省略时与核心工具一致。可选 dashboardUuid；未传且需要看板上下文时：反查有候选则自动选用并查数（多个时取排序后第一个，返回 resolvedDashboardContext 含 candidates）；0 个候选才返回 status=dashboard_selection_required 空列表。',
+            config.maxLimit,
+        ),
         runSavedChartParams,
         async (args) => {
             const apiKey = resolveExtensionApiKey(config);
@@ -612,9 +626,12 @@ export function registerExtensionTools(
         server,
         'tool-call',
         'run_dashboard_tiles',
-        strictMode
+        withLimitNote(
+            strictMode
             ? '批量执行看板内可运行磁贴（saved_chart）。sql_chart 与非查询磁贴会跳过并返回说明。强制看板模式：看板不可访问（403 / 404）时整批阻断，不会执行任何磁贴，而是返回 status=dashboard_permission_required / dashboard_not_found 与对应 action。'
             : '批量执行看板内可运行磁贴（saved_chart）。sql_chart 与非查询磁贴会跳过并返回说明。',
+            config.maxLimit,
+        ),
         runDashboardTilesParams,
         async (args) => {
             const apiKey = resolveExtensionApiKey(config);

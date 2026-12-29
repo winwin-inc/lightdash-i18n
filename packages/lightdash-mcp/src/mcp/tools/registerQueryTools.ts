@@ -239,7 +239,7 @@ function withStrictModeDescription(
  * 与 structuredContent 的 rowCount / truncated 字段呼应，
  * 避免调用方直接对返回行求和导致低估。
  */
-function withLimitNote(description: string, maxLimit: number): string {
+export function withLimitNote(description: string, maxLimit: number): string {
     return `${description}\n行数上限：单次最多 ${maxLimit} 行；structuredContent 返回 rowCount/requestedLimit/appliedLimit/truncated，truncated=true 表示已达上限、可能还有未返回数据——不要直接对返回行求和，请服务端聚合或分段查询。`;
 }
 
