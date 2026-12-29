@@ -33,8 +33,14 @@ export const tableVizConfigSchema = z
 
         limit: z
             .number()
+            // 0 / 负数不是合法行数：缺省请传 null（服务端按上限封顶），
+            // 否则会被 getValidAiQueryLimit 当成「未传」而静默取上限
+            .int()
+            .min(1)
             .nullable()
-            .describe('The maximum number of rows in the table.'),
+            .describe(
+                'The maximum number of rows in the table (positive integer, or null to use the server limit).',
+            ),
     })
     .describe(
         'Configuration file for generating a table from a query with metrics and dimensions',
