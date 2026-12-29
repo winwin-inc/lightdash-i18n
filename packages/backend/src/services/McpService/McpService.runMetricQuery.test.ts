@@ -281,6 +281,24 @@ describe('McpService run_metric_query handler', () => {
         expect(call.csvLimit).toEqual(10);
     });
 
+    it('treats a non-positive limit as omitted: requestedLimit=null and runs at the cap', async () => {
+        const { tool, runMetricQuery } = buildServiceWithTools();
+
+        const result = await tool.handler(buildArgs(0), buildContext());
+
+        // 0 不是有效请求：按「未传」交给共享实现（vizConfig.limit → null），
+        // 不会抛错也不会把 LIMIT 0 / 负数带进 SQL；与 v1 网关口径一致
+        const call = runMetricQuery.mock.calls[0][0];
+        expect(call.metricQuery.limit).toEqual(1000);
+        expect(call.csvLimit).toEqual(1000);
+        expect(result.structuredContent).toEqual({
+            rowCount: 2,
+            requestedLimit: null,
+            appliedLimit: 1000,
+            truncated: false,
+        });
+    });
+
     it('returns the csv text block unchanged plus structuredContent, and appends the note only when truncated', async () => {
         // 未截断：2 行 < appliedLimit 10
         const { tool, runMetricQuery } = buildServiceWithTools();

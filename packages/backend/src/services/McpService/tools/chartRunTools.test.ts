@@ -530,6 +530,38 @@ describe('registerChartRunTools', () => {
             expect(second.truncated).toEqual(false);
         });
 
+        it('counts table calculations in the cell budget so appliedLimit mirrors the executed query', async () => {
+            const { registry, registered } = buildRegistry();
+            // 2 列（维度 + 指标）+ 1 个表计算 = 3 列；单元格预算 30 → 行数上限 10，
+            // 先于 rowLimit（默认 500）生效——与 ProjectService.metricQueryWithLimit 同口径
+            const chart = buildChart();
+            chart.metricQuery.tableCalculations = [
+                { name: 'calc', displayName: 'Calc', sql: '1' },
+            ];
+            const { deps, runMetricQuery } = buildDeps({
+                contextProjectUuid: 'project-uuid',
+                charts: [chart],
+            });
+            (deps.lightdashConfig.query as AnyType).csvCellsLimit = 30;
+            registerChartRunTools(registry, deps);
+
+            const raw = await registered[0].handler(
+                { savedChartUuid: 'chart-uuid' },
+                buildContext(),
+            );
+            const parsed = parseResult(raw);
+
+            // rowLimit 仍走 metricQuery.limit；单元格上限通过 csvLimit 下发，
+            // 由 ProjectService.metricQueryWithLimit 覆盖为实际 SQL LIMIT
+            const call = runMetricQuery.mock.calls[0][0];
+            expect(call.metricQuery.limit).toEqual(500);
+            expect(call.csvLimit).toEqual(10);
+            expect(parsed.requestedLimit).toEqual(null);
+            expect(parsed.appliedLimit).toEqual(10);
+            // structuredContent 与 JSON 文本同源（与 run_metric_query 契约一致）
+            expect(raw.structuredContent).toEqual(parsed);
+        });
+
         it('throws when the chart belongs to another project', async () => {
             const { registry, registered } = buildRegistry();
             const { deps } = buildDeps({

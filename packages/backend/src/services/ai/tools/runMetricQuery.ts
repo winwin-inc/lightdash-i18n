@@ -114,9 +114,12 @@ export const runRunMetricQueryDetailed = async (
 ): Promise<RunMetricQueryDetailedResult> => {
     const vizTool = toolRunMetricQueryArgsSchemaTransformed.parse(toolArgs);
 
-    // 调用方显式请求的行数（未传 / null 记为 null，供 structuredContent 回报）
+    // 调用方显式请求的行数：只有有限正数才算显式请求，其余记为 null
+    // （与 v1 网关 normalizeMetricQueryRequest 口径一致，供 structuredContent 回报）
     const requestedLimit =
-        typeof vizTool.vizConfig.limit === 'number'
+        typeof vizTool.vizConfig.limit === 'number' &&
+        Number.isFinite(vizTool.vizConfig.limit) &&
+        vizTool.vizConfig.limit > 0
             ? vizTool.vizConfig.limit
             : null;
 

@@ -727,20 +727,27 @@ export class McpService extends BaseService {
                 // requestedLimit 必须是裁剪前的原始值，否则客户端会看到
                 // 「请求 1000 行 / 生效上限 1000 行」这种误导信息
                 const rawRequestedLimit = argsWithProject.vizConfig?.limit;
+                // 只有有限正数才算显式请求（与 v1 网关口径一致）；0 / 负数按「未传」处理
                 const requestedLimit =
-                    typeof rawRequestedLimit === 'number'
+                    typeof rawRequestedLimit === 'number' &&
+                    Number.isFinite(rawRequestedLimit) &&
+                    rawRequestedLimit > 0
                         ? rawRequestedLimit
                         : null;
+                const limitForSharedImpl =
+                    requestedLimit === null
+                        ? null
+                        : Math.min(requestedLimit, maxQueryLimit);
                 const toolArgsForSharedImpl =
-                    requestedLimit !== null && requestedLimit > maxQueryLimit
-                        ? {
+                    limitForSharedImpl === rawRequestedLimit
+                        ? argsWithProject
+                        : {
                               ...argsWithProject,
                               vizConfig: {
                                   ...argsWithProject.vizConfig,
-                                  limit: maxQueryLimit,
+                                  limit: limitForSharedImpl,
                               },
-                          }
-                        : argsWithProject;
+                          };
 
                 let detail: RunMetricQueryDetailedResult;
                 try {
