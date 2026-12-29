@@ -1,5 +1,6 @@
 import {
     Account,
+    AI_DEFAULT_MAX_QUERY_LIMIT,
     AnyType,
     ApiKeyAccount,
     CatalogFilter,
@@ -51,7 +52,10 @@ import { wrapSentryTransaction } from '../../utils';
 import { VERSION } from '../../version';
 import { runFindExplores } from '../ai/tools/findExplores';
 import { runFindFields } from '../ai/tools/findFields';
-import { runRunMetricQuery } from '../ai/tools/runMetricQuery';
+import {
+    RunMetricQueryDetailedResult,
+    runRunMetricQueryDetailed,
+} from '../ai/tools/runMetricQuery';
 import { runSearchFieldValues } from '../ai/tools/searchFieldValues';
 import {
     FindExploresFn,
@@ -630,7 +634,11 @@ export class McpService extends BaseService {
         this.registerMcpTool(
             McpToolName.RUN_METRIC_QUERY,
             {
-                description: toolRunMetricQueryArgsSchema.description,
+                description: `${toolRunMetricQueryArgsSchema.description}
+行数上限：单次最多 ${
+                    this.lightdashConfig.ai?.copilot?.maxQueryLimit ??
+                    AI_DEFAULT_MAX_QUERY_LIMIT
+                } 行（AI_COPILOT_MAX_QUERY_LIMIT）；structuredContent 返回 rowCount/requestedLimit/appliedLimit/truncated，truncated=true 表示已达上限、可能还有未返回数据——不要直接对返回行求和，请服务端聚合或分段查询。`,
                 inputSchema: this.getMcpCompatibleSchema(
                     // 强制看板模式：schema 增加可选 dashboardUuid（非 strict 保持原 schema）
                     this.lightdashConfig.mcp?.dashboardStrict === true
@@ -713,19 +721,52 @@ export class McpService extends BaseService {
                         dashboardContextForQuery,
                     );
 
-                let result: string;
+                const { maxQueryLimit } = this.lightdashConfig.ai.copilot;
+                // MCP 路径预裁剪：显式传了超过上限的 limit 时不再向上抛错
+                // （AI agent 路径保持抛错），按上限执行。回报给调用方的
+                // requestedLimit 必须是裁剪前的原始值，否则客户端会看到
+                // 「请求 1000 行 / 生效上限 1000 行」这种误导信息
+                const rawRequestedLimit = argsWithProject.vizConfig?.limit;
+                // 只有有限正数才算显式请求（与 v1 网关口径一致）；0 / 负数按「未传」处理
+                const requestedLimit =
+                    typeof rawRequestedLimit === 'number' &&
+                    Number.isFinite(rawRequestedLimit) &&
+                    rawRequestedLimit > 0
+                        ? rawRequestedLimit
+                        : null;
+                const limitForSharedImpl =
+                    requestedLimit === null
+                        ? null
+                        : Math.min(requestedLimit, maxQueryLimit);
+                const toolArgsForSharedImpl =
+                    limitForSharedImpl === rawRequestedLimit
+                        ? argsWithProject
+                        : {
+                              ...argsWithProject,
+                              vizConfig: {
+                                  ...argsWithProject.vizConfig,
+                                  limit: limitForSharedImpl,
+                              },
+                          };
+
+                let detail: RunMetricQueryDetailedResult;
                 try {
-                    result = await runRunMetricQuery(
+                    // 与 ProjectService.metricQueryWithLimit 同口径：
+                    // csvCellsLimit 缺省回落 100000，保证 appliedLimit 永不
+                    // 与 SQL 实际执行的行数上限背离
+                    const cellsLimit =
+                        this.lightdashConfig.query?.csvCellsLimit || 100000;
+                    detail = await runRunMetricQueryDetailed(
                         {
                             getExplore,
                             runMiniMetricQuery,
-                            maxLimit:
-                                this.lightdashConfig.ai.copilot.maxQueryLimit,
+                            maxLimit: maxQueryLimit,
+                            csvCellsLimit: cellsLimit,
                         },
                         // 共享实现会用含 `type` 的原始 schema 再 parse；MCP
                         // 下发的 inputSchema 已剥掉该键，这里补回来
                         withToolDiscriminator(
-                            argsWithProject,
+                            toolArgsForSharedImpl,
                             McpToolName.RUN_METRIC_QUERY,
                         ),
                     );
@@ -746,13 +787,36 @@ export class McpService extends BaseService {
                     throw error;
                 }
 
+                const reported = {
+                    rowCount: detail.rowCount,
+                    requestedLimit,
+                    appliedLimit: detail.appliedLimit,
+                    truncated: detail.truncated,
+                };
+
+                // truncated 时在 CSV 文本块后追加一个中文提示块，避免客户端
+                // 把部分结果当全集直接求和/计数
+                const truncationNote = reported.truncated
+                    ? `⚠️ 结果可能不完整：已达到单次查询行数上限（${
+                          reported.requestedLimit === null
+                              ? '未指定 limit'
+                              : `请求 ${reported.requestedLimit} 行`
+                      }，实际生效上限 ${reported.appliedLimit} 行，返回 ${
+                          reported.rowCount
+                       } 行）。对返回行直接求和或计数会低估；请改为服务端按目标维度聚合，或按互斥条件（如指标区间）分段查询后合并。`
+                    : null;
+
                 return {
                     content: [
                         {
                             type: 'text',
-                            text: result,
+                            text: detail.text,
                         },
+                        ...(truncationNote
+                            ? [{ type: 'text' as const, text: truncationNote }]
+                            : []),
                     ],
+                    structuredContent: reported,
                 };
             },
         );
@@ -1212,7 +1276,7 @@ export class McpService extends BaseService {
 
         const runMiniMetricQuery: RunMiniMetricQueryFn = async (
             metricQuery,
-            maxLimit,
+            _maxLimit,
             additionalMetrics,
         ) =>
             this.projectService.runMetricQuery({
@@ -1223,7 +1287,11 @@ export class McpService extends BaseService {
                     additionalMetrics: additionalMetrics ?? [],
                 },
                 exploreName: metricQuery.exploreName,
-                csvLimit: maxLimit,
+                // 用调用方（已通过 getValidAiQueryLimit 校验/裁剪）的 limit
+                // 作为 csvLimit：ProjectService.metricQueryWithLimit 仍会按
+                // csvCellsLimit 换算列数上限。若沿用 maxLimit 会把调用方请求
+                // 的小 limit 静默放大到上限（bug 修复）
+                csvLimit: metricQuery.limit,
                 context: QueryExecutionContext.MCP,
                 chartUuid: undefined,
                 dashboardContext,

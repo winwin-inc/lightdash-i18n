@@ -34,18 +34,38 @@ type Dependencies = {
     getExplore: GetExploreFn;
     runMiniMetricQuery: RunMiniMetricQueryFn;
     maxLimit: number;
+    /**
+     * 单元格数预算（lightdashConfig.query.csvCellsLimit）：与
+     * `ProjectService.metricQueryWithLimit` 一致地按列数换算行数上限。
+     * 缺省时（AI agent 路径不传）不对 `query.limit` 再做单元格裁剪。
+     */
+    csvCellsLimit?: number;
+};
+
+/**
+ * runRunMetricQueryDetailed 的返回：`text` 与共享实现的文本输出完全一致，
+ * 其余字段用于 MCP structuredContent 回报行数与截断状态。
+ */
+export type RunMetricQueryDetailedResult = {
+    text: string;
+    rowCount: number;
+    /**
+     * 调用方请求的行数，按本函数**实际收到的 args** 计算（未传/null 记为
+     * null）。MCP handler 会先对超限 limit 预裁剪再传入，并在返回的
+     * structuredContent 里把该字段覆盖为裁剪前的原始值，因此两者仅在 MCP
+     * 超限路径上可能不同；AI agent 路径二者恒一致。
+     */
+    requestedLimit: number | null;
+    appliedLimit: number;
+    truncated: boolean;
 };
 
 const validateVizTool = (
-vizTool: ToolRunMetricQueryArgsTransformed,
-explore: Explore,
+    vizTool: ToolRunMetricQueryArgsTransformed,
+    explore: Explore,
 ) => {
     const filterRules = getTotalFilterRules(vizTool.filters);
-    validateFieldEntityType(
-        explore,
-        vizTool.vizConfig.dimensions,
-        'dimension',
-    );
+    validateFieldEntityType(explore, vizTool.vizConfig.dimensions, 'dimension');
     validateFieldEntityType(
         explore,
         vizTool.vizConfig.metrics,
@@ -80,16 +100,28 @@ explore: Explore,
     );
 };
 /**
- * Native implementation of the run metric query tool.
+ * Native implementation of the run metric query tool, returning the text
+ * output together with row count / truncation metadata.
  *
- * It is shared between the AI agent (through the AI SDK wrapper below) and
- * the MCP server, which calls it directly so that errors are not swallowed.
+ * It is shared between the AI agent (through the AI SDK wrapper below, which
+ * only consumes `text`) and the MCP server, which also surfaces the metadata
+ * as structuredContent so that errors are not swallowed and truncation is
+ * not silent.
  */
-export const runRunMetricQuery = async (
-    { getExplore, runMiniMetricQuery, maxLimit }: Dependencies,
+export const runRunMetricQueryDetailed = async (
+    { getExplore, runMiniMetricQuery, maxLimit, csvCellsLimit }: Dependencies,
     toolArgs: unknown,
-): Promise<string> => {
+): Promise<RunMetricQueryDetailedResult> => {
     const vizTool = toolRunMetricQueryArgsSchemaTransformed.parse(toolArgs);
+
+    // 调用方显式请求的行数：只有有限正数才算显式请求，其余记为 null
+    // （与 v1 网关 normalizeMetricQueryRequest 口径一致，供 structuredContent 回报）
+    const requestedLimit =
+        typeof vizTool.vizConfig.limit === 'number' &&
+        Number.isFinite(vizTool.vizConfig.limit) &&
+        vizTool.vizConfig.limit > 0
+            ? vizTool.vizConfig.limit
+            : null;
 
     const explore = await getExplore({
         exploreName: vizTool.vizConfig.exploreName,
@@ -107,14 +139,34 @@ export const runRunMetricQuery = async (
         ),
     });
 
+    // 与 ProjectService.metricQueryWithLimit 完全对齐：按
+    // 「列数 = 维度 + 指标 + 转换后的表计算」换算单元格预算下的行数上限
+    const numberColumns =
+        query.dimensions.length +
+        query.metrics.length +
+        query.tableCalculations.length;
+    const appliedLimit =
+        csvCellsLimit === undefined
+            ? query.limit
+            : Math.min(query.limit, Math.floor(csvCellsLimit / numberColumns));
+
     const results = await runMiniMetricQuery(
         query,
         maxLimit,
         populateCustomMetricsSQL(vizTool.customMetrics, explore),
     );
 
-    if (results.rows.length === 0) {
-        return NO_RESULTS_RETRY_PROMPT;
+    const rowCount = results.rows.length;
+    const truncated = rowCount >= appliedLimit;
+
+    if (rowCount === 0) {
+        return {
+            text: NO_RESULTS_RETRY_PROMPT,
+            rowCount,
+            requestedLimit,
+            appliedLimit,
+            truncated,
+        };
     }
 
     const fieldIds = results.rows[0] ? Object.keys(results.rows[0]) : [];
@@ -127,17 +179,32 @@ export const runRunMetricQuery = async (
         return getItemLabelWithoutTableName(item);
     });
 
-    const rows = results.rows.map((row) =>
+    const csvRows = results.rows.map((row) =>
         CsvService.convertRowToCsv(row, results.fields, true, fieldIds),
     );
 
-    const csv = stringify(rows, {
+    const csv = stringify(csvRows, {
         header: true,
         columns: csvHeaders,
     });
 
-    return serializeData(csv, 'csv');
+    return {
+        text: serializeData(csv, 'csv'),
+        rowCount,
+        requestedLimit,
+        appliedLimit,
+        truncated,
+    };
 };
+
+/**
+ * Text-only wrapper around `runRunMetricQueryDetailed`, kept for the AI
+ * agent path (behaviour unchanged, including throwing on over-limit).
+ */
+export const runRunMetricQuery = async (
+    deps: Dependencies,
+    toolArgs: unknown,
+): Promise<string> => (await runRunMetricQueryDetailed(deps, toolArgs)).text;
 
 export const getRunMetricQuery = ({
     getExplore,

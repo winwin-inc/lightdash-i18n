@@ -2,6 +2,33 @@
 
 > 本包版本独立于主站产品版本。与主站 `CHANGELOG.md` 并列于仓库根目录；主站日志不再收录 MCP 专用变更。
 
+## v2.6.0 (2026-12-29)
+
+> 本版主题：**查询类工具的行数上限全面可见**。功能代码与 v2.5.10 一致，本版补齐 chart 类工具的参数说明；
+> 次版本号升至 2.6 以标记「截断不再静默」这一行为契约（`structuredContent` 四字段）正式稳定。
+
+-   **文档 / 描述**
+    -   `run_saved_chart` 的 `limit`、`run_dashboard_tiles` 的 `limitPerTile` 补参数描述（默认值、超限钳制、
+        `structuredContent.truncated` 标记），两个工具描述追加单次行数上限说明（运行时 `LIGHTDASH_MAX_LIMIT`）
+    -   `pageSize` 描述修正：不止 `run_metric_query`，`run_saved_chart` 同样提供；后端上限 2500 为默认值
+        （`LIGHTDASH_QUERY_MAX_PAGE_SIZE` 可覆盖）
+
+## v2.5.10 (2026-12-29)
+
+-   **工程**
+    -   与 v2.5.9 代码内容一致（查询结果截断不再静默，见下条）。v2.5.9 的 tag 误打在 `fix/bugs` 线上，
+        其镜像内置的 `@lightdash/common` 落后于 `dev`；v2.5.10 从 `dev` 打，`common` 与主站 v2.9.1 一致。
+        部署请使用 v2.5.10，v2.5.9 不上线
+
+## v2.5.9 (2026-12-29)
+
+> 本版主题：**查询结果截断不再静默**。基于 2.5.8；上限值本身不变（`LIGHTDASH_MAX_LIMIT` 默认 5000，由部署 ConfigMap 决定），本版只负责把截断"报出来"。
+
+-   **修复**
+    -   `run_metric_query` / `run_semantic_metric_query` 的 `structuredContent` 新增 `rowCount` / `requestedLimit` / `appliedLimit` / `truncated`（= 返回行数 ≥ 实际生效上限），`full` 与非 `full` 模式都带；`truncated=true` 时在 `content` 末尾追加一条中文提示块（CSV 首块逐字节不变）。背景：网关按 `LIGHTDASH_MAX_LIMIT` 静默 clamp `limit`，实测 `limit=20000` 只回 5000 行且无任何标记，调用方直接对返回行求和会低估
+    -   `run_dashboard_tiles` 每个磁贴与顶层同样回报 `requestedLimit` / `appliedLimit` / `truncated`（顶层 `truncated` = 任一磁贴达到上限）；`run_saved_chart` 补传 `requestedLimit` / `appliedLimit`
+    -   `limit` / `pageSize` 参数描述与工具描述写入运行时上限；`pageSize` 注明是异步轮询的每页行数（后端默认上限 2500），不改变总行数
+
 ## v2.5.3 (2026-11-02)
 
 -   **调优**

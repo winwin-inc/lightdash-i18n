@@ -63,6 +63,10 @@ type ChartRunResult = {
     rows: Record<string, AnyType>[];
     rowCount: number;
     truncated: boolean;
+    /** 实际生效的行数上限（默认值 / maxQueryLimit / 单元格预算裁剪之后） */
+    appliedLimit: number;
+    /** 调用方请求的行数（未传/null 记为 null，unified v2 契约） */
+    requestedLimit: number | null;
 };
 
 type DashboardTileRunResult = {
@@ -72,6 +76,11 @@ type DashboardTileRunResult = {
     columns: QueryColumn[];
     rows: Record<string, AnyType>[];
     rowCount: number;
+    truncated: boolean;
+    /** 成功执行：实际生效上限；失败磁贴：null */
+    appliedLimit: number | null;
+    /** 调用方请求的行数（失败磁贴同样回报） */
+    requestedLimit: number | null;
     error?: string;
 };
 
@@ -81,7 +90,11 @@ type DashboardTileRunResult = {
  */
 type DashboardTileRunOutcome = DashboardTileRunResult | CallToolResult;
 
-const runSavedChartArgsSchema = {
+/**
+ * `limit` 描述需要真实的服务端行数上限（ai.copilot.maxQueryLimit），而 deps
+ * 只在 registerChartRunTools 内可用，因此 schema 用工厂按上限生成。
+ */
+const buildRunSavedChartArgsSchema = (maxLimit: number) => ({
     savedChartUuid: z
         .string()
         .describe('UUID (or slug) of the saved chart to run.'),
@@ -95,7 +108,7 @@ const runSavedChartArgsSchema = {
         .min(1)
         .optional()
         .describe(
-            'Maximum number of rows to return. Defaults to 500 and is capped by the server query limit.',
+            `Maximum number of rows to return. Defaults to ${DEFAULT_QUERY_LIMIT} and is capped at ${maxLimit} (server query limit). Results report rowCount/requestedLimit/appliedLimit/truncated in structuredContent.`,
         ),
     valueFormat: z
         .enum(['raw', 'formatted'])
@@ -103,7 +116,7 @@ const runSavedChartArgsSchema = {
         .describe(
             "Cell value format: 'raw' returns the underlying value, 'formatted' returns the display-formatted value. Defaults to 'raw'.",
         ),
-};
+});
 
 /** 强制看板模式：run_saved_chart 增加可选 dashboardUuid 参数（非 strict 时不加） */
 const dashboardUuidStrictParamSchema = z
@@ -113,7 +126,7 @@ const dashboardUuidStrictParamSchema = z
         '强制看板模式：本次查询关联的看板 UUID。未传时按 chartUuid 反查关联看板（唯一则自动使用；多个返回 status=dashboard_selection_required；一个都没有返回 dashboard_configuration_required）。',
     );
 
-const runDashboardTilesArgsSchema = {
+const buildRunDashboardTilesArgsSchema = (maxLimit: number) => ({
     dashboardUuid: z
         .string()
         .describe('UUID (or slug) of the dashboard whose tiles will be run.'),
@@ -127,7 +140,7 @@ const runDashboardTilesArgsSchema = {
         .min(1)
         .optional()
         .describe(
-            'Maximum number of rows to return per tile. Defaults to 500 and is capped by the server query limit.',
+            `Maximum number of rows to return per tile. Defaults to ${DEFAULT_QUERY_LIMIT} and is capped at ${maxLimit} (server query limit). Each tile and the top-level payload report rowCount/requestedLimit/appliedLimit/truncated.`,
         ),
     valueFormat: z
         .enum(['raw', 'formatted'])
@@ -135,7 +148,7 @@ const runDashboardTilesArgsSchema = {
         .describe(
             "Cell value format: 'raw' returns the underlying value, 'formatted' returns the display-formatted value. Defaults to 'raw'.",
         ),
-};
+});
 
 /**
  * Computes the row limit to apply, capped by the server side query limit.
@@ -150,8 +163,21 @@ const resolveRowLimit = (
 };
 
 /**
+ * 调用方请求的行数：只有有限正数才算显式请求，其余（未传 / null / 0 / 负数）记为 null，
+ * 与 v1 网关 normalizeMetricQueryRequest 的口径一致。
+ */
+const toRequestedLimit = (
+    limit: number | undefined | null,
+): number | null =>
+    typeof limit === 'number' && Number.isFinite(limit) && limit > 0
+        ? limit
+        : null;
+
+/**
  * Mirrors the cell limit applied by `ProjectService.runMetricQuery` so that
  * the reported truncation state matches the executed query.
+ * 列数口径与 `ProjectService.metricQueryWithLimit` 完全一致：维度 + 指标 + 表计算
+ * （漏算表计算会让 appliedLimit 偏大、truncated 在真实上限处仍为 false）。
  */
 const resolveEffectiveLimit = (
     deps: McpToolDeps,
@@ -159,7 +185,9 @@ const resolveEffectiveLimit = (
     metricQuery: MetricQuery,
 ): number => {
     const numberColumns =
-        metricQuery.dimensions.length + metricQuery.metrics.length;
+        metricQuery.dimensions.length +
+        metricQuery.metrics.length +
+        metricQuery.tableCalculations.length;
 
     if (numberColumns === 0) {
         return rowLimit;
@@ -233,6 +261,8 @@ const runChartQuery = async (
         rows,
         rowCount: rows.length,
         truncated: rows.length >= effectiveLimit,
+        appliedLimit: effectiveLimit,
+        requestedLimit: toRequestedLimit(limit),
     };
 };
 
@@ -285,6 +315,9 @@ const runDashboardTile = async (
             columns: result.columns,
             rows: result.rows,
             rowCount: result.rowCount,
+            truncated: result.truncated,
+            appliedLimit: result.appliedLimit,
+            requestedLimit: result.requestedLimit,
         };
     } catch (error) {
         // 严格模式：看板类 403/404 提升为整批结果（v1 对齐，已在执行的磁贴无法取消）
@@ -305,6 +338,9 @@ const runDashboardTile = async (
             columns: [],
             rows: [],
             rowCount: 0,
+            truncated: false,
+            appliedLimit: null,
+            requestedLimit: toRequestedLimit(limit),
             error:
                 error instanceof Error
                     ? error.message
@@ -321,6 +357,13 @@ export const registerChartRunTools = (
     deps: McpToolDeps,
 ): void => {
     const strict = isDashboardStrict(deps);
+    // 单次查询行数上限：注册时读取（与 resolveRowLimit 同口径），写进 limit 描述
+    const maxQueryLimit =
+        deps.lightdashConfig.ai?.copilot?.maxQueryLimit ?? DEFAULT_QUERY_LIMIT;
+    const runSavedChartArgsSchema =
+        buildRunSavedChartArgsSchema(maxQueryLimit);
+    const runDashboardTilesArgsSchema =
+        buildRunDashboardTilesArgsSchema(maxQueryLimit);
     // 看板上下文 guard（缓存共享）。strict 无条件 ensure；非 strict 时图表的
     // explore 需要看板上下文（sql_filter 引用 slug）或显式传 dashboardUuid
     // 才解析（v1 对齐）。
@@ -429,7 +472,7 @@ export const registerChartRunTools = (
                 throw error;
             }
 
-            return jsonToolResult({
+            const payload = {
                 savedChartUuid: chart.uuid,
                 name: chart.name,
                 projectUuid,
@@ -438,7 +481,11 @@ export const registerChartRunTools = (
                 rows: result.rows,
                 rowCount: result.rowCount,
                 truncated: result.truncated,
-            });
+                requestedLimit: result.requestedLimit,
+                appliedLimit: result.appliedLimit,
+            };
+            // 与 run_metric_query 同一契约：structuredContent 回传四字段
+            return { ...jsonToolResult(payload), structuredContent: payload };
         },
     );
 
@@ -513,6 +560,10 @@ export const registerChartRunTools = (
                         columns: [],
                         rows: [],
                         rowCount: 0,
+                        truncated: false,
+                        appliedLimit: null,
+                        requestedLimit:
+                            typeof limit === 'number' ? limit : null,
                         error: 'Tile does not reference a saved chart',
                     });
                 } else {
@@ -547,13 +598,16 @@ export const registerChartRunTools = (
                 0,
             );
 
-            return jsonToolResult({
+            const payload = {
                 dashboardUuid: dashboard.uuid,
                 name: dashboard.name,
                 projectUuid,
                 tiles,
                 rowCount,
-            });
+                // 任一磁贴达到行数上限即提示整批可能不完整（unified v2 契约）
+                truncated: tiles.some((tile) => tile.truncated),
+            };
+            return { ...jsonToolResult(payload), structuredContent: payload };
         },
     );
 };

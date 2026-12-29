@@ -27,11 +27,13 @@ import {
     slimSpace,
 } from '../lib/toolOutput';
 import { extractDashboardChartTiles } from '../lib/dashboardTiles';
+import { clampLimit } from '../lib/normalizeMetricQuery';
 import { getHttpRequestApiKey } from '../lib/requestContext';
 import type { LightdashRestClient } from '../rest/lightdashRest';
 import { resolveCoreToolsProjectUuid } from './coreToolsContext';
 import { registerToolTyped } from './registerToolTyped';
 import { buildMetricQueryToolResult } from './tools/metricQueryToolResult';
+import { withLimitNote } from './tools/registerQueryTools';
 
 const metricQueryValueFormatSchema = z.enum(['raw', 'formatted']).optional();
 
@@ -41,7 +43,12 @@ const runSavedChartParams = {
     dashboardUuid: z.string().optional(),
     versionUuid: z.string().optional(),
     parameters: z.any().optional(),
-    limit: z.number().optional(),
+    limit: z
+        .number()
+        .optional()
+        .describe(
+            '单次返回行数上限（默认 500）。超过运行时上限会被钳制为该上限，并在 structuredContent.truncated=true 标记结果可能被截断。',
+        ),
     pageSize: z.number().optional(),
     maxPollAttempts: z.number().optional(),
     pollIntervalMs: z.number().optional(),
@@ -90,7 +97,12 @@ const listChartsParams = {
 const runDashboardTilesParams = {
     projectUuid: z.string().optional(),
     dashboardUuid: z.string(),
-    limitPerTile: z.number().optional(),
+    limitPerTile: z
+        .number()
+        .optional()
+        .describe(
+            '每个磁贴的单次返回行数上限（默认 200）。超过运行时上限会被钳制为该上限；每个磁贴与顶层 payload 都回报 rowCount / requestedLimit / appliedLimit / truncated。',
+        ),
     full: z.boolean().optional(),
 } satisfies ZodRawShape;
 
@@ -329,9 +341,12 @@ export function registerExtensionTools(
         server,
         'tool-call',
         'run_saved_chart',
-        strictMode
+        withLimitNote(
+            strictMode
             ? '按已保存图表跑数；可用 parameters 传筛选（如年份、区域）。limit 会按环境上限自动封顶。可选 projectUuid；省略时与核心工具一致。强制看板模式：固定走看板图表接口（/query/dashboard-chart），该接口不支持 versionUuid，传入的 versionUuid 会被忽略；查数前必须解析出 dashboardUuid（未传时按 chartUuid 反查关联看板：唯一则自动使用，多个返回 status=dashboard_selection_required 让调用方选择，0 个按“是否已配置看板”阻断），不会执行查询。'
             : '按已保存图表跑数；可用 parameters 传筛选（如年份、区域）。limit 会按环境上限自动封顶。可选 projectUuid；省略时与核心工具一致。可选 dashboardUuid；未传且需要看板上下文时：反查有候选则自动选用并查数（多个时取排序后第一个，返回 resolvedDashboardContext 含 candidates）；0 个候选才返回 status=dashboard_selection_required 空列表。',
+            config.maxLimit,
+        ),
         runSavedChartParams,
         async (args) => {
             const apiKey = resolveExtensionApiKey(config);
@@ -346,6 +361,14 @@ export function registerExtensionTools(
             const pollIntervalMs =
                 (args.pollIntervalMs as number | undefined) ?? 500;
             const limit = (args.limit as number | undefined) ?? 500;
+            // 与 runMetricQueryUntilReady 一致：记录调用方原始 limit，供结果标记是否被钳制
+            const rawLimit = args.limit as number | undefined;
+            const requestedLimit =
+                typeof rawLimit === 'number' &&
+                Number.isFinite(rawLimit) &&
+                rawLimit > 0
+                    ? rawLimit
+                    : null;
             const chartUuid = args.chartUuid as string;
             const chart = await api.getSavedChart(apiKey, chartUuid);
             let resolvedDashboardContext:
@@ -480,6 +503,8 @@ export function registerExtensionTools(
                 queryUuid: result.queryUuid,
                 rows: result.rows,
                 columns: result.columns,
+                requestedLimit,
+                appliedLimit: clampLimit(limit, config.maxLimit),
                 executeResult: {
                     fields: result.fields,
                     warnings: result.warnings,
@@ -601,9 +626,12 @@ export function registerExtensionTools(
         server,
         'tool-call',
         'run_dashboard_tiles',
-        strictMode
+        withLimitNote(
+            strictMode
             ? '批量执行看板内可运行磁贴（saved_chart）。sql_chart 与非查询磁贴会跳过并返回说明。强制看板模式：看板不可访问（403 / 404）时整批阻断，不会执行任何磁贴，而是返回 status=dashboard_permission_required / dashboard_not_found 与对应 action。'
             : '批量执行看板内可运行磁贴（saved_chart）。sql_chart 与非查询磁贴会跳过并返回说明。',
+            config.maxLimit,
+        ),
         runDashboardTilesParams,
         async (args) => {
             const apiKey = resolveExtensionApiKey(config);
@@ -644,6 +672,16 @@ export function registerExtensionTools(
                 : [];
             const full = (args.full as boolean | undefined) ?? false;
             const limit = (args.limitPerTile as number | undefined) ?? 200;
+            // 与 run_metric_query 同一契约：每个磁贴回报 requestedLimit /
+            // appliedLimit / truncated（runDashboardChart 内部同样按
+            // clampLimit(limit, maxLimit) 钳制，这里用同一公式计算生效上限）
+            const requestedLimitPerTile =
+                typeof args.limitPerTile === 'number' &&
+                Number.isFinite(args.limitPerTile) &&
+                args.limitPerTile > 0
+                    ? args.limitPerTile
+                    : null;
+            const appliedLimitPerTile = clampLimit(limit, config.maxLimit);
             // 严格模式：磁贴执行阶段的看板类错误（403 / 404）要中止整批
             const dashboardFailures: CallToolResult[] = [];
             const results = await Promise.all(
@@ -690,6 +728,11 @@ export function registerExtensionTools(
                             status: 'success',
                             rows: full ? queryResult.rows : flatRows,
                             rowCount: Array.isArray(flatRows) ? flatRows.length : 0,
+                            requestedLimit: requestedLimitPerTile,
+                            appliedLimit: appliedLimitPerTile,
+                            truncated:
+                                (Array.isArray(flatRows) ? flatRows.length : 0) >=
+                                appliedLimitPerTile,
                         };
                     } catch (error) {
                         if (strictMode) {
@@ -730,26 +773,37 @@ export function registerExtensionTools(
                 // 整批中止：返回看板类阻断结果（已在执行的磁贴无法取消）
                 return dashboardFailures[0]!;
             }
+            // 顶层汇总：任一磁贴达到上限即视为可能截断，供只看顶层字段的客户端告警
+            type SuccessfulTile = (typeof results)[number] & {
+                rowCount: number;
+                truncated: boolean;
+            };
+            const successTiles = results.filter(
+                (tile): tile is SuccessfulTile => tile.status === 'success',
+            );
+            const payload = {
+                dashboardUuid: args.dashboardUuid,
+                projectUuid,
+                resolvedDashboardContext: {
+                    dashboardUuid: args.dashboardUuid,
+                    source: 'explicitDashboardUuid',
+                    candidateCount: 1,
+                },
+                rowCount: successTiles.reduce(
+                    (total, tile) => total + tile.rowCount,
+                    0,
+                ),
+                truncated: successTiles.some((tile) => tile.truncated),
+                results,
+            };
             return {
                 content: [
                     {
                         type: 'text',
-                        text: JSON.stringify(
-                            {
-                                dashboardUuid: args.dashboardUuid,
-                                projectUuid,
-                                resolvedDashboardContext: {
-                                    dashboardUuid: args.dashboardUuid,
-                                    source: 'explicitDashboardUuid',
-                                    candidateCount: 1,
-                                },
-                                results,
-                            },
-                            null,
-                            2,
-                        ),
+                        text: JSON.stringify(payload, null, 2),
                     },
                 ],
+                structuredContent: payload,
             };
         },
     );

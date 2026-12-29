@@ -2,7 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pickRows, pickText, pickTruncation } from './detect';
+import {
+    isQueryTool,
+    pickPayloadStatus,
+    pickReportedRowCount,
+    pickRows,
+    pickText,
+    pickTruncation,
+} from './detect';
 import type { ToolResult } from '../types';
 
 const fixture = (name: string): string =>
@@ -206,21 +213,29 @@ test('pickText 拼接多个 text 块并跳过非 text 块', () => {
 
 /* 截断标记：服务端 jsonToolResult 把 payload 放在 content text（非 structuredContent），两处都要认 */
 
-test('pickTruncation：content text JSON 里的 truncated/rowCount', () => {
+test('pickTruncation：content text JSON 里的 truncated/rowCount/requestedLimit/appliedLimit', () => {
     const result = toolResult({
-        content: [{ type: 'text', text: '{"rows":[],"rowCount":500,"truncated":true}' }],
+        content: [{
+            type: 'text',
+            text: '{"rows":[],"rowCount":500,"truncated":true,"requestedLimit":5000,"appliedLimit":500}',
+        }],
     });
-    assert.deepEqual(pickTruncation(result), { truncated: true, rowCount: 500 });
+    assert.deepEqual(pickTruncation(result), {
+        truncated: true,
+        rowCount: 500,
+        requestedLimit: 5000,
+        appliedLimit: 500,
+    });
 });
 
-test('pickTruncation：structuredContent 优先；无 rowCount → null；无 truncated 字段 → null', () => {
+test('pickTruncation：structuredContent 优先；缺契约字段 → null；无 truncated 字段 → null', () => {
     assert.deepEqual(
         pickTruncation({
             structuredContent: { rows: [], truncated: false },
             content: [{ type: 'text', text: '{"truncated":true}' }],
             isError: false,
         }),
-        { truncated: false, rowCount: null },
+        { truncated: false, rowCount: null, requestedLimit: null, appliedLimit: null },
     );
     assert.equal(pickTruncation(toolResult({ content: [{ type: 'text', text: '{"rows":[]}' }] })), null);
     assert.equal(pickTruncation(toolResult({ content: [{ type: 'text', text: 'plain text' }] })), null);
@@ -232,14 +247,120 @@ test('pickTruncation：与 pickRows 同源——```json 围栏与 {data:{…}} �
         content: [{ type: 'text', text: '```json\n{"rows":[],"rowCount":500,"truncated":true}\n```' }],
     });
     assert.equal(pickRows(fenced).source, 'fenced-json');
-    assert.deepEqual(pickTruncation(fenced), { truncated: true, rowCount: 500 });
+    assert.deepEqual(pickTruncation(fenced), {
+        truncated: true,
+        rowCount: 500,
+        requestedLimit: null,
+        appliedLimit: null,
+    });
 
     const nested = toolResult({
-        content: [{ type: 'text', text: '{"data":{"rowCount":3,"truncated":true}}' }],
+        content: [{
+            type: 'text',
+            text: '{"data":{"rowCount":3,"truncated":true,"requestedLimit":100,"appliedLimit":3}}',
+        }],
     });
-    assert.deepEqual(pickTruncation(nested), { truncated: true, rowCount: 3 });
+    assert.deepEqual(pickTruncation(nested), {
+        truncated: true,
+        rowCount: 3,
+        requestedLimit: 100,
+        appliedLimit: 3,
+    });
     assert.equal(
         pickTruncation(toolResult({ content: [{ type: 'text', text: '{"data":{"rows":[]}}' }] })),
         null,
     );
+});
+
+test('pickTruncation：requestedLimit/appliedLimit 缺失或非数字 → null；{data:{…}} 内同样解析', () => {
+    // 两个字段都没带（老服务端）
+    assert.deepEqual(
+        pickTruncation(toolResult({
+            structuredContent: { rows: [], rowCount: 0, truncated: false },
+        })),
+        { truncated: false, rowCount: 0, requestedLimit: null, appliedLimit: null },
+    );
+    // 字段非数字/为 null（防御性读取，不当成 0）
+    assert.deepEqual(
+        pickTruncation(toolResult({
+            structuredContent: {
+                rows: [],
+                rowCount: 0,
+                truncated: true,
+                requestedLimit: '500',
+                appliedLimit: null,
+            },
+        })),
+        { truncated: true, rowCount: 0, requestedLimit: null, appliedLimit: null },
+    );
+    // {data:{…}} 嵌套里的契约字段同样读取
+    assert.deepEqual(
+        pickTruncation(toolResult({
+            structuredContent: {
+                data: {
+                    rows: [],
+                    rowCount: 100,
+                    truncated: true,
+                    requestedLimit: 100,
+                    appliedLimit: 100,
+                },
+            },
+        })),
+        { truncated: true, rowCount: 100, requestedLimit: 100, appliedLimit: 100 },
+    );
+});
+
+test('isQueryTool：四个行数返回类工具为 true，其余（含前缀相似名）为 false', () => {
+    assert.equal(isQueryTool('run_semantic_metric_query'), true);
+    assert.equal(isQueryTool('run_metric_query'), true);
+    assert.equal(isQueryTool('run_saved_chart'), true);
+    assert.equal(isQueryTool('run_dashboard_tiles'), true);
+    assert.equal(isQueryTool('get_mcp_docs'), false);
+    assert.equal(isQueryTool('find_explores'), false);
+    assert.equal(isQueryTool('run_saved_chart_v2'), false);
+    assert.equal(isQueryTool(''), false);
+});
+
+test('pickReportedRowCount：无 truncated 字段也取 rowCount；{data:{…}} 嵌套；缺失/非数字 → null', () => {
+    // run_dashboard_tiles 的 payload 形状：带 rowCount 但无 truncated
+    assert.equal(pickReportedRowCount(toolResult({
+        structuredContent: { dashboardUuid: 'd1', tiles: [{ a: 1 }], rowCount: 42 },
+    })), 42);
+    assert.equal(pickReportedRowCount(toolResult({
+        content: [{ type: 'text', text: '{"dashboardUuid":"d1","rowCount":7}' }],
+    })), 7);
+    assert.equal(pickReportedRowCount(toolResult({
+        content: [{ type: 'text', text: '```json\n{"data":{"rowCount":3}}\n```' }],
+    })), 3);
+    // rowCount 缺失 / 非数字 / 非结果文本 → null
+    assert.equal(pickReportedRowCount(toolResult({ structuredContent: { rows: [{ a: 1 }] } })), null);
+    assert.equal(pickReportedRowCount(toolResult({ structuredContent: { rowCount: '9' } })), null);
+    assert.equal(pickReportedRowCount(toolResult({ content: [{ type: 'text', text: 'plain text' }] })), null);
+});
+
+test('pickPayloadStatus：阻断类 payload 取 status；普通结果 / 缺失 → null', () => {
+    // structuredContent 优先
+    assert.equal(
+        pickPayloadStatus(
+            toolResult({ structuredContent: { status: 'dashboard_selection_required', candidates: [] } }),
+        ),
+        'dashboard_selection_required',
+    );
+    // 文本 JSON（含 ```json 围栏与 {data:{…}} 嵌套）
+    assert.equal(
+        pickPayloadStatus(
+            toolResult({ content: [{ type: 'text', text: JSON.stringify({ status: 'dashboard_permission_required' }) }] }),
+        ),
+        'dashboard_permission_required',
+    );
+    assert.equal(
+        pickPayloadStatus(
+            toolResult({ content: [{ type: 'text', text: '```json\n{"data":{"status":"dashboard_configuration_required"}}\n```' }] }),
+        ),
+        'dashboard_configuration_required',
+    );
+    // 普通查询结果 / 非字符串 status / 非结果文本 → null
+    assert.equal(pickPayloadStatus(toolResult({ structuredContent: { rows: [{ a: 1 }], rowCount: 1 } })), null);
+    assert.equal(pickPayloadStatus(toolResult({ structuredContent: { status: 200 } })), null);
+    assert.equal(pickPayloadStatus(toolResult({ content: [{ type: 'text', text: 'plain text' }] })), null);
 });

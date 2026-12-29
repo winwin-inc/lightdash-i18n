@@ -23,7 +23,11 @@ import type {
 } from '../types';
 import { makeOptionParser, registeredSpecs, registerCommands } from './index';
 import { buildQueryFileCalls, queryCommands, translateMetricQuery } from './query';
-import { dashboardsCommands, filterDashboardExploreRows } from './dashboards';
+import {
+    dashboardsCommands,
+    filterDashboardExploreRows,
+    filterDashboardTiles,
+} from './dashboards';
 import { chartsCommands } from './charts';
 import { docsCommands } from './docs';
 
@@ -549,6 +553,50 @@ test('dashboards tiles/run：dashboardUuid 位置参数；--tile 只本地过滤
     assert.ok(!('tile' in runCall.args), '--tile 不应进服务端参数');
 });
 
+test('dashboards run --tile：过滤后按保留磁贴重算顶层 rowCount / truncated', () => {
+    const payload = {
+        dashboardUuid: 'd1',
+        tiles: [
+            { uuid: 't1', name: 'big', rowCount: 1000, truncated: true },
+            { uuid: 't2', name: 'small', rowCount: 30, truncated: false },
+        ],
+        rowCount: 1030,
+        truncated: true,
+    };
+    const result = {
+        content: [{ type: 'text' as const, text: JSON.stringify(payload) }],
+    };
+
+    const filtered = filterDashboardTiles(result, 'small');
+    const [{ text }] = filtered.content as Array<{ text: string }>;
+    assert.deepEqual(JSON.parse(text), {
+        dashboardUuid: 'd1',
+        tiles: [{ uuid: 't2', name: 'small', rowCount: 30, truncated: false }],
+        // 整板的 truncated=true 不能带到一个未截断的磁贴上
+        rowCount: 30,
+        truncated: false,
+    });
+
+    // 旧服务端 payload 没有顶层汇总字段时保持原样，只过滤 tiles
+    const legacyResult = filterDashboardTiles(
+        {
+            content: [
+                {
+                    type: 'text' as const,
+                    text: JSON.stringify({ tiles: [{ uuid: 't1' }, { uuid: 't2' }] }),
+                },
+            ],
+        },
+        't2',
+    );
+    const [{ text: legacyText }] = legacyResult.content as Array<{
+        text: string;
+    }>;
+    assert.deepEqual(JSON.parse(legacyText), {
+        tiles: [{ uuid: 't2' }],
+    });
+});
+
 /* ------------------------------------------------------------------ */
 /* docs                                                                */
 /* ------------------------------------------------------------------ */
@@ -579,7 +627,7 @@ const textResult = (payload: unknown): ToolResult => ({
     isError: false,
 });
 
-const makeFakeClient = (result: ToolResult): FakeClient => {
+const makeFakeClient = (result: ToolResult, tool: string = 'get_mcp_docs'): FakeClient => {
     let calls = 0;
     let closes = 0;
     const opens = 0;
@@ -587,7 +635,7 @@ const makeFakeClient = (result: ToolResult): FakeClient => {
         listTools: async () => [],
         callTool: async (call: ToolCall) => {
             calls += 1;
-            assert.equal(call.tool, 'get_mcp_docs');
+            assert.equal(call.tool, tool);
             return result;
         },
         close: async () => {
@@ -671,6 +719,30 @@ const captureStderr = async (fn: () => Promise<void>): Promise<string> => {
     return chunks.join('');
 };
 
+/** 同 captureStderr，但 fn 抛错时也返回已捕获文本（供「先告警后上抛」场景断言） */
+const captureStderrLoose = async (
+    fn: () => Promise<void>,
+): Promise<{ text: string; error: unknown }> => {
+    const chunks: string[] = [];
+    const original = process.stderr.write.bind(process.stderr);
+    const write = ((chunk: unknown): boolean => {
+        if (typeof chunk === 'string') {
+            chunks.push(chunk);
+        }
+        return original(chunk as Parameters<typeof original>[0]);
+    }) as typeof process.stderr.write;
+    process.stderr.write = write;
+    let error: unknown = null;
+    try {
+        await fn();
+    } catch (caught) {
+        error = caught;
+    } finally {
+        process.stderr.write = original;
+    }
+    return { text: chunks.join(''), error };
+};
+
 /** 从 tee 捕获的输出里提取 dry-run 的 {"tool":…} 行 */
 const dryRunLineOf = (captured: string): Record<string, unknown> => {
     const line = captured
@@ -732,16 +804,19 @@ test('runToolCommand：正常路径走假 client 并渲染结果', async () => {
 });
 
 /* 查询结果截断告警：服务端 truncated = rows.length >= effectiveLimit（受 --limit /
- * maxQueryLimit / csvCellsLimit 共同约束），--out / --csv 写出的同样是截断数据 */
+ * maxQueryLimit / csvCellsLimit 共同约束），--out / --csv 写出的同样是截断数据；
+ * 无 truncated 元数据时查询类工具也提醒「无法确认完整性」，--quiet 不关闭本告警 */
 
 const runTruncated = async (
     result: ToolResult,
     overrides: Partial<GlobalOptions>,
+    tool: string = 'get_mcp_docs',
+    args: Record<string, unknown> = {},
 ): Promise<string> => {
-    const fake = makeFakeClient(result);
+    const fake = makeFakeClient(result, tool);
     const ctx = makeCtx(overrides);
     return captureStderr(() =>
-        runToolCommand({ tool: 'get_mcp_docs', args: {} }, ctx, {
+        runToolCommand({ tool, args }, ctx, {
             createClient: async () => fake.client,
         }),
     );
@@ -770,21 +845,153 @@ test('runToolCommand：truncated 在 structuredContent 上同样识别', async (
     assert.match(stderrText, /结果已截断/);
 });
 
-test('runToolCommand：truncated=false / 无 truncated 字段 / --quiet 时不告警', async () => {
+test('runToolCommand：truncated=false 信任服务端；非查询工具无元数据不告警', async () => {
     const complete = await runTruncated(
         textResult({ rows: [{ a: 1 }], rowCount: 1, truncated: false }),
         { quiet: false },
     );
     assert.doesNotMatch(complete, /截断/);
 
-    const noFlag = await runTruncated(textResult({ rows: [{ a: 1 }] }), { quiet: false });
-    assert.doesNotMatch(noFlag, /截断/);
+    // 非查询类工具没有 truncated 字段：无法判断完整性也不打扰（如 docs 类普通 JSON 返回）
+    const nonQuery = await runTruncated(textResult({ rows: [{ a: 1 }] }), { quiet: false });
+    assert.doesNotMatch(nonQuery, /截断/);
 
-    const quiet = await runTruncated(
+    // 查询根本没执行的阻断 payload（带 status，如 dashboard_selection_required）：
+    // 没有行可谈，不提醒「无法确认完整性」
+    const blocked = await runTruncated(
+        textResult({ status: 'dashboard_selection_required', candidates: [], hint: '请选择看板' }),
+        { quiet: false },
+        'run_saved_chart',
+    );
+    assert.doesNotMatch(blocked, /截断/);
+    assert.doesNotMatch(blocked, /无法确认/);
+});
+
+test('runToolCommand：查询工具无 truncated 字段 → 提醒无法确认完整性（附行数与请求上限）', async () => {
+    const stderrText = await runTruncated(
+        textResult({ rows: [{ a: 1 }, { a: 2 }] }),
+        { quiet: false },
+        'run_semantic_metric_query',
+        { limit: 100 },
+    );
+    assert.match(stderrText, /\[warn\] run_semantic_metric_query 服务端未返回截断元数据/);
+    assert.match(stderrText, /无法确认结果是否完整/);
+    assert.match(stderrText, /（返回 2 行，请求上限 100 行）/);
+    assert.match(stderrText, /请核对 --limit 与服务端上限，或缩小筛选范围分批查询/);
+});
+
+test('runToolCommand：query flat 裸 CSV（无截断元数据）→ 同样提醒，行数取 CSV 解析', async () => {
+    const stderrText = await runTruncated(
+        {
+            content: [{ type: 'text', text: 'date,city\n2024-01,上海\n2024-02,北京' }],
+            isError: false,
+        },
+        { quiet: false },
+        'run_metric_query',
+        { vizConfig: { exploreName: 'e', limit: 50 } },
+    );
+    assert.match(stderrText, /run_metric_query 服务端未返回截断元数据/);
+    assert.match(stderrText, /返回 2 行/);
+    assert.match(stderrText, /请求上限 50 行/);
+});
+
+test('runToolCommand：--quiet 不再关闭截断告警（正确性信号，非闲聊）', async () => {
+    // truncated=true：quiet 下仍然告警
+    const flagged = await runTruncated(
         textResult({ rows: [{ a: 1 }], rowCount: 500, truncated: true }),
         { quiet: true },
     );
-    assert.doesNotMatch(quiet, /截断/);
+    assert.match(flagged, /结果已截断/);
+
+    // 无元数据的查询工具：quiet 下同样提醒
+    const noMeta = await runTruncated(
+        textResult({ rows: [{ a: 1 }] }),
+        { quiet: true },
+        'run_metric_query',
+        { vizConfig: { limit: 500 } },
+    );
+    assert.match(noMeta, /服务端未返回截断元数据/);
+});
+
+test('runToolCommand：truncated=true 且服务端带回 requestedLimit/appliedLimit → 附「（请求 X 行 / 生效上限 Y 行）」', async () => {
+    const stderrText = await runTruncated(
+        {
+            structuredContent: {
+                rows: [],
+                rowCount: 500,
+                truncated: true,
+                requestedLimit: 5000,
+                appliedLimit: 500,
+            },
+            content: [],
+            isError: false,
+        },
+        { quiet: false },
+        'run_semantic_metric_query',
+        { limit: 5000 },
+    );
+    assert.match(stderrText, /结果已截断（返回 500 行已达上限）/);
+    assert.match(stderrText, /（请求 5000 行 \/ 生效上限 500 行）/);
+});
+
+test('runToolCommand：truncated=true 但无 requestedLimit/appliedLimit → 不附请求/生效括号', async () => {
+    const stderrText = await runTruncated(
+        textResult({ rows: [{ a: 1 }], rowCount: 500, truncated: true }),
+        { quiet: false },
+    );
+    assert.match(stderrText, /结果已截断/);
+    assert.doesNotMatch(stderrText, /请求/);
+    assert.doesNotMatch(stderrText, /生效上限/);
+});
+
+test('runToolCommand：payload 带 rowCount 无 truncated → 告警取服务端 rowCount 而非本地 1 行', async () => {
+    // run_dashboard_tiles 形状：整板对象带 rowCount，本地 pickRows 只会把它当 1 行
+    const stderrText = await runTruncated(
+        {
+            content: [{
+                type: 'text',
+                text: JSON.stringify({
+                    dashboardUuid: UUID,
+                    name: '看板',
+                    projectUuid: UUID,
+                    tiles: [{ a: 1 }, { b: 2 }],
+                    rowCount: 42,
+                }),
+            }],
+            isError: false,
+        },
+        { quiet: false },
+        'run_dashboard_tiles',
+    );
+    assert.match(stderrText, /run_dashboard_tiles 服务端未返回截断元数据/);
+    assert.match(stderrText, /返回 42 行/);
+    assert.doesNotMatch(stderrText, /返回 1 行/);
+});
+
+test('runToolCommand：坏 CSV → 先发无元数据告警（不带行数）不抛，渲染再按 PARSE_ERROR 上抛', async () => {
+    const fake = makeFakeClient(
+        {
+            content: [{ type: 'text', text: '{"a":1,"b":2\n"row","two",extra' }],
+            isError: false,
+        },
+        'run_metric_query',
+    );
+    const ctx = makeCtx({ quiet: false });
+    const { text, error } = await captureStderrLoose(() =>
+        runToolCommand(
+            { tool: 'run_metric_query', args: { vizConfig: { limit: 100 } } },
+            ctx,
+            { createClient: async () => fake.client },
+        ),
+    );
+    // 告警先行：warnIfTruncated 自己吞掉解析失败，不改变既有 PARSE_ERROR 退出路径
+    assert.match(text, /run_metric_query 服务端未返回截断元数据/);
+    assert.match(text, /请求上限 100 行/);
+    assert.doesNotMatch(text, /返回 \d+ 行/);
+    assert.ok(
+        error instanceof CliError && error.code === 'PARSE_ERROR',
+        `坏 CSV 渲染应按 PARSE_ERROR 上抛，实际：${String(error)}`,
+    );
 });
 
 test('runToolCommand：过期 OAuth 凭证先预刷新，再用新凭证建客户端', async () => {

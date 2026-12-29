@@ -2,9 +2,9 @@ import {
     CompiledField,
     Explore,
     FieldType,
+    FilterGroup,
     FilterOperator,
     Filters,
-    FilterGroup,
     getFields,
     getItemId,
     getItemLabelWithoutTableName,
@@ -16,16 +16,13 @@ import {
 import { z } from 'zod';
 import { McpToolName } from '../McpToolName';
 import { assertExploreQueryable } from './access/assertExploreQueryable';
+import { exploreRequiresDashboardContext } from './access/exploreRequiresDashboardContext';
 import {
     createRequiredDashboardGuard,
     formatDashboardAccessError,
 } from './access/requiredDashboardContext';
-import { exploreRequiresDashboardContext } from './access/exploreRequiresDashboardContext';
 import { McpToolDeps } from './deps';
-import {
-    rowsToScalarFlat,
-    type MetricQueryValueFormat,
-} from './flatRows';
+import { rowsToScalarFlat, type MetricQueryValueFormat } from './flatRows';
 import { jsonToolResult } from './helpers';
 import {
     PROJECT_UUID_PARAM_DESCRIPTION,
@@ -57,7 +54,9 @@ const filtersSchema = z.object({
     dimensions: z
         .array(filterRuleSchema)
         .optional()
-        .describe('Filters applied to dimensions. All rules are ANDed together.'),
+        .describe(
+            'Filters applied to dimensions. All rules are ANDed together.',
+        ),
     metrics: z
         .array(filterRuleSchema)
         .optional()
@@ -103,10 +102,7 @@ type QueryColumn = {
 };
 
 const listExploresArgsSchema = {
-    projectUuid: z
-        .string()
-        .optional()
-        .describe(PROJECT_UUID_PARAM_DESCRIPTION),
+    projectUuid: z.string().optional().describe(PROJECT_UUID_PARAM_DESCRIPTION),
     exploreName: z
         .string()
         .optional()
@@ -130,11 +126,12 @@ const listExploresArgsSchema = {
         ),
 };
 
-const runSemanticMetricQueryArgsSchema = {
-    projectUuid: z
-        .string()
-        .optional()
-        .describe(PROJECT_UUID_PARAM_DESCRIPTION),
+/**
+ * `limit` 描述需要真实的服务端行数上限（ai.copilot.maxQueryLimit），而
+ * `deps` 只在 registerQueryTools 内可用，因此 schema 用工厂按上限生成。
+ */
+const buildRunSemanticMetricQueryArgsSchema = (maxLimit: number) => ({
+    projectUuid: z.string().optional().describe(PROJECT_UUID_PARAM_DESCRIPTION),
     exploreName: z
         .string()
         .describe('Name of the explore (table) to query, e.g. "orders".'),
@@ -146,9 +143,7 @@ const runSemanticMetricQueryArgsSchema = {
     dimensions: z
         .array(z.string())
         .optional()
-        .describe(
-            'Dimension field ids to group by, e.g. ["orders_status"].',
-        ),
+        .describe('Dimension field ids to group by, e.g. ["orders_status"].'),
     filters: filtersSchema
         .optional()
         .describe(
@@ -160,7 +155,7 @@ const runSemanticMetricQueryArgsSchema = {
         .min(1)
         .optional()
         .describe(
-            'Maximum number of rows to return. Defaults to 500 and is capped by the server query limit.',
+            `Maximum number of rows to return. Defaults to ${DEFAULT_QUERY_LIMIT} and is capped at ${maxLimit} (server query limit). Results report rowCount/requestedLimit/appliedLimit/truncated in structuredContent.`,
         ),
     valueFormat: z
         .enum(['raw', 'formatted'])
@@ -168,7 +163,7 @@ const runSemanticMetricQueryArgsSchema = {
         .describe(
             "Cell value format: 'raw' returns the underlying value, 'formatted' returns the display-formatted value. Defaults to 'raw'.",
         ),
-};
+});
 
 /**
  * 强制看板模式（MCP_DASHBOARD_STRICT，对齐 v1 环境变量同名义）。
@@ -227,9 +222,7 @@ const findExploreField = (
         return byDottedId;
     }
 
-    const byName = fields.find(
-        (field) => field.name.toLowerCase() === needle,
-    );
+    const byName = fields.find((field) => field.name.toLowerCase() === needle);
     if (byName) {
         return byName;
     }
@@ -313,6 +306,12 @@ export const registerQueryTools = (
     deps: McpToolDeps,
 ): void => {
     const strict = isDashboardStrict(deps);
+    // 单次查询行数上限：注册时读取，部分测试/环境的 config 可能缺省 ai 段，
+    // 因此用可选链回落到默认值（运行时 parseConfig 恒有该字段）
+    const maxQueryLimit =
+        deps.lightdashConfig.ai?.copilot?.maxQueryLimit ?? DEFAULT_QUERY_LIMIT;
+    const runSemanticMetricQueryArgsSchema =
+        buildRunSemanticMetricQueryArgsSchema(maxQueryLimit);
     // 看板上下文 guard（反查/预检缓存在 guard 模块内共享）。strict 时所有
     // 查数工具无条件解析；非 strict 时仅在 explore 需要（sql_filter 引用
     // 看板 slug）或调用方显式传 dashboardUuid 时解析（v1 对齐）。
@@ -368,7 +367,8 @@ export const registerQueryTools = (
 
             const result: ExploreSummary[] = pageItems.map((summary) => {
                 const explore = explores[summary.name];
-                const isValidExplore = explore !== undefined && !isExploreError(explore);
+                const isValidExplore =
+                    explore !== undefined && !isExploreError(explore);
 
                 return {
                     name: summary.name,
@@ -451,7 +451,11 @@ export const registerQueryTools = (
             // 解析出的上下文传进 runMetricQuery——dbt sql_filter 行级权限
             // 依赖看板 slug，缺省会把行级过滤按 NA 跳过。
             let dashboardContext:
-                | { dashboardUuid: string; dashboardSlug: string; dashboardName: string }
+                | {
+                      dashboardUuid: string;
+                      dashboardSlug: string;
+                      dashboardName: string;
+                  }
                 | undefined;
             if (
                 strict ||
@@ -480,12 +484,9 @@ export const registerQueryTools = (
                 resolveFieldId(explore, dimension, FieldType.DIMENSION),
             );
 
-            const maxLimit =
-                deps.lightdashConfig.ai.copilot.maxQueryLimit ??
-                DEFAULT_QUERY_LIMIT;
             const rowLimit = Math.min(
                 limit ?? DEFAULT_QUERY_LIMIT,
-                maxLimit,
+                maxQueryLimit,
             );
 
             // Mirrors the row limit applied by `ProjectService.runMetricQuery`
@@ -531,8 +532,7 @@ export const registerQueryTools = (
                     const mapped = formatDashboardAccessError({
                         error,
                         projectUuid,
-                        dashboardUuid:
-                            dashboardContext?.dashboardUuid ?? null,
+                        dashboardUuid: dashboardContext?.dashboardUuid ?? null,
                     });
                     if (mapped) {
                         return mapped;
@@ -541,26 +541,35 @@ export const registerQueryTools = (
                 throw error;
             }
 
-            const columns: QueryColumn[] = Object.entries(
-                results.fields,
-            ).map(([fieldId, item]) => ({
-                fieldId,
-                label: getItemLabelWithoutTableName(item),
-                type: getItemType(item),
-            }));
+            const columns: QueryColumn[] = Object.entries(results.fields).map(
+                ([fieldId, item]) => ({
+                    fieldId,
+                    label: getItemLabelWithoutTableName(item),
+                    type: getItemType(item),
+                }),
+            );
 
             // v1 对齐：嵌套 cell（{ value: { raw, formatted } }）拍平成标量行，
             // valueFormat 决定取 raw 还是 formatted（默认 raw）。
             const rows = rowsToScalarFlat(results.rows, valueFormat);
 
-            return jsonToolResult({
+            // 与 unified v2 MCP `run_metric_query` 同一契约：structuredContent
+            // 回报 rowCount/requestedLimit/appliedLimit/truncated，截断不再静默
+            const payload = {
                 projectUuid,
                 exploreName,
                 columns,
                 rows,
                 rowCount: rows.length,
                 truncated: rows.length >= effectiveLimit,
-            });
+                requestedLimit: limit ?? null,
+                appliedLimit: effectiveLimit,
+            };
+
+            return {
+                ...jsonToolResult(payload),
+                structuredContent: payload,
+            };
         },
     );
 };

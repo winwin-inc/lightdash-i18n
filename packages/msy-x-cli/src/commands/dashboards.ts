@@ -110,7 +110,23 @@ export const filterDashboardTiles = (
     const filterPayload = (payload: Record<string, unknown>): Record<string, unknown> => {
         if (!Array.isArray(payload.tiles)) return payload;
         const kept = payload.tiles.filter((tile) => tileMatches(tile, tileSelector));
-        return { ...payload, tiles: kept };
+        const next: Record<string, unknown> = { ...payload, tiles: kept };
+        // 服务端顶层 rowCount / truncated 是整板汇总；过滤后按保留磁贴重算，
+        // 否则选中未截断磁贴也会被整板的 truncated 误告警（旧服务端无这两个字段时保持原样）
+        if (
+            typeof payload.rowCount === 'number' ||
+            typeof payload.truncated === 'boolean'
+        ) {
+            const counted = kept.filter(
+                (tile): tile is Record<string, unknown> & { rowCount: number } =>
+                    isRecord(tile) && typeof tile.rowCount === 'number',
+            );
+            next.rowCount = counted.reduce((total, tile) => total + tile.rowCount, 0);
+            next.truncated = kept.some(
+                (tile) => isRecord(tile) && tile.truncated === true,
+            );
+        }
+        return next;
     };
 
     if (isRecord(result.structuredContent)) {

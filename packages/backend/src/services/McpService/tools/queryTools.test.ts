@@ -9,8 +9,8 @@ import {
 import { McpToolName } from '../McpToolName';
 import { McpToolDeps } from './deps';
 import { NO_DEFAULT_PROJECT_ERROR } from './projectContext';
-import { McpToolRegistry } from './registry';
 import { registerQueryTools } from './queryTools';
+import { McpToolRegistry } from './registry';
 import { McpToolContext } from './types';
 
 type RegisteredTool = {
@@ -103,18 +103,20 @@ const buildDeps = ({
             : undefined,
     );
 
-    const getProject = jest.fn().mockImplementation(async (projectUuid: string) => {
-        // Mirrors ProjectService.getProject: it enforces the CASL view
-        // check of the account.
-        if (!visibleProjectUuids.includes(projectUuid)) {
-            throw new ForbiddenError();
-        }
-        return {
-            projectUuid,
-            organizationUuid: 'org-uuid',
-            name: 'Demo project',
-        };
-    });
+    const getProject = jest
+        .fn()
+        .mockImplementation(async (projectUuid: string) => {
+            // Mirrors ProjectService.getProject: it enforces the CASL view
+            // check of the account.
+            if (!visibleProjectUuids.includes(projectUuid)) {
+                throw new ForbiddenError();
+            }
+            return {
+                projectUuid,
+                organizationUuid: 'org-uuid',
+                name: 'Demo project',
+            };
+        });
 
     const getAllExploresSummary = jest.fn().mockResolvedValue([
         {
@@ -467,9 +469,7 @@ describe('registerQueryTools', () => {
             const call = runMetricQuery.mock.calls[0][0];
             expect(call.projectUuid).toEqual('project-uuid');
             expect(call.exploreName).toEqual('orders');
-            expect(call.metricQuery.metrics).toEqual([
-                'orders_total_revenue',
-            ]);
+            expect(call.metricQuery.metrics).toEqual(['orders_total_revenue']);
             expect(call.metricQuery.dimensions).toEqual(['orders_status']);
             expect(call.context).toEqual('mcp');
 
@@ -591,8 +591,77 @@ describe('registerQueryTools', () => {
             const { deps } = buildDeps({ contextProjectUuid: 'project-uuid' });
             deps.projectService.runMetricQuery = jest.fn().mockResolvedValue({
                 rows: [
-                    { orders_total_revenue: { value: { raw: 1, formatted: '1' } } },
+                    {
+                        orders_total_revenue: {
+                            value: { raw: 1, formatted: '1' },
+                        },
+                    },
                 ],
+                fields: {},
+                cacheMetadata: { cacheHit: false },
+            });
+            registerQueryTools(registry, deps);
+
+            const context = buildContext();
+            const rawResult = await registered[1].handler(
+                {
+                    exploreName: 'orders',
+                    metrics: ['orders_total_revenue'],
+                    limit: 1,
+                },
+                context,
+            );
+            const result = parseResult(rawResult);
+
+            expect(result.truncated).toEqual(true);
+            expect(result.rowCount).toEqual(1);
+            expect(result.requestedLimit).toEqual(1);
+            expect(result.appliedLimit).toEqual(1);
+            // structuredContent 与 JSON 文本块同一 payload（unified v2 契约）
+            expect(rawResult.structuredContent).toEqual({
+                projectUuid: 'project-uuid',
+                exploreName: 'orders',
+                columns: [],
+                rows: [{ orders_total_revenue: 1 }],
+                rowCount: 1,
+                truncated: true,
+                requestedLimit: 1,
+                appliedLimit: 1,
+            });
+        });
+
+        it('reports requestedLimit null and the default appliedLimit when limit is omitted', async () => {
+            const { registry, registered } = buildRegistry();
+            const { deps } = buildDeps({ contextProjectUuid: 'project-uuid' });
+            registerQueryTools(registry, deps);
+
+            const context = buildContext();
+            const result = parseResult(
+                await registered[1].handler(
+                    {
+                        exploreName: 'orders',
+                        metrics: ['orders_total_revenue'],
+                    },
+                    context,
+                ),
+            );
+
+            expect(result.requestedLimit).toEqual(null);
+            // 缺省 500 行，maxQueryLimit=1000、csvCellsLimit=100000（1 列）
+            // 都不再收窄 → appliedLimit = 500；1 行未达上限
+            expect(result.appliedLimit).toEqual(500);
+            expect(result.truncated).toEqual(false);
+        });
+
+        it('caps the appliedLimit at the server query limit and reports truncation when rows reach it', async () => {
+            const { registry, registered } = buildRegistry();
+            const { deps } = buildDeps({ contextProjectUuid: 'project-uuid' });
+            deps.projectService.runMetricQuery = jest.fn().mockResolvedValue({
+                rows: Array.from({ length: 1000 }, (_, i) => ({
+                    orders_total_revenue: {
+                        value: { raw: i, formatted: String(i) },
+                    },
+                })),
                 fields: {},
                 cacheMetadata: { cacheHit: false },
             });
@@ -604,14 +673,16 @@ describe('registerQueryTools', () => {
                     {
                         exploreName: 'orders',
                         metrics: ['orders_total_revenue'],
-                        limit: 1,
+                        limit: 100000,
                     },
                     context,
                 ),
             );
 
+            expect(result.requestedLimit).toEqual(100000);
+            expect(result.appliedLimit).toEqual(1000);
+            expect(result.rowCount).toEqual(1000);
             expect(result.truncated).toEqual(true);
-            expect(result.rowCount).toEqual(1);
         });
 
         it('throws when no default project resolves', async () => {

@@ -6,6 +6,66 @@
 > -   生产环境上线更新次要版本号（如 v0.2092, v0.2093）
 > -   自 **v2.0** 起产品主版本独立编号
 
+## v2.9.4 (2026-12-29)
+
+> 本版主题：**`tableVizConfig.limit` 只接受正整数（内置 MCP 与 AI agent 共用 schema）**。
+> 基于 v2.9.3，无数据库迁移。
+
+-   **fix(common)：`tableVizConfigSchema.limit` 改为 `.int().min(1)`**
+    -   之前 `limit: 0` / 负数 / 小数都能通过校验，再被 `getValidAiQueryLimit` 当成「未传」而静默取服务端
+        上限，调用方拿到与请求无关的行数；现在作为参数错误直接拒绝，缺省请显式传 `null`
+    -   影响 `run_metric_query`（内置 MCP）与 AI agent 的 table viz 工具；行为变化仅限非法 `limit`
+    -   测试：common jest 5/5，backend 共用方 3 套件 35/35
+-   **工程**
+    -   `msy-x-cli` 同步发布 `0.3.7`（阻断类 payload 不再误报「无法确认完整性」）；
+        独立 MCP 包同步发布 `2.6.0`（`run_saved_chart` / `run_dashboard_tiles` 补 limit 描述，见 `CHANGELOG-mcp.md`）
+
+## v2.9.3 (2026-12-29)
+
+> 本版主题：**内置 MCP 截断元数据的补齐与修正（v2.9.2 之后一轮独立评审的 follow-up）**。
+> 基于 v2.9.2，无数据库迁移。
+
+-   **fix(mcp)：chart 工具 `appliedLimit` 计入表计算并补 `structuredContent`**
+    -   `run_saved_chart` / `run_dashboard_tiles` 算单元格预算时漏了 `tableCalculations`，与
+        `ProjectService.metricQueryWithLimit` 口径不一致：含表计算且单元格预算先于 rowLimit 生效时
+        `appliedLimit` 偏大、`truncated` 在真实上限处可能为 false（线上 `csvCellsLimit=1e7` 下几乎不触发，
+        但回报值必须与 SQL 一致）
+    -   两个工具补 `structuredContent`（与 JSON 文本同源），`limit` 描述写入数值上限
+    -   `requestedLimit` 统一为「有限正数才算显式请求」：0 / 负数按未传处理，与 v1 网关口径一致
+    -   测试：jest 4 套件 50/50（新增表计算单元格预算、`limit=0` 两例）
+-   **工程**
+    -   `msy-x-cli` 同步发布 `0.3.6`（`dashboards run --tile` 过滤后按保留磁贴重算 `rowCount / truncated`，
+        不再被整板的 truncated 误告警）；独立 MCP 包的描述文案修正随下次发版带出，本次不打 mcp tag
+
+## v2.9.2 (2026-12-29)
+
+> 本版主题：**与 v2.9.1 内容完全一致（内置 MCP 查询结果截断不再静默）**，重新发版。
+> 原因：v2.9.1 的镜像构建 workflow 卡住未完成；v2.9.1 不上线，部署请使用 v2.9.2。基于 v2.9.0，无数据库迁移。
+
+## v2.9.1 (2026-12-29)
+## v2.9.1 (2026-12-29)
+
+> 本版主题：**内置 MCP（`/api/v1/mcp`）查询结果截断不再静默，并修正 `run_metric_query` 忽略调用方 `limit` 的 bug**。
+> 基于 v2.9.0，无数据库迁移。
+
+-   **fix(mcp)：内置 MCP 查询回传截断元数据并修正 limit 被覆盖**
+    -   现象：`run_metric_query` 只回一段 CSV 代码块，没有行数 / 截断标记；显式传超过上限的 `limit`
+        直接报错；且调用方要 `limit: 10` 时实际返回最多 1000 行（上限）——`runMiniMetricQuery` 固定传
+        `csvLimit: maxLimit`，被 `ProjectService.metricQueryWithLimit` 整个覆盖
+    -   改法：共享实现拆出 `runRunMetricQueryDetailed`（`text / rowCount / requestedLimit / appliedLimit /
+        truncated`），`appliedLimit` 与 `metricQueryWithLimit` 同口径按 `csvCellsLimit` 折算；MCP 路径对显式超限
+        改为预裁剪到 `maxQueryLimit`（默认 1000，`AI_COPILOT_MAX_QUERY_LIMIT`）并回报**原始** `requestedLimit`，
+        `structuredContent` 回传四字段，`truncated=true` 时在 CSV 后追加中文提示块；`csvLimit` 改为调用方校验后的
+        `metricQuery.limit`，小 `limit` 不再被放大
+    -   同步补齐：`run_semantic_metric_query` / `run_saved_chart` / `run_dashboard_tiles` 回传
+        `requestedLimit` / `appliedLimit`（tiles 顶层补 `truncated`），`limit` 参数描述写入数值上限
+    -   影响：AI agent 路径（`runRunMetricQuery`）行为不变，显式超限仍抛错；`msy-x-cli` ≥ 0.3.5 据此在
+        无元数据时也会告警
+    -   测试：jest 4 套件 55/55（新增 `runMetricQuery`、`McpService.runMetricQuery` 用例）
+-   **工程**
+    -   独立 MCP 包同步发布 `mcp-v2.5.10`（v1 网关同样回传四字段，详见 `CHANGELOG-mcp.md`）；
+        `msy-x-cli` 同步发布 `0.3.5`
+
 ## v2.9.0 (2026-12-25)
 
 > 本版主题：**修复自定义维度使用 `${TABLE}` 引用的图表打开图表编辑器整页崩溃**。

@@ -234,6 +234,15 @@ function withStrictModeDescription(
         : description;
 }
 
+/**
+ * 行数上限说明：追加到查询类工具描述末尾的单行提示，
+ * 与 structuredContent 的 rowCount / truncated 字段呼应，
+ * 避免调用方直接对返回行求和导致低估。
+ */
+export function withLimitNote(description: string, maxLimit: number): string {
+    return `${description}\n行数上限：单次最多 ${maxLimit} 行；structuredContent 返回 rowCount/requestedLimit/appliedLimit/truncated，truncated=true 表示已达上限、可能还有未返回数据——不要直接对返回行求和，请服务端聚合或分段查询。`;
+}
+
 export type CoreQueryToolsDeps = {
     getFieldResolver: (
         apiKey: string,
@@ -612,7 +621,12 @@ export function registerQueryTools(
         dateZoom: z.any().optional(),
         pivotConfiguration: z.any().optional(),
         dashboardUuid: z.string().optional(),
-        pageSize: z.number().optional(),
+        pageSize: z
+            .number()
+            .optional()
+            .describe(
+                `异步轮询取数的每页行数（run_metric_query / run_saved_chart 等查询工具提供），后端默认上限 2500（LIGHTDASH_QUERY_MAX_PAGE_SIZE 可覆盖）；只影响分页取数，不改变总行数，也不改变行数上限 ${config.maxLimit}（LIGHTDASH_MAX_LIMIT，默认 5000）。`,
+            ),
         maxPollAttempts: z.number().optional(),
         pollIntervalMs: z.number().optional(),
         full: z.boolean().optional(),
@@ -623,15 +637,23 @@ export function registerQueryTools(
         server,
         'core-tool',
         'run_semantic_metric_query',
-        withStrictModeDescription(
-            RUN_SEMANTIC_METRIC_QUERY_DESCRIPTION,
-            strictMode,
+        withLimitNote(
+            withStrictModeDescription(
+                RUN_SEMANTIC_METRIC_QUERY_DESCRIPTION,
+                strictMode,
+            ),
+            config.maxLimit,
         ),
         {
             projectUuid: z.string().optional(),
             metricQuery: metricQueryInputSchema,
             dashboardUuid: z.string().optional(),
-            limit: z.number().optional(),
+            limit: z
+                .number()
+                .optional()
+                .describe(
+                    `单次返回行数上限（默认 500）。超过运行时上限 ${config.maxLimit}（环境变量 LIGHTDASH_MAX_LIMIT，默认 5000）会被钳制为该上限，并在 structuredContent.truncated=true 标记结果可能被截断。`,
+                ),
             invalidateCache: z.boolean().optional(),
             full: z.boolean().optional(),
             valueFormat: metricQueryValueFormatSchema,
@@ -769,6 +791,8 @@ export function registerQueryTools(
                     rows: result.rows,
                     columns: result.columns,
                     executeResult: result.executeResult,
+                    requestedLimit: result.requestedLimit,
+                    appliedLimit: result.appliedLimit,
                     full,
                     valueFormat,
                     extraStructured: {
@@ -814,7 +838,13 @@ export function registerQueryTools(
         server,
         'core-tool',
         'run_metric_query',
-        withStrictModeDescription(RUN_METRIC_QUERY_FLAT_DESCRIPTION, strictMode),
+        withLimitNote(
+            withStrictModeDescription(
+                RUN_METRIC_QUERY_FLAT_DESCRIPTION,
+                strictMode,
+            ),
+            config.maxLimit,
+        ),
         {
             ...sharedMetricQueryPollParams,
             exploreName: z.string().min(1),
@@ -823,7 +853,12 @@ export function registerQueryTools(
             metrics: z.array(z.string()).optional(),
             filters: z.any().optional(),
             sorts: z.any().optional(),
-            limit: z.number().optional(),
+            limit: z
+                .number()
+                .optional()
+                .describe(
+                    `单次返回行数上限（默认 500）。超过运行时上限 ${config.maxLimit}（环境变量 LIGHTDASH_MAX_LIMIT，默认 5000）会被钳制为该上限，并在 structuredContent.truncated=true 标记结果可能被截断。`,
+                ),
             tableCalculations: z.any().optional(),
             additionalMetrics: z.any().optional(),
             customDimensions: z.any().optional(),
@@ -1009,6 +1044,8 @@ export function registerQueryTools(
                     rows: result.rows,
                     columns: result.columns,
                     executeResult: result.executeResult,
+                    requestedLimit: result.requestedLimit,
+                    appliedLimit: result.appliedLimit,
                     full,
                     valueFormat,
                     extraStructured: {
