@@ -476,7 +476,7 @@ const buildFlatQueryArgs = (
         metrics: parseFieldList(options.metrics, '--metrics'),
         dimensions: parseFieldList(options.dimensions, '--dimensions'),
         sorts: parseSorts(options.sort),
-        // vizConfig.limit 必填：缺省 null（服务端按其查询上限封顶，当前 1000，AI_COPILOT_MAX_QUERY_LIMIT）
+        // vizConfig.limit 必填：缺省 null → 服务端决定：v2 内置 MCP 按查询上限封顶（当前 1000，AI_COPILOT_MAX_QUERY_LIMIT），v1 独立网关按默认 500
         limit: parseLimit(options.limit),
     };
 
@@ -595,7 +595,7 @@ export const queryCommands: CommandSpec[] = [
             },
             {
                 flags: '--limit <n>',
-                description: '行数上限（vizConfig.limit；缺省 null → 服务端按其查询上限封顶，当前 1000）',
+                description: '行数上限（vizConfig.limit；缺省 null → 服务端决定：v2 按查询上限封顶（当前 1000），v1 网关默认 500）',
             },
             {
                 flags: '--dashboard <uuid>',

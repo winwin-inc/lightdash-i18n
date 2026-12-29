@@ -23,7 +23,11 @@ import type {
 } from '../types';
 import { makeOptionParser, registeredSpecs, registerCommands } from './index';
 import { buildQueryFileCalls, queryCommands, translateMetricQuery } from './query';
-import { dashboardsCommands, filterDashboardExploreRows } from './dashboards';
+import {
+    dashboardsCommands,
+    filterDashboardExploreRows,
+    filterDashboardTiles,
+} from './dashboards';
 import { chartsCommands } from './charts';
 import { docsCommands } from './docs';
 
@@ -547,6 +551,50 @@ test('dashboards tiles/run：dashboardUuid 位置参数；--tile 只本地过滤
         valueFormat: 'formatted',
     });
     assert.ok(!('tile' in runCall.args), '--tile 不应进服务端参数');
+});
+
+test('dashboards run --tile：过滤后按保留磁贴重算顶层 rowCount / truncated', () => {
+    const payload = {
+        dashboardUuid: 'd1',
+        tiles: [
+            { uuid: 't1', name: 'big', rowCount: 1000, truncated: true },
+            { uuid: 't2', name: 'small', rowCount: 30, truncated: false },
+        ],
+        rowCount: 1030,
+        truncated: true,
+    };
+    const result = {
+        content: [{ type: 'text' as const, text: JSON.stringify(payload) }],
+    };
+
+    const filtered = filterDashboardTiles(result, 'small');
+    const [{ text }] = filtered.content as Array<{ text: string }>;
+    assert.deepEqual(JSON.parse(text), {
+        dashboardUuid: 'd1',
+        tiles: [{ uuid: 't2', name: 'small', rowCount: 30, truncated: false }],
+        // 整板的 truncated=true 不能带到一个未截断的磁贴上
+        rowCount: 30,
+        truncated: false,
+    });
+
+    // 旧服务端 payload 没有顶层汇总字段时保持原样，只过滤 tiles
+    const legacyResult = filterDashboardTiles(
+        {
+            content: [
+                {
+                    type: 'text' as const,
+                    text: JSON.stringify({ tiles: [{ uuid: 't1' }, { uuid: 't2' }] }),
+                },
+            ],
+        },
+        't2',
+    );
+    const [{ text: legacyText }] = legacyResult.content as Array<{
+        text: string;
+    }>;
+    assert.deepEqual(JSON.parse(legacyText), {
+        tiles: [{ uuid: 't2' }],
+    });
 });
 
 /* ------------------------------------------------------------------ */
