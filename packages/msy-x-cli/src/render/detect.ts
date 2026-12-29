@@ -90,7 +90,15 @@ export type TruncationInfo = {
     truncated: boolean;
     /** 服务端随 truncated 一起返回的 rowCount；缺失为 null */
     rowCount: number | null;
+    /** 服务端报告的请求行数（--limit / vizConfig.limit）；缺失为 null */
+    requestedLimit: number | null;
+    /** 服务端实际生效的行数上限；缺失为 null */
+    appliedLimit: number | null;
 };
+
+/** 契约字段防御性读取：数字原样返回，缺失/非数字（老服务端脏数据）为 null */
+const numericOrNull = (value: unknown): number | null =>
+    typeof value === 'number' ? value : null;
 
 const fromStructured = (
     structuredContent: unknown,
@@ -176,6 +184,7 @@ const firstLineOf = (text: string): string => {
  * 查询类结果（run_semantic_metric_query / run_metric_query / charts run）的截断标记：
  * 服务端 `truncated = rows.length >= effectiveLimit`，effectiveLimit 受 --limit、
  * 服务端 maxQueryLimit 与 csvCellsLimit 共同约束，所以 `--limit 5000` 不等于完整。
+ * 服务端契约同时带回 requestedLimit / appliedLimit（缺失为 null，读取时防御性校验数字）。
  * 与 pickRows 同源探测：structuredContent 优先，否则 content text 的 JSON。
  * payload 没有 truncated 字段 → null（非查询类结果）。
  */
@@ -185,7 +194,9 @@ export const pickTruncation = (result: ToolResult): TruncationInfo | null => {
         if (payload.truncated === true || payload.truncated === false) {
             return {
                 truncated: payload.truncated === true,
-                rowCount: typeof payload.rowCount === 'number' ? payload.rowCount : null,
+                rowCount: numericOrNull(payload.rowCount),
+                requestedLimit: numericOrNull(payload.requestedLimit),
+                appliedLimit: numericOrNull(payload.appliedLimit),
             };
         }
         // 与 pickRows 的 {data:{rows}} 形状对称
@@ -200,6 +211,45 @@ export const pickTruncation = (result: ToolResult): TruncationInfo | null => {
         trimmed.startsWith('{') || trimmed.startsWith('[') ? trimmed : stripFence(trimmed);
     return text === null ? null : fromPayload(tryJsonParse(text));
 };
+
+/**
+ * 服务端随结果带回的 rowCount（若有）：与 pickTruncation 同源探测
+ * （structuredContent 优先，否则 content text 的 JSON，含 {data:{…}} 嵌套），
+ * 但**不要求** payload 带 truncated——run_dashboard_tiles 等工具的 payload
+ * 只带 rowCount 不带 truncated 时也能取到，供「无法确认完整性」告警展示真实行数，
+ * 而不是把整个 payload 对象当成 1 行。
+ */
+export const pickReportedRowCount = (result: ToolResult): number | null => {
+    const fromPayload = (payload: unknown): number | null => {
+        if (!isRecord(payload)) return null;
+        if (typeof payload.rowCount === 'number') return payload.rowCount;
+        // 与 pickTruncation / pickRows 的 {data:{rows}} 形状对称
+        return isRecord(payload.data) ? fromPayload(payload.data) : null;
+    };
+    const fromStructuredContent = fromPayload(result.structuredContent);
+    if (fromStructuredContent !== null) return fromStructuredContent;
+
+    // 与 pickTruncation 同源探测：裸 JSON，或 ```json 围栏包裹的 JSON
+    const trimmed = pickText(result).trim();
+    const text =
+        trimmed.startsWith('{') || trimmed.startsWith('[') ? trimmed : stripFence(trimmed);
+    return text === null ? null : fromPayload(tryJsonParse(text));
+};
+
+/**
+ * 行数返回类工具（截断告警的适用范围，见 cli/run.ts warnIfTruncated）：
+ * run_semantic_metric_query（query）、run_metric_query（query flat）、
+ * run_saved_chart（charts run）、run_dashboard_tiles（dashboards run）。
+ */
+const QUERY_TOOL_NAMES: ReadonlySet<string> = new Set([
+    'run_semantic_metric_query',
+    'run_metric_query',
+    'run_saved_chart',
+    'run_dashboard_tiles',
+]);
+
+export const isQueryTool = (toolName: string): boolean =>
+    QUERY_TOOL_NAMES.has(toolName);
 
 /**
  * 六级渲染源探测（§7.4）：
