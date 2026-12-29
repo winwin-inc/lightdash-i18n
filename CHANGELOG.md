@@ -6,6 +6,23 @@
 > -   生产环境上线更新次要版本号（如 v0.2092, v0.2093）
 > -   自 **v2.0** 起产品主版本独立编号
 
+## v2.9.3 (2026-12-29)
+
+> 本版主题：**内置 MCP 截断元数据的补齐与修正（v2.9.2 之后一轮独立评审的 follow-up）**。
+> 基于 v2.9.2，无数据库迁移。
+
+-   **fix(mcp)：chart 工具 `appliedLimit` 计入表计算并补 `structuredContent`**
+    -   `run_saved_chart` / `run_dashboard_tiles` 算单元格预算时漏了 `tableCalculations`，与
+        `ProjectService.metricQueryWithLimit` 口径不一致：含表计算且单元格预算先于 rowLimit 生效时
+        `appliedLimit` 偏大、`truncated` 在真实上限处可能为 false（线上 `csvCellsLimit=1e7` 下几乎不触发，
+        但回报值必须与 SQL 一致）
+    -   两个工具补 `structuredContent`（与 JSON 文本同源），`limit` 描述写入数值上限
+    -   `requestedLimit` 统一为「有限正数才算显式请求」：0 / 负数按未传处理，与 v1 网关口径一致
+    -   测试：jest 4 套件 50/50（新增表计算单元格预算、`limit=0` 两例）
+-   **工程**
+    -   `msy-x-cli` 同步发布 `0.3.6`（`dashboards run --tile` 过滤后按保留磁贴重算 `rowCount / truncated`，
+        不再被整板的 truncated 误告警）；独立 MCP 包的描述文案修正随下次发版带出，本次不打 mcp tag
+
 ## v2.9.2 (2026-12-29)
 
 > 本版主题：**与 v2.9.1 内容完全一致（内置 MCP 查询结果截断不再静默）**，重新发版。
