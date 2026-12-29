@@ -6,6 +6,20 @@
 > -   生产环境上线更新次要版本号（如 v0.2092, v0.2093）
 > -   自 **v2.0** 起产品主版本独立编号
 
+## v2.9.4 (2026-12-29)
+
+> 本版主题：**`tableVizConfig.limit` 只接受正整数（内置 MCP 与 AI agent 共用 schema）**。
+> 基于 v2.9.3，无数据库迁移。
+
+-   **fix(common)：`tableVizConfigSchema.limit` 改为 `.int().min(1)`**
+    -   之前 `limit: 0` / 负数 / 小数都能通过校验，再被 `getValidAiQueryLimit` 当成「未传」而静默取服务端
+        上限，调用方拿到与请求无关的行数；现在作为参数错误直接拒绝，缺省请显式传 `null`
+    -   影响 `run_metric_query`（内置 MCP）与 AI agent 的 table viz 工具；行为变化仅限非法 `limit`
+    -   测试：common jest 5/5，backend 共用方 3 套件 35/35
+-   **工程**
+    -   `msy-x-cli` 同步发布 `0.3.7`（阻断类 payload 不再误报「无法确认完整性」）；
+        独立 MCP 包同步发布 `2.6.0`（`run_saved_chart` / `run_dashboard_tiles` 补 limit 描述，见 `CHANGELOG-mcp.md`）
+
 ## v2.9.3 (2026-12-29)
 
 > 本版主题：**内置 MCP 截断元数据的补齐与修正（v2.9.2 之后一轮独立评审的 follow-up）**。

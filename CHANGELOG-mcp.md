@@ -2,6 +2,17 @@
 
 > 本包版本独立于主站产品版本。与主站 `CHANGELOG.md` 并列于仓库根目录；主站日志不再收录 MCP 专用变更。
 
+## v2.6.0 (2026-12-29)
+
+> 本版主题：**查询类工具的行数上限全面可见**。功能代码与 v2.5.10 一致，本版补齐 chart 类工具的参数说明；
+> 次版本号升至 2.6 以标记「截断不再静默」这一行为契约（`structuredContent` 四字段）正式稳定。
+
+-   **文档 / 描述**
+    -   `run_saved_chart` 的 `limit`、`run_dashboard_tiles` 的 `limitPerTile` 补参数描述（默认值、超限钳制、
+        `structuredContent.truncated` 标记），两个工具描述追加单次行数上限说明（运行时 `LIGHTDASH_MAX_LIMIT`）
+    -   `pageSize` 描述修正：不止 `run_metric_query`，`run_saved_chart` 同样提供；后端上限 2500 为默认值
+        （`LIGHTDASH_QUERY_MAX_PAGE_SIZE` 可覆盖）
+
 ## v2.5.10 (2026-12-29)
 
 -   **工程**
