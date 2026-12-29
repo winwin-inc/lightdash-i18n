@@ -9,6 +9,7 @@ import { executeToolCall, summarizeArgs } from '../mcp/callTool';
 import { createMcpClient } from '../mcp/client';
 import {
     isQueryTool,
+    pickPayloadStatus,
     pickReportedRowCount,
     pickRows,
     pickTruncation,
@@ -91,6 +92,9 @@ const warnIfTruncated = (call: ToolCall, result: ToolResult): void => {
         return;
     }
     if (!isQueryTool(call.tool)) return;
+    // 查询根本没执行的阻断 / 选择类 payload（如 dashboard_selection_required、
+    // dashboard_permission_required）带 status 字段，没有行可谈，不算「无法确认完整性」
+    if (pickPayloadStatus(result) !== null) return;
     // 行数优先取服务端带回的 rowCount（如 run_dashboard_tiles 的 payload 带 rowCount 但无
     // truncated，本地把整个对象当 1 行会误导）；没有再本地解析，坏 CSV 交给渲染层按
     // PARSE_ERROR 报，这里吞掉

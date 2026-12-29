@@ -855,6 +855,16 @@ test('runToolCommand：truncated=false 信任服务端；非查询工具无元�
     // 非查询类工具没有 truncated 字段：无法判断完整性也不打扰（如 docs 类普通 JSON 返回）
     const nonQuery = await runTruncated(textResult({ rows: [{ a: 1 }] }), { quiet: false });
     assert.doesNotMatch(nonQuery, /截断/);
+
+    // 查询根本没执行的阻断 payload（带 status，如 dashboard_selection_required）：
+    // 没有行可谈，不提醒「无法确认完整性」
+    const blocked = await runTruncated(
+        textResult({ status: 'dashboard_selection_required', candidates: [], hint: '请选择看板' }),
+        { quiet: false },
+        'run_saved_chart',
+    );
+    assert.doesNotMatch(blocked, /截断/);
+    assert.doesNotMatch(blocked, /无法确认/);
 });
 
 test('runToolCommand：查询工具无 truncated 字段 → 提醒无法确认完整性（附行数与请求上限）', async () => {
