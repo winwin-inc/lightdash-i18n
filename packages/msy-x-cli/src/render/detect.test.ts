@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
     isQueryTool,
+    pickPayloadStatus,
     pickReportedRowCount,
     pickRows,
     pickText,
@@ -335,4 +336,31 @@ test('pickReportedRowCount：无 truncated 字段也取 rowCount；{data:{…}} 
     assert.equal(pickReportedRowCount(toolResult({ structuredContent: { rows: [{ a: 1 }] } })), null);
     assert.equal(pickReportedRowCount(toolResult({ structuredContent: { rowCount: '9' } })), null);
     assert.equal(pickReportedRowCount(toolResult({ content: [{ type: 'text', text: 'plain text' }] })), null);
+});
+
+test('pickPayloadStatus：阻断类 payload 取 status；普通结果 / 缺失 → null', () => {
+    // structuredContent 优先
+    assert.equal(
+        pickPayloadStatus(
+            toolResult({ structuredContent: { status: 'dashboard_selection_required', candidates: [] } }),
+        ),
+        'dashboard_selection_required',
+    );
+    // 文本 JSON（含 ```json 围栏与 {data:{…}} 嵌套）
+    assert.equal(
+        pickPayloadStatus(
+            toolResult({ content: [{ type: 'text', text: JSON.stringify({ status: 'dashboard_permission_required' }) }] }),
+        ),
+        'dashboard_permission_required',
+    );
+    assert.equal(
+        pickPayloadStatus(
+            toolResult({ content: [{ type: 'text', text: '```json\n{"data":{"status":"dashboard_configuration_required"}}\n```' }] }),
+        ),
+        'dashboard_configuration_required',
+    );
+    // 普通查询结果 / 非字符串 status / 非结果文本 → null
+    assert.equal(pickPayloadStatus(toolResult({ structuredContent: { rows: [{ a: 1 }], rowCount: 1 } })), null);
+    assert.equal(pickPayloadStatus(toolResult({ structuredContent: { status: 200 } })), null);
+    assert.equal(pickPayloadStatus(toolResult({ content: [{ type: 'text', text: 'plain text' }] })), null);
 });

@@ -237,6 +237,26 @@ export const pickReportedRowCount = (result: ToolResult): number | null => {
 };
 
 /**
+ * 服务端「查询未执行」类 payload 的 status（如 dashboard_selection_required、
+ * dashboard_permission_required、dashboard_configuration_required）：
+ * 与 pickReportedRowCount 同源探测；没有 status 字段 → null（普通结果）。
+ */
+export const pickPayloadStatus = (result: ToolResult): string | null => {
+    const fromPayload = (payload: unknown): string | null => {
+        if (!isRecord(payload)) return null;
+        if (typeof payload.status === 'string') return payload.status;
+        return isRecord(payload.data) ? fromPayload(payload.data) : null;
+    };
+    const fromStructuredContent = fromPayload(result.structuredContent);
+    if (fromStructuredContent !== null) return fromStructuredContent;
+
+    const trimmed = pickText(result).trim();
+    const text =
+        trimmed.startsWith('{') || trimmed.startsWith('[') ? trimmed : stripFence(trimmed);
+    return text === null ? null : fromPayload(tryJsonParse(text));
+};
+
+/**
  * 行数返回类工具（截断告警的适用范围，见 cli/run.ts warnIfTruncated）：
  * run_semantic_metric_query（query）、run_metric_query（query flat）、
  * run_saved_chart（charts run）、run_dashboard_tiles（dashboards run）。
