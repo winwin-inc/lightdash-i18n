@@ -2,6 +2,15 @@
 
 > 本包版本独立于主站产品版本。与主站 `CHANGELOG.md` 并列于仓库根目录；主站日志不再收录 MCP 专用变更。
 
+## v2.5.9 (2026-12-29)
+
+> 本版主题：**查询结果截断不再静默**。基于 2.5.8；上限值本身不变（`LIGHTDASH_MAX_LIMIT` 默认 5000，由部署 ConfigMap 决定），本版只负责把截断"报出来"。
+
+-   **修复**
+    -   `run_metric_query` / `run_semantic_metric_query` 的 `structuredContent` 新增 `rowCount` / `requestedLimit` / `appliedLimit` / `truncated`（= 返回行数 ≥ 实际生效上限），`full` 与非 `full` 模式都带；`truncated=true` 时在 `content` 末尾追加一条中文提示块（CSV 首块逐字节不变）。背景：网关按 `LIGHTDASH_MAX_LIMIT` 静默 clamp `limit`，实测 `limit=20000` 只回 5000 行且无任何标记，调用方直接对返回行求和会低估
+    -   `run_dashboard_tiles` 每个磁贴与顶层同样回报 `requestedLimit` / `appliedLimit` / `truncated`（顶层 `truncated` = 任一磁贴达到上限）；`run_saved_chart` 补传 `requestedLimit` / `appliedLimit`
+    -   `limit` / `pageSize` 参数描述与工具描述写入运行时上限；`pageSize` 注明是异步轮询的每页行数（后端默认上限 2500），不改变总行数
+
 ## v2.5.3 (2026-11-02)
 
 -   **调优**
