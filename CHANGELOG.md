@@ -6,6 +6,29 @@
 > -   生产环境上线更新次要版本号（如 v0.2092, v0.2093）
 > -   自 **v2.0** 起产品主版本独立编号
 
+## v2.9.1 (2026-12-29)
+
+> 本版主题：**内置 MCP（`/api/v1/mcp`）查询结果截断不再静默，并修正 `run_metric_query` 忽略调用方 `limit` 的 bug**。
+> 基于 v2.9.0，无数据库迁移。
+
+-   **fix(mcp)：内置 MCP 查询回传截断元数据并修正 limit 被覆盖**
+    -   现象：`run_metric_query` 只回一段 CSV 代码块，没有行数 / 截断标记；显式传超过上限的 `limit`
+        直接报错；且调用方要 `limit: 10` 时实际返回最多 1000 行（上限）——`runMiniMetricQuery` 固定传
+        `csvLimit: maxLimit`，被 `ProjectService.metricQueryWithLimit` 整个覆盖
+    -   改法：共享实现拆出 `runRunMetricQueryDetailed`（`text / rowCount / requestedLimit / appliedLimit /
+        truncated`），`appliedLimit` 与 `metricQueryWithLimit` 同口径按 `csvCellsLimit` 折算；MCP 路径对显式超限
+        改为预裁剪到 `maxQueryLimit`（默认 1000，`AI_COPILOT_MAX_QUERY_LIMIT`）并回报**原始** `requestedLimit`，
+        `structuredContent` 回传四字段，`truncated=true` 时在 CSV 后追加中文提示块；`csvLimit` 改为调用方校验后的
+        `metricQuery.limit`，小 `limit` 不再被放大
+    -   同步补齐：`run_semantic_metric_query` / `run_saved_chart` / `run_dashboard_tiles` 回传
+        `requestedLimit` / `appliedLimit`（tiles 顶层补 `truncated`），`limit` 参数描述写入数值上限
+    -   影响：AI agent 路径（`runRunMetricQuery`）行为不变，显式超限仍抛错；`msy-x-cli` ≥ 0.3.5 据此在
+        无元数据时也会告警
+    -   测试：jest 4 套件 55/55（新增 `runMetricQuery`、`McpService.runMetricQuery` 用例）
+-   **工程**
+    -   独立 MCP 包同步发布 `mcp-v2.5.10`（v1 网关同样回传四字段，详见 `CHANGELOG-mcp.md`）；
+        `msy-x-cli` 同步发布 `0.3.5`
+
 ## v2.9.0 (2026-12-25)
 
 > 本版主题：**修复自定义维度使用 `${TABLE}` 引用的图表打开图表编辑器整页崩溃**。
