@@ -27,6 +27,7 @@ import {
     slimSpace,
 } from '../lib/toolOutput';
 import { extractDashboardChartTiles } from '../lib/dashboardTiles';
+import { clampLimit } from '../lib/normalizeMetricQuery';
 import { getHttpRequestApiKey } from '../lib/requestContext';
 import type { LightdashRestClient } from '../rest/lightdashRest';
 import { resolveCoreToolsProjectUuid } from './coreToolsContext';
@@ -346,6 +347,14 @@ export function registerExtensionTools(
             const pollIntervalMs =
                 (args.pollIntervalMs as number | undefined) ?? 500;
             const limit = (args.limit as number | undefined) ?? 500;
+            // 与 runMetricQueryUntilReady 一致：记录调用方原始 limit，供结果标记是否被钳制
+            const rawLimit = args.limit as number | undefined;
+            const requestedLimit =
+                typeof rawLimit === 'number' &&
+                Number.isFinite(rawLimit) &&
+                rawLimit > 0
+                    ? rawLimit
+                    : null;
             const chartUuid = args.chartUuid as string;
             const chart = await api.getSavedChart(apiKey, chartUuid);
             let resolvedDashboardContext:
@@ -480,6 +489,8 @@ export function registerExtensionTools(
                 queryUuid: result.queryUuid,
                 rows: result.rows,
                 columns: result.columns,
+                requestedLimit,
+                appliedLimit: clampLimit(limit, config.maxLimit),
                 executeResult: {
                     fields: result.fields,
                     warnings: result.warnings,
@@ -644,6 +655,16 @@ export function registerExtensionTools(
                 : [];
             const full = (args.full as boolean | undefined) ?? false;
             const limit = (args.limitPerTile as number | undefined) ?? 200;
+            // 与 run_metric_query 同一契约：每个磁贴回报 requestedLimit /
+            // appliedLimit / truncated（runDashboardChart 内部同样按
+            // clampLimit(limit, maxLimit) 钳制，这里用同一公式计算生效上限）
+            const requestedLimitPerTile =
+                typeof args.limitPerTile === 'number' &&
+                Number.isFinite(args.limitPerTile) &&
+                args.limitPerTile > 0
+                    ? args.limitPerTile
+                    : null;
+            const appliedLimitPerTile = clampLimit(limit, config.maxLimit);
             // 严格模式：磁贴执行阶段的看板类错误（403 / 404）要中止整批
             const dashboardFailures: CallToolResult[] = [];
             const results = await Promise.all(
@@ -690,6 +711,11 @@ export function registerExtensionTools(
                             status: 'success',
                             rows: full ? queryResult.rows : flatRows,
                             rowCount: Array.isArray(flatRows) ? flatRows.length : 0,
+                            requestedLimit: requestedLimitPerTile,
+                            appliedLimit: appliedLimitPerTile,
+                            truncated:
+                                (Array.isArray(flatRows) ? flatRows.length : 0) >=
+                                appliedLimitPerTile,
                         };
                     } catch (error) {
                         if (strictMode) {
@@ -730,26 +756,37 @@ export function registerExtensionTools(
                 // 整批中止：返回看板类阻断结果（已在执行的磁贴无法取消）
                 return dashboardFailures[0]!;
             }
+            // 顶层汇总：任一磁贴达到上限即视为可能截断，供只看顶层字段的客户端告警
+            type SuccessfulTile = (typeof results)[number] & {
+                rowCount: number;
+                truncated: boolean;
+            };
+            const successTiles = results.filter(
+                (tile): tile is SuccessfulTile => tile.status === 'success',
+            );
+            const payload = {
+                dashboardUuid: args.dashboardUuid,
+                projectUuid,
+                resolvedDashboardContext: {
+                    dashboardUuid: args.dashboardUuid,
+                    source: 'explicitDashboardUuid',
+                    candidateCount: 1,
+                },
+                rowCount: successTiles.reduce(
+                    (total, tile) => total + tile.rowCount,
+                    0,
+                ),
+                truncated: successTiles.some((tile) => tile.truncated),
+                results,
+            };
             return {
                 content: [
                     {
                         type: 'text',
-                        text: JSON.stringify(
-                            {
-                                dashboardUuid: args.dashboardUuid,
-                                projectUuid,
-                                resolvedDashboardContext: {
-                                    dashboardUuid: args.dashboardUuid,
-                                    source: 'explicitDashboardUuid',
-                                    candidateCount: 1,
-                                },
-                                results,
-                            },
-                            null,
-                            2,
-                        ),
+                        text: JSON.stringify(payload, null, 2),
                     },
                 ],
+                structuredContent: payload,
             };
         },
     );
